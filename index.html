@@ -601,9 +601,562 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
       pointer-events: none;
     }
+  /* === WELCOME GATE & AUTH MODALS === */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 20% 20%, #1e3a8a 0%, #0f172a 55%, #020617 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .welcome-card {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      border: 2px solid #93c5fd;
+      animation: popIn 0.28s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .welcome-logo {
+      height: 76px;
+      margin-bottom: 14px;
+      object-fit: contain;
+    }
+    .welcome-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .welcome-sub {
+      font-size: 15px;
+      color: #475569;
+      margin-bottom: 26px;
+    }
+    .welcome-choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 8px;
+    }
+    .choice-card {
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 22px 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .choice-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(29, 78, 216, 0.16);
+    }
+    .choice-card.user-choice {
+      border-color: #2563eb;
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+    }
+    .choice-card.view-choice {
+      border-color: #0d9488;
+      background: linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%);
+    }
+    .choice-icon {
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+    .choice-name {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .choice-desc {
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    /* Sub-modal Login / Register / Change Password */
+    .auth-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .auth-modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      border: 1px solid #cbd5e1;
+    }
+    .auth-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .auth-tab-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 14px;
+      color: #334155;
+      cursor: pointer;
+    }
+    .auth-tab-btn.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .auth-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+    }
+    .auth-field.full {
+      grid-column: 1 / -1;
+    }
+    .auth-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .auth-field input, .auth-field select {
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 14px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .auth-field input:focus, .auth-field select:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    .auth-alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+
+    /* User bar in header */
+    .header-right-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .user-session-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .user-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    .user-pill.admin-pill {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+    .user-pill.view-pill {
+      background: #ccfbf1;
+      color: #115e59;
+      border-color: #5eead4;
+    }
+    .mini-auth-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e3a8a;
+      cursor: pointer;
+    }
+    .mini-auth-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .perm-badge-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .perm-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+    .perm-tag.on {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: #86efac;
+    }
+    .perm-tag.off {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+  /* === WELCOME GATE & AUTH MODALS === */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 20% 20%, #1e3a8a 0%, #0f172a 55%, #020617 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .welcome-card {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      border: 2px solid #93c5fd;
+      animation: popIn 0.28s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .welcome-logo {
+      height: 76px;
+      margin-bottom: 14px;
+      object-fit: contain;
+    }
+    .welcome-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .welcome-sub {
+      font-size: 15px;
+      color: #475569;
+      margin-bottom: 26px;
+    }
+    .welcome-choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 8px;
+    }
+    .choice-card {
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 22px 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .choice-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(29, 78, 216, 0.16);
+    }
+    .choice-card.user-choice {
+      border-color: #2563eb;
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+    }
+    .choice-card.view-choice {
+      border-color: #0d9488;
+      background: linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%);
+    }
+    .choice-icon { font-size: 36px; margin-bottom: 8px; }
+    .choice-name { font-size: 22px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+    .choice-desc { font-size: 13px; color: #334155; line-height: 1.45; }
+
+    .auth-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .auth-modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      border: 1px solid #cbd5e1;
+    }
+    .auth-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .auth-tab-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 14px;
+      color: #334155;
+      cursor: pointer;
+    }
+    .auth-tab-btn.active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+    .auth-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .auth-field { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+    .auth-field.full { grid-column: 1 / -1; }
+    .auth-field label { font-size: 12px; font-weight: 700; color: #334155; }
+    .auth-field input, .auth-field select {
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 14px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .auth-alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+    .header-right-group { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .user-session-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .user-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    .user-pill.admin-pill { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .user-pill.view-pill { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
+    .mini-auth-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e3a8a;
+      cursor: pointer;
+    }
+    .mini-auth-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .perm-badge-list { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .perm-tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; border: 1px solid #cbd5e1; }
+    .perm-tag.on { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .perm-tag.off { background: #f1f5f9; color: #64748b; }
   </style>
 </head>
 <body>
+
+  <!-- MÀN HÌNH CHÀO MỪNG (WELCOME GATE) -->
+  <div id="welcomeOverlay" class="welcome-overlay">
+    <div class="welcome-card">
+      <img src="logo.jpg" alt="SR TECH VINA Logo" class="welcome-logo" onerror="this.src='logo.png'; this.onerror=function(){this.style.display='none';}" />
+      <div class="welcome-title">Chào mừng bạn đến với SX Sub - SR Tech Vina</div>
+      <div class="welcome-sub">Hệ thống theo dõi Ranking, KPI và Tiêu chuẩn Quản lý Sản xuất</div>
+
+      <div class="welcome-choices">
+        <div class="choice-card user-choice" onclick="selectWelcomeMode('user')">
+          <div class="choice-icon">👤</div>
+          <div class="choice-name">User</div>
+          <div class="choice-desc">Đăng nhập tài khoản để nhập/cập nhật dữ liệu sản xuất hoặc đăng ký tài khoản mới</div>
+        </div>
+
+        <div class="choice-card view-choice" onclick="selectWelcomeMode('view')">
+          <div class="choice-icon">👁️</div>
+          <div class="choice-name">View</div>
+          <div class="choice-desc">Chế độ chỉ xem báo cáo, biểu đồ và tiêu chuẩn (không tải lên hoặc tải dữ liệu về)</div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
+        <button type="button" class="mini-auth-btn" onclick="switchLanguageGlobal('vi')">Tiếng Việt (VI)</button>
+        <button type="button" class="mini-auth-btn" onclick="switchLanguageGlobal('ko')">한국어 (KO)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐĂNG NHẬP / TẠO TÀI KHOẢN / ĐỔI MẬT KHẨU -->
+  <div id="authModalBackdrop" class="auth-modal-backdrop" onclick="if(event.target===this) closeAuthModal()">
+    <div class="auth-modal-box">
+      <div class="auth-modal-header">
+        <div id="authModalTitle" style="font-size:18px; font-weight:900; color:#1e3a8a;">TÀI KHOẢN USER</div>
+        <button type="button" class="mini-auth-btn" onclick="closeAuthModal()">✕ Đóng</button>
+      </div>
+
+      <div id="authGuestTabs" class="auth-tabs">
+        <button type="button" id="tabBtnLogin" class="auth-tab-btn active" onclick="switchAuthModalTab('login')">Đăng nhập</button>
+        <button type="button" id="tabBtnRegister" class="auth-tab-btn" onclick="switchAuthModalTab('register')">Tạo tài khoản</button>
+      </div>
+
+      <form id="formLogin" onsubmit="submitLoginForm(event)">
+        <div class="auth-form-grid">
+          <div class="auth-field full">
+            <label for="loginUsername">Tên đăng nhập</label>
+            <input type="text" id="loginUsername" required placeholder="Nhập tên đăng nhập..." />
+          </div>
+          <div class="auth-field full">
+            <label for="loginPassword">Mật khẩu</label>
+            <input type="password" id="loginPassword" required placeholder="Nhập mật khẩu..." />
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-cancel" onclick="closeAuthModal()">Hủy</button>
+          <button type="submit" class="btn btn-ok">Đăng nhập</button>
+        </div>
+      </form>
+
+      <form id="formRegister" style="display:none;" onsubmit="submitRegisterForm(event)">
+        <div class="auth-form-grid">
+          <div class="auth-field">
+            <label for="regFullName">Họ và tên *</label>
+            <input type="text" id="regFullName" required placeholder="Nguyễn Văn A" />
+          </div>
+          <div class="auth-field">
+            <label for="regEmpCode">Mã nhân viên *</label>
+            <input type="text" id="regEmpCode" required placeholder="VD: SR1234" />
+          </div>
+          <div class="auth-field">
+            <label for="regDept">Lựa chọn bộ phận *</label>
+            <select id="regDept" required>
+              <option value="SX">SX</option>
+              <option value="QC">QC</option>
+              <option value="EQM">EQM</option>
+              <option value="SM">SM</option>
+              <option value="MM">MM</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="auth-field">
+            <label for="regMemberRole">Lựa chọn Thành viên *</label>
+            <select id="regMemberRole" required>
+              <option value="QLSX">QLSX</option>
+              <option value="support">support</option>
+              <option value="Plan">Plan</option>
+              <option value="khác">khác</option>
+            </select>
+          </div>
+          <div class="auth-field full">
+            <label for="regArea">Lựa chọn Khu vực *</label>
+            <select id="regArea" required>
+              <option value="Front 1">Front 1</option>
+              <option value="Rear">Rear</option>
+              <option value="Molding">Molding</option>
+              <option value="DMC">DMC</option>
+              <option value="BRK">BRK</option>
+              <option value="Pre Front">Pre Front</option>
+              <option value="Văn Phòng">Văn Phòng</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="auth-field">
+            <label for="regUsername">Tên đăng nhập *</label>
+            <input type="text" id="regUsername" required placeholder="Tên đăng nhập..." />
+          </div>
+          <div class="auth-field">
+            <label for="regPassword">Mật khẩu *</label>
+            <input type="password" id="regPassword" required minlength="6" placeholder="Ít nhất 6 ký tự..." />
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-cancel" onclick="closeAuthModal()">Hủy</button>
+          <button type="submit" class="btn btn-save">Gửi đăng ký</button>
+        </div>
+      </form>
+
+      <form id="formChangePassword" style="display:none;" onsubmit="submitChangePasswordForm(event)">
+        <div class="auth-form-grid">
+          <div class="auth-field full">
+            <label for="cpCurrentPass">Mật khẩu hiện tại *</label>
+            <input type="password" id="cpCurrentPass" required placeholder="Nhập mật khẩu hiện tại..." />
+          </div>
+          <div class="auth-field full">
+            <label for="cpNewPass">Mật khẩu mới *</label>
+            <input type="password" id="cpNewPass" required minlength="6" placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)..." />
+          </div>
+          <div class="auth-field full">
+            <label for="cpConfirmPass">Xác nhận mật khẩu mới *</label>
+            <input type="password" id="cpConfirmPass" required minlength="6" placeholder="Nhập lại mật khẩu mới..." />
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-cancel" onclick="closeAuthModal()">Hủy</button>
+          <button type="submit" class="btn btn-ok">Cập nhật mật khẩu</button>
+        </div>
+      </form>
+
+      <div id="authModalAlert" class="auth-alert"></div>
+    </div>
+  </div>
 
   <!-- HEADER -->
   <header>
@@ -611,7 +1164,10 @@
       <img src="logo.jpg" alt="SR TECH VINA Logo" class="logo-img" onerror="this.src='logo.png'; this.onerror=function(){this.style.display='none';}" />
     </div>
     <div class="system-title">HỆ THỐNG QUẢN LÝ SẢN XUẤT SUB - SR TECH VINA</div>
-    <div id="connStatus" class="status-badge">Đang tải dữ liệu...</div>
+    <div class="header-right-group">
+      <div id="connStatus" class="status-badge">Đang tải dữ liệu...</div>
+      <div id="userSessionBar" class="user-session-bar"></div>
+    </div>
   </header>
 
   <!-- TOP NAVIGATION TABS -->
@@ -619,17 +1175,13 @@
     <button class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1')">RANKING SX SUB</button>
     <button class="tab-btn" data-tab="tab2" onclick="switchTab('tab2')">KPI SX SUB</button>
     <button class="tab-btn" data-tab="tab_other" onclick="switchTab('tab_other')">OTHER</button>
-    <button class="tab-btn" data-tab="tab3" onclick="switchTab('tab3')">NHẬP DỮ LIỆU</button>
-    <!-- Bộ chuyển đổi ngôn ngữ VI / KO (Offline siêu nhanh - Không lỗi CORS - Không đơ) -->
+    <button class="tab-btn" id="navTabInput" data-tab="tab3" onclick="switchTab('tab3')">NHẬP DỮ LIỆU</button>
+    <button class="tab-btn" id="navTabAdmin" data-tab="tab_admin" style="display:none;" onclick="switchTab('tab_admin')">QUẢN TRỊ ADMIN</button>
     <div id="i18nSwitcherBox" class="i18n-tab-bar" role="tablist" aria-label="Language switcher">
-    <button type="button" id="i18nTabVi" class="i18n-lang-tab" data-lang="vi" role="tab" aria-selected="true">
-    VI
-   </button>
-   <button type="button" id="i18nTabKo" class="i18n-lang-tab" data-lang="ko" role="tab" aria-selected="false">
-    KO
-  </button>
-</div>
-</nav>
+      <button type="button" id="i18nTabVi" class="i18n-lang-tab" data-lang="vi" role="tab" aria-selected="true">VI</button>
+      <button type="button" id="i18nTabKo" class="i18n-lang-tab" data-lang="ko" role="tab" aria-selected="false">KO</button>
+    </div>
+  </nav>
 
   <!-- MAIN VIEWPORT -->
   <main id="appMain"></main>
@@ -664,14 +1216,241 @@ let KPI_DB = null;
 let isServerMode = false;
 let viewStack = [];
 
-async function syncToServer() {
+const AUTH_TOKEN_KEY = "SR_SUB_AUTH_TOKEN";
+const ENTRY_MODE_KEY = "SR_SUB_ENTRY_MODE";
+let CURRENT_USER = null;
+let ENTRY_MODE = sessionStorage.getItem(ENTRY_MODE_KEY) || "";
+let isEditOldUnlocked = false;
+
+function getAuthToken() {
+  return localStorage.getItem(AUTH_TOKEN_KEY) || "";
+}
+
+function getAuthHeaders(extra = {}) {
+  const token = getAuthToken();
+  return token ? { ...extra, Authorization: `Bearer ${token}` } : { ...extra };
+}
+
+function isViewOnlyMode() {
+  return !CURRENT_USER;
+}
+
+function hasPerm(permKey) {
+  if (!CURRENT_USER) return false;
+  if (CURRENT_USER.isSuperAdmin) return true;
+  return Boolean(CURRENT_USER.permissions && CURRENT_USER.permissions[permKey]);
+}
+
+function showAuthAlert(msg, isSuccess = false) {
+  const box = document.getElementById("authModalAlert");
+  if (!box) return;
+  box.style.display = "block";
+  box.style.background = isSuccess ? "#dcfce7" : "#fee2e2";
+  box.style.color = isSuccess ? "#15803d" : "#b91c1c";
+  box.textContent = msg;
+}
+
+function hideAuthAlert() {
+  const box = document.getElementById("authModalAlert");
+  if (box) box.style.display = "none";
+}
+
+function selectWelcomeMode(mode) {
+  ENTRY_MODE = mode;
+  sessionStorage.setItem(ENTRY_MODE_KEY, mode);
+  if (mode === "view") {
+    document.getElementById("welcomeOverlay").style.display = "none";
+    updateAuthUIState();
+    switchTab("tab1");
+  } else {
+    openAuthModal("login");
+  }
+}
+
+function openWelcomeGate() {
+  document.getElementById("welcomeOverlay").style.display = "flex";
+}
+
+function openAuthModal(tabName = "login") {
+  hideAuthAlert();
+  const backdrop = document.getElementById("authModalBackdrop");
+  const guestTabs = document.getElementById("authGuestTabs");
+  const titleEl = document.getElementById("authModalTitle");
+
+  document.getElementById("formLogin").style.display = "none";
+  document.getElementById("formRegister").style.display = "none";
+  document.getElementById("formChangePassword").style.display = "none";
+
+  if (tabName === "change_password") {
+    guestTabs.style.display = "none";
+    titleEl.textContent = "ĐỔI MẬT KHẨU TÀI KHOẢN";
+    document.getElementById("formChangePassword").style.display = "block";
+  } else {
+    guestTabs.style.display = "flex";
+    titleEl.textContent = "TÀI KHOẢN USER";
+    switchAuthModalTab(tabName);
+  }
+  backdrop.style.display = "flex";
+}
+
+function closeAuthModal() {
+  document.getElementById("authModalBackdrop").style.display = "none";
+  hideAuthAlert();
+}
+
+function switchAuthModalTab(tabName) {
+  hideAuthAlert();
+  const isLogin = tabName === "login";
+  document.getElementById("tabBtnLogin").classList.toggle("active", isLogin);
+  document.getElementById("tabBtnRegister").classList.toggle("active", !isLogin);
+  document.getElementById("formLogin").style.display = isLogin ? "block" : "none";
+  document.getElementById("formRegister").style.display = isLogin ? "none" : "block";
+}
+
+async function submitLoginForm(e) {
+  e.preventDefault();
+  hideAuthAlert();
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+    const resp = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      showAuthAlert(data.error || "Đăng nhập thất bại.");
+      return;
+    }
+
+    localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+    CURRENT_USER = data.user;
+    ENTRY_MODE = "user";
+    sessionStorage.setItem(ENTRY_MODE_KEY, "user");
+    isEditOldUnlocked = false;
+
+    document.getElementById("loginPassword").value = "";
+    closeAuthModal();
+    document.getElementById("welcomeOverlay").style.display = "none";
+    updateAuthUIState();
+    switchTab("tab1");
+  } catch (err) {
+    showAuthAlert("Không kết nối được server để đăng nhập: " + err.message);
+  }
+}
+
+async function submitRegisterForm(e) {
+  e.preventDefault();
+  hideAuthAlert();
+  const payload = {
+    fullName: document.getElementById("regFullName").value.trim(),
+    empCode: document.getElementById("regEmpCode").value.trim(),
+    department: document.getElementById("regDept").value,
+    memberRole: document.getElementById("regMemberRole").value,
+    area: document.getElementById("regArea").value,
+    username: document.getElementById("regUsername").value.trim(),
+    password: document.getElementById("regPassword").value
+  };
+
+  try {
+    const resp = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      showAuthAlert(data.error || "Đăng ký tài khoản thất bại.");
+      return;
+    }
+    e.target.reset();
+    showAuthAlert(data.message || "Đã gửi yêu cầu tạo tài khoản, vui lòng chờ Admin phê duyệt.", true);
+  } catch (err) {
+    showAuthAlert("Lỗi kết nối server: " + err.message);
+  }
+}
+
+async function submitChangePasswordForm(e) {
+  e.preventDefault();
+  hideAuthAlert();
+  const currentPassword = document.getElementById("cpCurrentPass").value;
+  const newPassword = document.getElementById("cpNewPass").value;
+  const confirmPass = document.getElementById("cpConfirmPass").value;
+
+  if (newPassword !== confirmPass) {
+    showAuthAlert("Mật khẩu mới và xác nhận mật khẩu không khớp.");
+    return;
+  }
+
+  try {
+    const resp = await fetch("/api/auth/change-password", {
+      method: "POST",
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ currentPassword, newPassword })
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      showAuthAlert(data.error || "Đổi mật khẩu thất bại.");
+      return;
+    }
+    e.target.reset();
+    showAuthAlert(data.message || "Đổi mật khẩu thành công!", true);
+  } catch (err) {
+    showAuthAlert("Lỗi kết nối server: " + err.message);
+  }
+}
+
+function logoutUser() {
+  localStorage.removeItem(AUTH_TOKEN_KEY);
+  CURRENT_USER = null;
+  isEditOldUnlocked = false;
+  ENTRY_MODE = "";
+  sessionStorage.removeItem(ENTRY_MODE_KEY);
+  updateAuthUIState();
+  openWelcomeGate();
+}
+
+function updateAuthUIState() {
+  const bar = document.getElementById("userSessionBar");
+  const navInput = document.getElementById("navTabInput");
+  const navAdmin = document.getElementById("navTabAdmin");
+
+  if (CURRENT_USER) {
+    if (navInput) navInput.style.display = "";
+    if (navAdmin) navAdmin.style.display = CURRENT_USER.isSuperAdmin ? "" : "none";
+
+    const roleBadge = CURRENT_USER.isSuperAdmin
+      ? `<span class="user-pill admin-pill">👑 Admin: ${CURRENT_USER.fullName} (${CURRENT_USER.username})</span>`
+      : `<span class="user-pill">👤 User: ${CURRENT_USER.fullName} (${CURRENT_USER.username})</span>`;
+
+    bar.innerHTML = `
+      ${roleBadge}
+      <button type="button" class="mini-auth-btn" onclick="openAuthModal('change_password')">Đổi MK</button>
+      <button type="button" class="mini-auth-btn" onclick="logoutUser()">Đăng xuất</button>
+    `;
+  } else {
+    if (navInput) navInput.style.display = "none";
+    if (navAdmin) navAdmin.style.display = "none";
+    bar.innerHTML = `
+      <span class="user-pill view-pill">👁️ Chế độ View (Chỉ xem)</span>
+      <button type="button" class="mini-auth-btn" onclick="openAuthModal('login')">Đăng nhập User</button>
+    `;
+  }
+}
+
+async function syncToServer(saveMode = "general", candidateDb = DB, candidateKpi = KPI_DB) {
   if (!isServerMode) return false;
   const resp = await fetch("/api/save", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ db: DB, kpi: KPI_DB })
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ db: candidateDb, kpi: candidateKpi, saveMode })
   });
-  if (!resp.ok) throw new Error("Lưu lên server thất bại");
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    throw new Error(data.error || "Lưu lên server thất bại");
+  }
   return true;
 }
 
@@ -737,18 +1516,29 @@ async function initApp() {
     return;
   }
   try {
-    const resp = await fetch("/api/data");
+    const resp = await fetch("/api/data", { headers: getAuthHeaders() });
     if (!resp.ok) throw new Error("Server offline");
     const payload = await resp.json();
     if (payload.error) throw new Error(payload.error);
     DB = payload.db || JSON.parse(JSON.stringify(EMBEDDED_FALLBACK));
     KPI_DB = payload.kpi || loadKpiFromStorageOrFallback();
+    CURRENT_USER = payload.user || null;
+    if (!CURRENT_USER && getAuthToken()) {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
     localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
     localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
     isServerMode = true;
     startLiveStatusBadge("Server Online");
   } catch (e) {
     loadOfflineMode(badge);
+    return;
+  }
+  updateAuthUIState();
+  if (CURRENT_USER || ENTRY_MODE === "view") {
+    document.getElementById("welcomeOverlay").style.display = "none";
+  } else {
+    openWelcomeGate();
   }
   switchTab("tab1");
 }
@@ -759,6 +1549,12 @@ function loadOfflineMode(badge) {
   KPI_DB = loadKpiFromStorageOrFallback();
   isServerMode = false;
   startLiveStatusBadge("Online");
+  updateAuthUIState();
+  if (ENTRY_MODE === "view") {
+    document.getElementById("welcomeOverlay").style.display = "none";
+  } else {
+    openWelcomeGate();
+  }
   switchTab("tab1");
 }
 
@@ -807,6 +1603,13 @@ function getRateHex(rate) {
 }
 
 function switchTab(tabId) {
+  if (tabId === "tab3" && isViewOnlyMode()) {
+    openAuthModal("login");
+    return;
+  }
+  if (tabId === "tab_admin" && (!CURRENT_USER || !CURRENT_USER.isSuperAdmin)) {
+    return;
+  }
   document.querySelectorAll(".tab-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.tab === tabId);
   });
@@ -815,6 +1618,7 @@ function switchTab(tabId) {
   if (tabId === "tab2") pushView(renderTab2KPI);
   if (tabId === "tab_other") pushView(renderTabOther);
   if (tabId === "tab3") pushView(renderTab3Input);
+  if (tabId === "tab_admin") pushView(renderTabAdmin);
 }
 
 function pushView(renderFn, state = {}) {
@@ -2937,7 +3741,17 @@ function updateOtherView(patch) {
    TAB 3: NHẬP DỮ LIỆU & IMPORT EXCEL TỔNG / TỪNG MỤC / KPI
    ========================================================================= */
 function renderTab3Input() {
+  if (isViewOnlyMode()) {
+    openAuthModal("login");
+    return;
+  }
+
+  const canManual = hasPerm("canManualInput");
+  const canExcelNew = hasPerm("canImportNewExcel");
+  const canEditOld = hasPerm("canEditOldData");
+  const canAnyExcel = canExcelNew || canEditOld;
   const todayStr = new Date().toISOString().slice(0, 10);
+
   document.getElementById("appMain").innerHTML = `
     <div class="view-container">
       <div class="view-header">
@@ -2945,21 +3759,27 @@ function renderTab3Input() {
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:4px 10px; border-radius:6px; display:flex; align-items:center; gap:8px;">
             <span style="font-size:13px; font-weight:700; color:#1d3587;">Tải file Excel Tổng:</span>
-            <input type="file" id="masterExcelInput" accept=".xlsx, .xls" style="font-size:12px;" onchange="handleMasterExcelUpload(event)" />
+            <input type="file" id="masterExcelInput" accept=".xlsx, .xls" style="font-size:12px;" ${canAnyExcel ? "" : "disabled"} onchange="handleMasterExcelUpload(event)" />
           </div>
           <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:4px 10px; border-radius:6px; display:flex; align-items:center; gap:8px;">
             <span style="font-size:13px; font-weight:700; color:#1d3587;">Tải file Dữ liệu gốc KPI:</span>
-            <input type="file" id="kpiExcelInput" accept=".xlsx, .xls" style="font-size:12px;" onchange="handleKpiExcelUpload(event)" />
+            <input type="file" id="kpiExcelInput" accept=".xlsx, .xls" style="font-size:12px;" ${canAnyExcel ? "" : "disabled"} onchange="handleKpiExcelUpload(event)" />
           </div>
-          <button class="btn btn-edit" onclick="handleEditClick()">Sửa</button>
-          <button class="btn btn-save" onclick="handleSaveInput()">Lưu</button>
+          <button class="btn btn-edit" ${canEditOld ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="handleEditClick()">Sửa</button>
+          <button class="btn btn-save" ${(canManual || canEditOld) ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="handleSaveInput()">Lưu</button>
           <button class="btn btn-cancel" onclick="handleCancelInput()">Hủy</button>
         </div>
       </div>
 
+      <div class="perm-badge-list">
+        <span class="perm-tag ${canManual ? "on" : "off"}">${canManual ? "✔" : "✖"} Quyền 1: Nhập dữ liệu manual</span>
+        <span class="perm-tag ${canExcelNew ? "on" : "off"}">${canExcelNew ? "✔" : "✖"} Quyền 2: Nhập Excel nội dung mới</span>
+        <span class="perm-tag ${canEditOld ? "on" : "off"}">${canEditOld ? "✔" : "✖"} Quyền 3: Sửa dữ liệu cũ</span>
+      </div>
+
       <div class="filter-bar">
         <label class="fw-bold" for="inputDate">Chọn ngày nhập dữ liệu:</label>
-        <input type="date" id="inputDate" class="date-input" value="${todayStr}" />
+        <input type="date" id="inputDate" class="date-input" value="${todayStr}" onchange="loadExistingValuesForDate()" />
         <span id="editNotice" style="margin-left:16px; color:#d97706; font-weight:700; font-size:13px;"></span>
       </div>
 
@@ -2978,51 +3798,51 @@ function renderTab3Input() {
             <tr>
               <td class="fw-bold text-left">Ontime</td>
               <td>Ontime.Ranking</td>
-              <td><input type="number" id="plan_ontime" class="input-cell" placeholder="Nhập Plan..." /></td>
-              <td><input type="number" id="ok_ontime" class="input-cell" placeholder="Nhập OK..." /></td>
+              <td><input type="number" id="plan_ontime" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Nhập Plan..." /></td>
+              <td><input type="number" id="ok_ontime" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Nhập OK..." /></td>
               <td>
                 <input type="file" id="file_ontime" accept=".xlsx, .xls" style="display:none;" onchange="handleCategoryExcelUpload('ontime', event)" />
-                <button class="btn btn-excel" onclick="document.getElementById('file_ontime').click()">Chọn file Ontime</button>
+                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_ontime').click()">Chọn file Ontime</button>
               </td>
             </tr>
             <tr>
               <td class="fw-bold text-left">ML CKD, Pcell</td>
               <td>ML CKD,Pcell.Ranking</td>
-              <td><input type="number" id="plan_ckd_pcell" class="input-cell" placeholder="Nhập Plan..." /></td>
-              <td><input type="number" id="ok_ckd_pcell" class="input-cell" placeholder="Nhập OK..." /></td>
+              <td><input type="number" id="plan_ckd_pcell" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Nhập Plan..." /></td>
+              <td><input type="number" id="ok_ckd_pcell" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Nhập OK..." /></td>
               <td>
                 <input type="file" id="file_ckd_pcell" accept=".xlsx, .xls" style="display:none;" onchange="handleCategoryExcelUpload('ckd_pcell', event)" />
-                <button class="btn btn-excel" onclick="document.getElementById('file_ckd_pcell').click()">Chọn file CKD/Pcell</button>
+                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_ckd_pcell').click()">Chọn file CKD/Pcell</button>
               </td>
             </tr>
             <tr>
               <td class="fw-bold text-left">ML SVC</td>
               <td>ML SVC.Ranking</td>
-              <td><input type="number" id="plan_ml_svc" class="input-cell" placeholder="Nhập Plan..." /></td>
-              <td><input type="number" id="ok_ml_svc" class="input-cell" placeholder="Nhập OK..." /></td>
+              <td><input type="number" id="plan_ml_svc" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Nhập Plan..." /></td>
+              <td><input type="number" id="ok_ml_svc" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Nhập OK..." /></td>
               <td>
                 <input type="file" id="file_ml_svc" accept=".xlsx, .xls" style="display:none;" onchange="handleCategoryExcelUpload('ml_svc', event)" />
-                <button class="btn btn-excel" onclick="document.getElementById('file_ml_svc').click()">Chọn file ML SVC</button>
+                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_ml_svc').click()">Chọn file ML SVC</button>
               </td>
             </tr>
             <tr>
               <td class="fw-bold text-left">Sale Per Son SUB</td>
               <td>SALE PERSON THEO ITEM FILE OK (SUB)</td>
-              <td><input type="number" step="0.01" id="target_sub_sp" class="input-cell" placeholder="Mục tiêu..." /></td>
-              <td><input type="number" step="0.01" id="val_sub_sp" class="input-cell" placeholder="Sales Person..." /></td>
+              <td><input type="number" step="0.01" id="target_sub_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Mục tiêu..." /></td>
+              <td><input type="number" step="0.01" id="val_sub_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Sales Person..." /></td>
               <td>
                 <input type="file" id="file_sub_sp" accept=".xlsx, .xls" style="display:none;" onchange="handleKpiExcelUpload(event)" />
-                <button class="btn btn-excel" onclick="document.getElementById('file_sub_sp').click()">Chọn file Sale Per Son SUB</button>
+                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_sub_sp').click()">Chọn file Sale Per Son SUB</button>
               </td>
             </tr>
             <tr>
               <td class="fw-bold text-left">Sale Per Son SUB Total</td>
               <td>SALE PERSON THEO ITEM FILE OK (G.TOTAL)</td>
-              <td><input type="number" step="0.01" id="target_total_sp" class="input-cell" placeholder="Mục tiêu..." /></td>
-              <td><input type="number" step="0.01" id="val_total_sp" class="input-cell" placeholder="Sales Person..." /></td>
+              <td><input type="number" step="0.01" id="target_total_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Mục tiêu..." /></td>
+              <td><input type="number" step="0.01" id="val_total_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Sales Person..." /></td>
               <td>
                 <input type="file" id="file_total_sp" accept=".xlsx, .xls" style="display:none;" onchange="handleKpiExcelUpload(event)" />
-                <button class="btn btn-excel" onclick="document.getElementById('file_total_sp').click()">Chọn file Sale Per Son Total</button>
+                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_total_sp').click()">Chọn file Sale Per Son Total</button>
               </td>
             </tr>
             <tr>
@@ -3031,7 +3851,7 @@ function renderTab3Input() {
               <td colspan="2" style="color:#64748b; font-size:13px; font-weight:600;">Chỉ nhập từ file Excel (Không nhập tay)</td>
               <td>
                 <input type="file" id="file_tieu_chuan_qlsx" accept=".xlsx, .xls" style="display:none;" onchange="handleTieuChuanQlsxUpload(event)" />
-                <button class="btn btn-excel" onclick="document.getElementById('file_tieu_chuan_qlsx').click()">Chọn file Tiêu chuẩn QLSX</button>
+                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_tieu_chuan_qlsx').click()">Chọn file Tiêu chuẩn QLSX</button>
               </td>
             </tr>
           </tbody>
@@ -3043,35 +3863,59 @@ function renderTab3Input() {
   `;
 }
 
+function showInputToast(msg, type = "success") {
+  const fb = document.getElementById("saveFeedback");
+  if (!fb) return;
+  fb.style.display = "block";
+  if (type === "error") {
+    fb.style.background = "#fee2e2";
+    fb.style.color = "#b91c1c";
+  } else {
+    fb.style.background = "#dcfce7";
+    fb.style.color = "#15803d";
+  }
+  fb.textContent = msg;
+}
+
+function loadExistingValuesForDate() {
+  if (!isEditOldUnlocked) return;
+  const dateVal = document.getElementById("inputDate")?.value;
+  if (!dateVal) return;
+
+  ["ontime", "ckd_pcell", "ml_svc"].forEach(k => {
+    const found = (DB[k] || []).find(r => r.date === dateVal);
+    const pEl = document.getElementById(`plan_${k}`);
+    const oEl = document.getElementById(`ok_${k}`);
+    if (pEl) pEl.value = found ? found.plan : "";
+    if (oEl) oEl.value = found ? found.ok : "";
+  });
+}
+
 function handleTieuChuanQlsxUpload(event) {
   const file = event.target.files[0];
-  const fb = document.getElementById("saveFeedback");
   if (!file) return;
+  if (!hasPerm("canImportNewExcel") && !hasPerm("canEditOldData")) {
+    showInputToast("Tài khoản của bạn chưa được cấp quyền nhập dữ liệu Excel.", "error");
+    return;
+  }
 
   const reader = new FileReader();
   reader.onload = async function(e) {
     try {
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: "array" });
-      DB.tieu_chuan_qlsx = parseTieuChuanQlsxWorkbook(workbook);
-      localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
-      await syncToServer();
+      const nextDb = JSON.parse(JSON.stringify(DB));
+      nextDb.tieu_chuan_qlsx = parseTieuChuanQlsxWorkbook(workbook);
 
-      if (fb) {
-        fb.style.display = "block";
-        fb.style.background = "#dcfce7";
-        fb.style.color = "#15803d";
-        fb.textContent = `Đã lưu dữ liệu Tiêu chuẩn QLSX lên server từ file ${file.name}!`;
-      }
+      await syncToServer("excel", nextDb, KPI_DB);
+      DB = nextDb;
+      localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
+      showInputToast(`Đã lưu dữ liệu Tiêu chuẩn QLSX lên server từ file ${file.name}!`, "success");
       switchTab("tab_other");
     } catch (err) {
-      console.error(err);
-      if (fb) {
-        fb.style.display = "block";
-        fb.style.background = "#fee2e2";
-        fb.style.color = "#b91c1c";
-        fb.textContent = "Lỗi khi đọc/lưu file Tiêu chuẩn QLSX: " + err.message;
-      }
+      showInputToast("Lỗi khi đọc/lưu file Tiêu chuẩn QLSX: " + err.message, "error");
+    } finally {
+      event.target.value = "";
     }
   };
   reader.readAsArrayBuffer(file);
@@ -3079,50 +3923,54 @@ function handleTieuChuanQlsxUpload(event) {
 
 function handleKpiExcelUpload(event) {
   const file = event.target.files[0];
-  const fb = document.getElementById("saveFeedback");
   if (!file) return;
+  if (!hasPerm("canImportNewExcel") && !hasPerm("canEditOldData")) {
+    showInputToast("Tài khoản của bạn chưa được cấp quyền nhập dữ liệu Excel.", "error");
+    return;
+  }
 
   const reader = new FileReader();
   reader.onload = async function(e) {
     try {
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: "array" });
-
       const targetSheetName = workbook.SheetNames.find(n =>
         n.toLowerCase().includes("sale person theo item")
       ) || workbook.SheetNames[0];
 
       const parsedSections = parseKpiSheet(workbook.Sheets[targetSheetName]);
-      KPI_DB = {
+      const nextKpi = {
         version: 1,
         sections: parsedSections,
         targets: KPI_DB?.targets || { sub_week: 28, total_week: 30, next_week_target: "30" }
       };
-      localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
-      await syncToServer();
 
-      if (fb) {
-        fb.style.display = "block";
-        fb.style.background = "#dcfce7";
-        fb.style.color = "#15803d";
-        fb.textContent = `Đã lưu dữ liệu KPI lên server từ file ${file.name} (sheet: ${targetSheetName})!`;
-      }
+      await syncToServer("excel", DB, nextKpi);
+      KPI_DB = nextKpi;
+      localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
+      showInputToast(`Đã lưu dữ liệu KPI lên server từ file ${file.name} (sheet: ${targetSheetName})!`, "success");
       switchTab("tab2");
     } catch (err) {
-      console.error(err);
-      if (fb) {
-        fb.style.display = "block";
-        fb.style.background = "#fee2e2";
-        fb.style.color = "#b91c1c";
-        fb.textContent = "Lỗi khi đọc/lưu Dữ liệu gốc KPI: " + err.message;
-      }
+      showInputToast(err.message, "error");
+    } finally {
+      event.target.value = "";
     }
   };
   reader.readAsArrayBuffer(file);
 }
 
 function handleEditClick() {
-  document.getElementById("editNotice").textContent = "Sẽ có sớm";
+  if (!hasPerm("canEditOldData")) {
+    showInputToast("Tài khoản của bạn chưa được cấp quyền sửa dữ liệu cũ.", "error");
+    return;
+  }
+  isEditOldUnlocked = true;
+  ["plan_ontime", "ok_ontime", "plan_ckd_pcell", "ok_ckd_pcell", "plan_ml_svc", "ok_ml_svc", "target_sub_sp", "val_sub_sp", "target_total_sp", "val_total_sp"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = false;
+  });
+  document.getElementById("editNotice").textContent = "Đang bật chế độ Sửa dữ liệu cũ theo ngày đã chọn.";
+  loadExistingValuesForDate();
 }
 
 function handleCancelInput() {
@@ -3158,14 +4006,18 @@ function normalizePoRows(sheet) {
 
 function handleMasterExcelUpload(event) {
   const file = event.target.files[0];
-  const fb = document.getElementById("saveFeedback");
   if (!file) return;
+  if (!hasPerm("canImportNewExcel") && !hasPerm("canEditOldData")) {
+    showInputToast("Tài khoản của bạn chưa được cấp quyền nhập dữ liệu Excel.", "error");
+    return;
+  }
 
   const reader = new FileReader();
   reader.onload = async function(e) {
     try {
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: "array" });
+      const nextDb = JSON.parse(JSON.stringify(DB));
 
       let updatedCount = 0;
       workbook.SheetNames.forEach(sheetName => {
@@ -3174,51 +4026,29 @@ function handleMasterExcelUpload(event) {
 
         if (lowerName.startsWith("po") || lowerName.includes("po ")) {
           const poRows = normalizePoRows(sheet);
-          if (lowerName.includes("ontime")) {
-            DB.po_ontime = poRows;
-            updatedCount++;
-          } else if (lowerName.includes("ckd") || lowerName.includes("pcell")) {
-            DB.po_ckd_pcell = poRows;
-            updatedCount++;
-          } else if (lowerName.includes("svc")) {
-            DB.po_svc = poRows;
-            updatedCount++;
-          }
+          if (lowerName.includes("ontime")) { nextDb.po_ontime = poRows; updatedCount++; }
+          else if (lowerName.includes("ckd") || lowerName.includes("pcell")) { nextDb.po_ckd_pcell = poRows; updatedCount++; }
+          else if (lowerName.includes("svc")) { nextDb.po_svc = poRows; updatedCount++; }
           return;
         }
 
         const parsedJson = parseHorizontalSheet(sheet);
         if (parsedJson.length > 0) {
-          if (lowerName.includes("ontime")) {
-            DB.ontime = parsedJson;
-            updatedCount++;
-          } else if (lowerName.includes("ckd") || lowerName.includes("pcell")) {
-            DB.ckd_pcell = parsedJson;
-            updatedCount++;
-          } else if (lowerName.includes("ml svc") || lowerName.includes("ml_svc")) {
-            DB.ml_svc = parsedJson;
-            updatedCount++;
-          }
+          if (lowerName.includes("ontime")) { nextDb.ontime = parsedJson; updatedCount++; }
+          else if (lowerName.includes("ckd") || lowerName.includes("pcell")) { nextDb.ckd_pcell = parsedJson; updatedCount++; }
+          else if (lowerName.includes("ml svc") || lowerName.includes("ml_svc")) { nextDb.ml_svc = parsedJson; updatedCount++; }
         }
       });
 
+      await syncToServer("excel", nextDb, KPI_DB);
+      DB = nextDb;
       localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
-      await syncToServer();
-      if (fb) {
-        fb.style.display = "block";
-        fb.style.background = "#dcfce7";
-        fb.style.color = "#15803d";
-        fb.textContent = `Đã lưu dữ liệu tổng lên server từ file ${file.name} (${updatedCount} sheet khớp)!`;
-      }
+      showInputToast(`Đã lưu dữ liệu tổng lên server từ file ${file.name} (${updatedCount} sheet khớp)!`, "success");
       switchTab("tab1");
     } catch (err) {
-      console.error(err);
-      if (fb) {
-        fb.style.display = "block";
-        fb.style.background = "#fee2e2";
-        fb.style.color = "#b91c1c";
-        fb.textContent = "Lỗi khi đọc/lưu file Excel tổng: " + err.message;
-      }
+      showInputToast(err.message, "error");
+    } finally {
+      event.target.value = "";
     }
   };
   reader.readAsArrayBuffer(file);
@@ -3226,70 +4056,67 @@ function handleMasterExcelUpload(event) {
 
 function handleCategoryExcelUpload(catKey, event) {
   const file = event.target.files[0];
-  const fb = document.getElementById("saveFeedback");
   if (!file) return;
+  if (!hasPerm("canImportNewExcel") && !hasPerm("canEditOldData")) {
+    showInputToast("Tài khoản của bạn chưa được cấp quyền nhập dữ liệu Excel.", "error");
+    return;
+  }
 
   const reader = new FileReader();
   reader.onload = async function(e) {
     try {
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: "array" });
-      const firstSheetName = workbook.SheetNames[0];
-      const sheet = workbook.Sheets[firstSheetName];
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const parsedJson = parseHorizontalSheet(sheet);
 
       if (parsedJson.length > 0) {
-        DB[catKey] = parsedJson;
+        const nextDb = JSON.parse(JSON.stringify(DB));
+        nextDb[catKey] = parsedJson;
+        await syncToServer("excel", nextDb, KPI_DB);
+        DB = nextDb;
         localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
-        await syncToServer();
-        if (fb) {
-          fb.style.display = "block";
-          fb.style.background = "#dcfce7";
-          fb.style.color = "#15803d";
-          fb.textContent = `Đã lưu lên server dữ liệu mục [${catKey}] từ file ${file.name} (${parsedJson.length} ngày)!`;
-        }
+        showInputToast(`Đã lưu lên server dữ liệu mục [${catKey}] từ file ${file.name} (${parsedJson.length} ngày)!`, "success");
         switchTab("tab1");
       } else {
         throw new Error("Sheet Excel trống hoặc không có dữ liệu hợp lệ.");
       }
     } catch (err) {
-      console.error(err);
-      if (fb) {
-        fb.style.display = "block";
-        fb.style.background = "#fee2e2";
-        fb.style.color = "#b91c1c";
-        fb.textContent = "Lỗi khi đọc/lưu file Excel hạng mục: " + err.message;
-      }
+      showInputToast(err.message, "error");
+    } finally {
+      event.target.value = "";
     }
   };
   reader.readAsArrayBuffer(file);
 }
+
 async function handleSaveInput() {
-  const dateVal = document.getElementById("inputDate").value;
-  const fb = document.getElementById("saveFeedback");
-  if (!dateVal) {
-    fb.style.display = "block";
-    fb.style.background = "#fee2e2";
-    fb.style.color = "#b91c1c";
-    fb.textContent = "Vui lòng chọn ngày trước khi lưu!";
+  if (!hasPerm("canManualInput") && !hasPerm("canEditOldData")) {
+    showInputToast("Tài khoản của bạn chưa được cấp quyền nhập dữ liệu manual.", "error");
     return;
   }
 
-  const payload = {
-    date: dateVal,
-    entries: {
-      ontime: {
-        plan: document.getElementById("plan_ontime").value,
-        ok: document.getElementById("ok_ontime").value
-      },
-      ckd_pcell: {
-        plan: document.getElementById("plan_ckd_pcell").value,
-        ok: document.getElementById("ok_ckd_pcell").value
-      },
-      ml_svc: {
-        plan: document.getElementById("plan_ml_svc").value,
-        ok: document.getElementById("ok_ml_svc").value
-      }
+  const dateVal = document.getElementById("inputDate").value;
+  if (!dateVal) {
+    showInputToast("Vui lòng chọn ngày trước khi lưu!", "error");
+    return;
+  }
+
+  const nextDb = JSON.parse(JSON.stringify(DB));
+  const nextKpi = JSON.parse(JSON.stringify(KPI_DB || loadKpiFromStorageOrFallback()));
+
+  const entries = {
+    ontime: {
+      plan: document.getElementById("plan_ontime").value,
+      ok: document.getElementById("ok_ontime").value
+    },
+    ckd_pcell: {
+      plan: document.getElementById("plan_ckd_pcell").value,
+      ok: document.getElementById("ok_ckd_pcell").value
+    },
+    ml_svc: {
+      plan: document.getElementById("plan_ml_svc").value,
+      ok: document.getElementById("ok_ml_svc").value
     }
   };
 
@@ -3298,12 +4125,12 @@ async function handleSaveInput() {
   const mo = dt.getMonth() + 1;
   const wk = Math.ceil((((dt - new Date(yr, 0, 1)) / 86400000) + new Date(yr, 0, 1).getDay() + 1) / 7);
 
-  Object.entries(payload.entries).forEach(([key, val]) => {
+  Object.entries(entries).forEach(([key, val]) => {
     if (val.plan !== "" && val.ok !== "") {
       const p = Number(val.plan);
       const o = Number(val.ok);
-      if (!DB[key]) DB[key] = [];
-      const idx = DB[key].findIndex(r => r.date === dateVal);
+      if (!nextDb[key]) nextDb[key] = [];
+      const idx = nextDb[key].findIndex(r => r.date === dateVal);
       const rec = {
         year: yr,
         month: mo,
@@ -3316,25 +4143,23 @@ async function handleSaveInput() {
         rate: p > 0 ? o / p : null,
         status: "ON"
       };
-      if (idx >= 0) DB[key][idx] = rec;
-      else DB[key].push(rec);
+      if (idx >= 0) nextDb[key][idx] = rec;
+      else nextDb[key].push(rec);
     }
   });
-  localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
 
-  if (!KPI_DB) KPI_DB = loadKpiFromStorageOrFallback();
   const tSub = document.getElementById("target_sub_sp")?.value;
   const vSub = document.getElementById("val_sub_sp")?.value;
   const tTot = document.getElementById("target_total_sp")?.value;
   const vTot = document.getElementById("val_total_sp")?.value;
   let kpiChanged = false;
 
-  if (tSub !== undefined && tSub !== "") { KPI_DB.targets.sub_week = Number(tSub); kpiChanged = true; }
-  if (tTot !== undefined && tTot !== "") { KPI_DB.targets.total_week = Number(tTot); kpiChanged = true; }
+  if (tSub !== undefined && tSub !== "") { nextKpi.targets.sub_week = Number(tSub); kpiChanged = true; }
+  if (tTot !== undefined && tTot !== "") { nextKpi.targets.total_week = Number(tTot); kpiChanged = true; }
 
   const upsertKpiDay = (secKey, spVal) => {
-    if (!KPI_DB.sections[secKey]) KPI_DB.sections[secKey] = [];
-    const arr = KPI_DB.sections[secKey];
+    if (!nextKpi.sections[secKey]) nextKpi.sections[secKey] = [];
+    const arr = nextKpi.sections[secKey];
     const idx = arr.findIndex(r => r.colType === "day" && r.date === dateVal);
     const item = {
       colType: "day",
@@ -3356,23 +4181,171 @@ async function handleSaveInput() {
   if (vSub !== undefined && vSub !== "") { upsertKpiDay("SUB", vSub); kpiChanged = true; }
   if (vTot !== undefined && vTot !== "") { upsertKpiDay("G_TOTAL", vTot); kpiChanged = true; }
 
-  if (kpiChanged) {
-    localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
+  try {
+    await syncToServer("manual", nextDb, nextKpi);
+    DB = nextDb;
+    KPI_DB = nextKpi;
+    localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
+    if (kpiChanged) localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
+    showInputToast("Đã lưu dữ liệu lên server thành công!", "success");
+    switchTab(kpiChanged ? "tab2" : "tab1");
+  } catch (err) {
+    showInputToast(err.message, "error");
   }
+}
+
+async function renderTabAdmin() {
+  if (!CURRENT_USER || !CURRENT_USER.isSuperAdmin) return;
+
+  document.getElementById("appMain").innerHTML = `
+    <div class="view-container">
+      <div class="view-header">
+        <div class="view-title">QUẢN TRỊ TÀI KHOẢN & PHÂN QUYỀN (ADMIN TỐI THƯỢNG)</div>
+        <button class="btn btn-ok" onclick="renderTabAdmin()">Làm mới</button>
+      </div>
+      <div id="adminContentArea" style="color:#475569; font-weight:700;">Đang tải danh sách tài khoản...</div>
+    </div>
+  `;
 
   try {
-    await syncToServer();
-    fb.style.display = "block";
-    fb.style.background = "#dcfce7";
-    fb.style.color = "#15803d";
-    fb.textContent = "Đã lưu dữ liệu lên server thành công!";
+    const resp = await fetch("/api/auth/users", { headers: getAuthHeaders() });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "Không tải được danh sách tài khoản.");
+
+    const pending = data.pendingRequests || [];
+    const users = data.users || [];
+    const logs = data.auditLogs || [];
+
+    const pendingHtml = pending.length === 0
+      ? `<tr><td colspan="8" style="color:#64748b; padding:14px;">Không có yêu cầu tạo tài khoản nào đang chờ duyệt.</td></tr>`
+      : pending.map(p => `
+          <tr>
+            <td class="fw-bold">${p.fullName}</td>
+            <td>${p.empCode}</td>
+            <td>${p.department}</td>
+            <td>${p.memberRole}</td>
+            <td>${p.area}</td>
+            <td class="fw-bold val-blue">${p.username}</td>
+            <td class="text-left" style="font-size:12px;">
+              <label style="display:block;"><input type="checkbox" id="p_q1_${p.id}" /> Quyền 1: Nhập manual</label>
+              <label style="display:block;"><input type="checkbox" id="p_q2_${p.id}" /> Quyền 2: Nhập Excel mới</label>
+              <label style="display:block;"><input type="checkbox" id="p_q3_${p.id}" /> Quyền 3: Sửa dữ liệu cũ</label>
+            </td>
+            <td>
+              <button class="btn btn-save" style="padding:5px 10px; font-size:12px;" onclick="reviewPendingUser('${p.id}', 'approve')">Phê duyệt</button>
+              <button class="btn btn-cancel" style="padding:5px 10px; font-size:12px;" onclick="reviewPendingUser('${p.id}', 'reject')">Từ chối</button>
+            </td>
+          </tr>
+        `).join("");
+
+    const usersHtml = users.map(u => {
+      const isMe = u.isSuperAdmin;
+      return `
+        <tr>
+          <td class="fw-bold text-left">${u.fullName} ${isMe ? "<span style='color:#d97706;'>(Admin tối thượng)</span>" : ""}</td>
+          <td>${u.empCode}</td>
+          <td>${u.department} / ${u.memberRole} / ${u.area}</td>
+          <td class="fw-bold">${u.username}</td>
+          <td><input type="checkbox" id="u_q1_${u.id}" ${u.permissions.canManualInput ? "checked" : ""} ${isMe ? "disabled" : ""} /></td>
+          <td><input type="checkbox" id="u_q2_${u.id}" ${u.permissions.canImportNewExcel ? "checked" : ""} ${isMe ? "disabled" : ""} /></td>
+          <td><input type="checkbox" id="u_q3_${u.id}" ${u.permissions.canEditOldData ? "checked" : ""} ${isMe ? "disabled" : ""} /></td>
+          <td>
+            ${isMe ? "-" : `<button class="btn btn-ok" style="padding:5px 10px; font-size:12px;" onclick="saveUserPermissions('${u.id}')">Lưu quyền</button>`}
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    const logsHtml = logs.slice(0, 15).map(l => `
+      <tr>
+        <td>${new Date(l.time).toLocaleString("vi-VN")}</td>
+        <td class="fw-bold">${l.actor}</td>
+        <td>${l.action}</td>
+        <td class="text-left">${l.detail}</td>
+      </tr>
+    `).join("");
+
+    document.getElementById("adminContentArea").innerHTML = `
+      <div style="font-size:16px; font-weight:800; color:#1e3a8a; margin:10px 0 8px 0;">1. Yêu cầu tạo tài khoản chờ phê duyệt (${pending.length})</div>
+      <div class="table-wrap" style="margin-bottom:20px;">
+        <table class="po-detail-table">
+          <thead>
+            <tr>
+              <th>Họ và tên</th><th>Mã NV</th><th>Bộ phận</th><th>Thành viên</th>
+              <th>Khu vực</th><th>Tên đăng nhập</th><th>Cấp quyền khi duyệt</th><th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>${pendingHtml}</tbody>
+        </table>
+      </div>
+
+      <div style="font-size:16px; font-weight:800; color:#1e3a8a; margin:10px 0 8px 0;">2. Danh sách tài khoản đang hoạt động (${users.length})</div>
+      <div class="table-wrap" style="margin-bottom:20px;">
+        <table class="po-detail-table">
+          <thead>
+            <tr>
+              <th>Họ và tên</th><th>Mã NV</th><th>Bộ phận / Vai trò / Khu vực</th><th>Tên đăng nhập</th>
+              <th>Quyền 1 (Manual)</th><th>Quyền 2 (Excel mới)</th><th>Quyền 3 (Sửa dữ liệu cũ)</th><th>Cập nhật</th>
+            </tr>
+          </thead>
+          <tbody>${usersHtml}</tbody>
+        </table>
+      </div>
+
+      <div style="font-size:16px; font-weight:800; color:#1e3a8a; margin:10px 0 8px 0;">3. Nhật ký hoạt động gần đây</div>
+      <div class="table-wrap">
+        <table class="po-detail-table">
+          <thead>
+            <tr><th>Thời gian</th><th>Tài khoản</th><th>Hành động</th><th>Chi tiết</th></tr>
+          </thead>
+          <tbody>${logsHtml || `<tr><td colspan="4">Chưa có nhật ký</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
   } catch (err) {
-    fb.style.display = "block";
-    fb.style.background = "#fef3c7";
-    fb.style.color = "#b45309";
-    fb.textContent = "Đã lưu tạm local, nhưng gửi lên server lỗi: " + err.message;
+    document.getElementById("adminContentArea").innerHTML = `<div style="color:#dc2626;">${err.message}</div>`;
   }
-  switchTab(kpiChanged ? "tab2" : "tab1");
+}
+
+async function reviewPendingUser(requestId, action) {
+  const permissions = {
+    canManualInput: Boolean(document.getElementById(`p_q1_${requestId}`)?.checked),
+    canImportNewExcel: Boolean(document.getElementById(`p_q2_${requestId}`)?.checked),
+    canEditOldData: Boolean(document.getElementById(`p_q3_${requestId}`)?.checked)
+  };
+  try {
+    const resp = await fetch("/api/auth/approve", {
+      method: "POST",
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ requestId, action, permissions })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "Thao tác thất bại");
+    renderTabAdmin();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function saveUserPermissions(userId) {
+  const permissions = {
+    canManualInput: Boolean(document.getElementById(`u_q1_${userId}`)?.checked),
+    canImportNewExcel: Boolean(document.getElementById(`u_q2_${userId}`)?.checked),
+    canEditOldData: Boolean(document.getElementById(`u_q3_${userId}`)?.checked)
+  };
+  try {
+    const resp = await fetch("/api/auth/permissions", {
+      method: "POST",
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ userId, permissions })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "Lưu quyền thất bại");
+    alert(`Đã cập nhật quyền thành công cho ${data.user.username}!`);
+    renderTabAdmin();
+  } catch (err) {
+    alert(err.message);
+  }
 }
 
 initApp();
@@ -3489,7 +4462,21 @@ initApp();
     "dưới Phó phòng ca A/B, giúp rút ngắn luồng điều hành, phản hồi nhanh tại": "A/B조 차장 산하에 배치함으로써 운영 흐름을 단축하고 현장에서 빠르게 대응하며",
     "và tinh gọn cơ cấu nhân sự quản lý.": "관리 인력 구조를 효율화합니다.",
     "và tinh gọn cơ cấu nhân sự quản lý": "관리 인력 구조를 효율화합니다",
-
+    "Chào mừng bạn đến với SX Sub - SR Tech Vina": "SX Sub - SR Tech Vina에 오신 것을 환영합니다",
+    "Hệ thống theo dõi Ranking, KPI và Tiêu chuẩn Quản lý Sản xuất": "생산 랭킹, KPI 및 생산관리 표준 모니터링 시스템",
+    "Đăng nhập tài khoản để nhập/cập nhật dữ liệu sản xuất hoặc đăng ký tài khoản mới": "생산 데이터를 입력/업데이트하려면 로그인하거나 새 계정을 등록하세요",
+    "Chế độ chỉ xem báo cáo, biểu đồ và tiêu chuẩn (không tải lên hoặc tải dữ liệu về)": "보고서, 그래프 및 표준만 조회하는 모드 (업로드 및 다운로드 불가)",
+    "TÀI KHOẢN USER": "사용자 계정",
+    "ĐỔI MẬT KHẨU TÀI KHOẢN": "계정 비밀번호 변경",
+    "Đăng nhập": "로그인",
+    "Tạo tài khoản": "계정 생성",
+    "Gửi đăng ký": "가입 신청",
+    "Đổi MK": "비밀번호 변경",
+    "Đăng xuất": "로그아웃",
+    "Đăng nhập User": "사용자 로그인",
+    "Chế độ View (Chỉ xem)": "조회 모드 (보기 전용)",
+    "QUẢN TRỊ ADMIN": "관리자 페이지",
+    
     // Tiêu chuẩn quản lý & Hiện tại
     "Lựa chọn tiêu chuẩn": "표준 선택",
     "TIÊU CHUẨN QUẢN LÝ CỦA TỔ TRƯỞNG": "조장 관리 표준",
@@ -3715,6 +4702,7 @@ initApp();
   }
 
   function setLanguage(lang) {
+    window.switchLanguageGlobal = setLanguage;
     if (lang !== "vi" && lang !== "ko") lang = "vi";
     currentLang = lang;
     localStorage.setItem(STORAGE_KEY, currentLang);
