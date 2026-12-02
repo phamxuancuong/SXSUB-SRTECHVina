@@ -413,7 +413,7 @@
       justify-content: center;
       gap: 14px;
       flex-wrap: wrap;
-      margin-top: 20px;
+      margin-top: 22px;
       padding: 14px;
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
@@ -442,11 +442,11 @@
     }
     .tc-split-layout {
       display: flex;
-      gap: 16px;
+      gap: 18px;
       align-items: flex-start;
     }
     .tc-left-radios {
-      width: 225px;
+      width: 245px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
@@ -454,17 +454,17 @@
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 12px;
+      padding: 14px;
     }
     .tc-radio-item {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
       background: #ffffff;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: #1e293b;
       cursor: pointer;
@@ -476,77 +476,115 @@
     }
     .org-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 22px;
+      align-items: stretch;
     }
     .org-card {
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      background: #f8fafc;
-      padding: 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .org-card.before-card {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border-color: #64748b;
+    }
+    .org-card.after-card {
+      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+      border-color: #15803d;
     }
     .org-card-title {
       text-align: center;
-      font-size: 17px;
+      font-size: 20px;
       font-weight: 900;
-      padding: 8px;
-      border-radius: 6px;
-      margin-bottom: 14px;
+      letter-spacing: 0.8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
       color: #ffffff;
     }
     .org-tier-top {
-      max-width: 240px;
-      margin: 0 auto 10px auto;
-      padding: 10px 14px;
+      max-width: 290px;
+      margin: 0 auto 14px auto;
+      padding: 12px 16px;
       text-align: center;
-      font-weight: 800;
-      font-size: 14px;
-      background: #1e3a8a;
-      color: #ffffff;
-      border-radius: 8px;
+      font-weight: 900;
+      font-size: 16px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
     }
     .org-branches {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 16px;
+      flex: 1;
     }
     .org-branch-col {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 10px;
+      padding: 12px 10px;
     }
     .org-node {
       width: 100%;
-      padding: 8px 10px;
+      padding: 11px 12px;
       text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      background: #ffffff;
-      border: 1.5px solid #94a3b8;
-      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 8px;
+    }
+    .org-node.before-node {
+      background: #cbd5e1;
+      border: 1.5px solid #475569;
       color: #0f172a;
     }
-    .org-node.highlight {
-      background: #dbeafe;
-      border-color: #1d4ed8;
-      color: #1e3a8a;
+    .org-node.after-node {
+      background: #86efac;
+      border: 1.5px solid #15803d;
+      color: #052e16;
     }
-    .org-arrow {
-      font-size: 12px;
-      color: #64748b;
-      font-weight: 800;
-      line-height: 1;
+    .org-node.merged-node {
+      background: #15803d;
+      border: 2px solid #14532d;
+      color: #ffffff;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.3);
+    }
+    .org-cut-banner {
+      width: 100%;
+      margin: 6px 0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 2px dashed #dc2626;
+      color: #b91c1c;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .org-arrow-svg {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
     }
     .qlsx-note-box {
-      margin-top: 14px;
-      padding: 12px 16px;
+      margin-top: 16px;
+      padding: 14px 18px;
       background: #eff6ff;
-      border-left: 4px solid #1d4ed8;
-      border-radius: 6px;
-      font-size: 13px;
-      line-height: 1.6;
-      color: #1e293b;
+      border-left: 5px solid #1d4ed8;
+      border-radius: 8px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #0f172a;
     }
 
     /* FIXED FOOTER */
@@ -1090,8 +1128,8 @@ function renderCategoryChart(state) {
   document.getElementById("appMain").innerHTML = `
     <div class="view-container">
       <div class="view-header">
-        <div class="view-title">CHỈ SỐ ${catLabel.toUpperCase()} ${modeTitleMap[mode]}</div>
-        <button class="btn btn-ok" onclick="popView()">OK</button>
+        <div></div>
+        <button class="btn btn-ok" onclick="switchTab('tab1')">OK</button>
       </div>
 
       <div class="filter-bar">
@@ -2150,21 +2188,92 @@ function renderKpiStatsTable(state) {
 /* =========================================================================
    BỘ ĐỌC EXCEL & GIAO DIỆN TAB OTHER -> TIÊU CHUẨN QLSX
    ========================================================================= */
+function findSheetByKeywords(workbook, keywords) {
+  const lowerKw = keywords.map(k => k.toLowerCase());
+  return workbook.SheetNames.find(name => {
+    const n = name.toLowerCase();
+    return lowerKw.some(k => n.includes(k));
+  });
+}
+
+function colLetterToIndex(colStr) {
+  let idx = 0;
+  for (let i = 0; i < colStr.length; i++) {
+    idx = idx * 26 + (colStr.charCodeAt(i) - 64);
+  }
+  return idx - 1;
+}
+
+function evalSimpleMath(expr) {
+  const clean = String(expr).trim().replace(/^=/, "").trim();
+  if (!clean) return "";
+  if (/^[0-9+\-*/().\s]+$/.test(clean)) {
+    try {
+      const val = Function(`"use strict"; return (${clean});`)();
+      return typeof val === "number" && isFinite(val) ? val : "";
+    } catch (_) {
+      return "";
+    }
+  }
+  return clean;
+}
+
+function resolveSheetFormula(rawVal, rIdx, cIdx, grid) {
+  if (rawVal === null || rawVal === undefined || rawVal === "") return "";
+  if (typeof rawVal === "number") return rawVal;
+  const s = String(rawVal).trim();
+  if (!s.startsWith("=")) return s;
+
+  let expr = s.slice(1);
+  expr = expr.replace(/SUM\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)/gi, (_, c1, r1, c2, r2) => {
+    const startC = colLetterToIndex(c1), endC = colLetterToIndex(c2);
+    const startR = parseInt(r1, 10) - 1, endR = parseInt(r2, 10) - 1;
+    let sum = 0;
+    for (let rr = startR; rr <= endR; rr++) {
+      for (let cc = startC; cc <= endC; cc++) {
+        const v = resolveSheetFormula(grid[rr]?.[cc], rr, cc, grid);
+        const n = typeof v === "number" ? v : (parseFloat(v) || 0);
+        sum += n;
+      }
+    }
+    return String(sum);
+  });
+
+  const cellRefs = expr.match(/\$?[A-Z]+\$?\d+/g) || [];
+  for (const ref of cellRefs) {
+    const cleanRef = ref.replace(/\$/g, "");
+    const m = cleanRef.match(/^([A-Z]+)(\d+)$/);
+    if (!m) continue;
+    const targetC = colLetterToIndex(m[1]);
+    const targetR = parseInt(m[2], 10) - 1;
+    if (targetR === rIdx && targetC === cIdx) continue;
+    const targetVal = resolveSheetFormula(grid[targetR]?.[targetC], targetR, targetC, grid);
+    const numVal = typeof targetVal === "number" ? targetVal : (parseFloat(targetVal) || 0);
+    expr = expr.replace(new RegExp(ref.replace(/\$/g, "\\$"), "g"), String(numVal));
+  }
+  return evalSimpleMath(expr);
+}
+
 function parseTieuChuanQlsxWorkbook(workbook) {
   const result = { so_do: null, tieu_chuan: null, hien_tai: null };
 
-  const soDoName = workbook.SheetNames.find(n => n.toLowerCase().includes("sơ đồ"));
+  // 1. Sheet Sơ đồ vận hành QLSX
+  const soDoName = findSheetByKeywords(workbook, ["sơ đồ", "so do"]);
   if (soDoName) {
     const rows = XLSX.utils.sheet_to_json(workbook.Sheets[soDoName], { header: 1, defval: null });
     const summary = [];
-    for (let r = 20; r < rows.length; r++) {
+    for (let r = 0; r < rows.length; r++) {
       const row = rows[r] || [];
-      if (row[2] || row[15]) {
+      const bRole = String(row[2] || "").trim();
+      const bQty = row[5];
+      const aRole = String(row[15] || "").trim();
+      const aQty = row[18];
+      if ((bRole || aRole) && (bQty !== null || aQty !== null)) {
         summary.push({
-          beforeRole: row[2] || "",
-          beforeQty: row[5] !== null && row[5] !== undefined ? row[5] : "",
-          afterRole: row[15] || "",
-          afterQty: row[18] !== null && row[18] !== undefined ? row[18] : ""
+          beforeRole: bRole,
+          beforeQty: bQty !== null && bQty !== undefined ? bQty : "",
+          afterRole: aRole,
+          afterQty: aQty !== null && aQty !== undefined ? aQty : ""
         });
       }
     }
@@ -2185,125 +2294,277 @@ function parseTieuChuanQlsxWorkbook(workbook) {
     };
   }
 
-  const tcName = workbook.SheetNames.find(n => n.toLowerCase().includes("tiêu chuẩn"));
+  // 2. Sheet Tiêu chuẩn
+  const tcName = findSheetByKeywords(workbook, ["tiêu chuẩn", "tieu chuan"]);
   if (tcName) {
     const rows = XLSX.utils.sheet_to_json(workbook.Sheets[tcName], { header: 1, defval: null });
     const toTruong = [];
     const truongCa = [];
     const lineStd = [];
     let section = "";
+    let lastAreaTT = "";
+    let lastAreaTC = "";
+    let lastAreaLine = "";
 
     for (let r = 0; r < rows.length; r++) {
       const row = rows[r] || [];
-      const bVal = String(row[1] || "").trim();
-      const bLower = bVal.toLowerCase();
+      const joinedLower = row
+        .map(v => (v === null || v === undefined ? "" : String(v).trim()))
+        .join(" ")
+        .toLowerCase();
 
-      if (bLower.includes("tiêu chuẩn quản lý của tổ trưởng")) { section = "tt"; continue; }
-      if (bLower.includes("tiêu chuẩn quản lý của trưởng ca")) { section = "tc"; continue; }
-      if (bLower.includes("tiêu chuẩn nhân lực và capa line")) { section = "line"; continue; }
+      if (joinedLower.includes("tiêu chuẩn quản lý của tổ trưởng")) { section = "tt"; continue; }
+      if (joinedLower.includes("tiêu chuẩn quản lý của trưởng ca")) { section = "tc"; continue; }
+      if (joinedLower.includes("tiêu chuẩn nhân lực và capa line")) { section = "line"; continue; }
 
-      if (!bVal || bLower.startsWith("khu vực")) continue;
+      const c0 = String(row[0] || "").trim();
+      const c1 = String(row[1] || "").trim();
+      const c2 = String(row[2] || "").trim();
+      const c3 = String(row[3] || "").trim();
+      const c5 = String(row[5] || "").trim();
+      const c6 = String(row[6] || "").trim();
 
-      if (section === "tt") {
-        toTruong.push({
-          area: bVal,
-          process: row[2] || "",
-          line: row[3] || "",
-          op: row[4] || "",
-          note1: row[5] || "",
-          capaHour: row[6],
-          capaShift: row[7],
-          note2: row[8] || ""
-        });
-      } else if (section === "tc") {
-        truongCa.push({
-          area: bVal,
-          process: row[2] || "",
-          line: row[3] || "",
-          op: row[4] || "",
-          note1: row[5] || "",
-          capaHour: row[6],
-          capaShift: row[7],
-          note2: row[8] || ""
-        });
+      const c0Lower = c0.toLowerCase();
+      const c1Lower = c1.toLowerCase();
+      const c5Lower = c5.toLowerCase();
+      const c6Lower = c6.toLowerCase();
+
+      // Bỏ qua các dòng tiêu đề bảng và sub-header của bảng
+      if (
+        c0Lower.startsWith("khu vực") ||
+        c0Lower.startsWith("line và nhân lực") ||
+        c0Lower.startsWith("capa") ||
+        c1Lower === "process" ||
+        c1Lower === "model" ||
+        c1Lower === "line và nhân lực" ||
+        c1Lower.startsWith("tiêu chuẩn 1") ||
+        c5Lower === "capa" ||
+        c5Lower === "capa/giờ" ||
+        c6Lower === "capa/ca" ||
+        c3.toLowerCase() === "transfer"
+      ) {
+        continue;
+      }
+
+      if (section === "tt" || section === "tc") {
+        const proc = c1;
+        const lineM = c2;
+        const opM = c3;
+        const note1 = row[4] !== null && row[4] !== undefined ? String(row[4]).trim() : "";
+        const capaHour = resolveSheetFormula(row[5], r, 5, rows);
+        const capaShift = resolveSheetFormula(row[6], r, 6, rows);
+        const note2 = row[7] !== null && row[7] !== undefined ? String(row[7]).trim() : "";
+
+        // Chỉ nhận dòng dữ liệu thực sự (có ít nhất Process hoặc Line/OP/Capa hợp lệ)
+        const hasValidData = Boolean(proc || lineM || opM || capaHour !== "" || capaShift !== "");
+        if (!hasValidData) continue;
+
+        if (section === "tt") {
+          if (c0) lastAreaTT = c0;
+          toTruong.push({
+            area: c0 || lastAreaTT,
+            process: proc,
+            line: lineM,
+            op: opM,
+            note1,
+            capaHour,
+            capaShift,
+            note2
+          });
+        } else {
+          if (c0) lastAreaTC = c0;
+          truongCa.push({
+            area: c0 || lastAreaTC,
+            process: proc,
+            line: lineM,
+            op: opM,
+            note1,
+            capaHour,
+            capaShift,
+            note2
+          });
+        }
       } else if (section === "line") {
-        lineStd.push({
-          area: bVal,
-          model: row[2] || "",
-          process: row[3] || "",
-          transfer: row[4],
-          op: row[5],
-          total: row[6],
-          note: row[7] || "",
-          tacttime: row[8],
-          uph: row[9],
-          capaShift: row[10]
-        });
+        const model = c1;
+        const proc = c2;
+        if (c0) lastAreaLine = c0;
+        if (c0 || model || proc || row[4] !== null || row[5] !== null || row[8] !== null) {
+          lineStd.push({
+            area: c0 || lastAreaLine,
+            model,
+            process: proc,
+            transfer: resolveSheetFormula(row[3], r, 3, rows),
+            op: resolveSheetFormula(row[4], r, 4, rows),
+            total: resolveSheetFormula(row[5], r, 5, rows),
+            note: row[6] !== null && row[6] !== undefined ? String(row[6]).trim() : "",
+            tacttime: resolveSheetFormula(row[7], r, 7, rows),
+            uph: resolveSheetFormula(row[8], r, 8, rows),
+            capaShift: resolveSheetFormula(row[9], r, 9, rows)
+          });
+        }
       }
     }
     result.tieu_chuan = { toTruong, truongCa, lineStd };
   }
 
-  const htName = workbook.SheetNames.find(n => n.toLowerCase().includes("hiện tại"));
+  // 3. Sheet Hiện tại
+  const htName = findSheetByKeywords(workbook, ["hiện tại", "hien tai"]);
   if (htName) {
-    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[htName], { header: 1, defval: null });
+    const wsHT = workbook.Sheets[htName];
+    const rows = XLSX.utils.sheet_to_json(wsHT, { header: 1, defval: null });
+    const merges = Array.isArray(wsHT["!merges"]) ? wsHT["!merges"] : [];
+
+    // Bung giá trị của các vùng gộp không phải phần header (hàng 0..3)
+    for (const m of merges) {
+      if (m.s.r < 4) continue;
+      const startVal = rows[m.s.r]?.[m.s.c];
+      if (startVal === null || startVal === undefined || String(startVal).trim() === "") continue;
+      for (let rr = m.s.r; rr <= m.e.r; rr++) {
+        if (!rows[rr]) rows[rr] = [];
+        for (let cc = m.s.c; cc <= m.e.c; cc++) {
+          if (rows[rr][cc] === null || rows[rr][cc] === undefined || String(rows[rr][cc]).trim() === "") {
+            rows[rr][cc] = startVal;
+          }
+        }
+      }
+    }
+
     const items = [];
     let totalRow = null;
     let mdVal = null;
     let subVal = null;
+    let lastAreaHT = "";
+    let mergedCurDiff = null;
+
+    const cleanHeaderLeak = (val) => {
+      if (val === null || val === undefined || val === "") return "";
+      const low = String(val).trim().toLowerCase();
+      if (low === "hiện tại" || low === "chênh lệch" || low === "tt" || low === "tc/cn" || low === "total") {
+        return "";
+      }
+      return val;
+    };
 
     for (let r = 4; r < rows.length; r++) {
       const row = rows[r] || [];
+      const aVal = String(row[0] || "").trim();
       const bVal = String(row[1] || "").trim();
-      const yVal = String(row[24] || "").trim();
+      const xLabel = String(row[23] || "").trim().toLowerCase();
 
-      if (bVal.toLowerCase() === "total") {
+      if (aVal.toLowerCase() === "total") {
         totalRow = {
-          plan: row[4], lineTotal: row[6],
-          dayLine: row[7], dayTT: row[8], dayTC: row[9], dayTot: row[10],
-          nightLine: row[11], nightTT: row[12], nightTC: row[13], nightTot: row[14],
-          reqTT: row[15], reqTC: row[16], reqTot: row[17],
-          stTotal: row[25]
+          plan: resolveSheetFormula(row[3], r, 3, rows),
+          uph: resolveSheetFormula(row[4], r, 4, rows),
+          lineTotal: resolveSheetFormula(row[5], r, 5, rows),
+          dayLine: resolveSheetFormula(row[6], r, 6, rows),
+          dayTT: resolveSheetFormula(row[7], r, 7, rows),
+          dayTC: resolveSheetFormula(row[8], r, 8, rows),
+          dayTot: resolveSheetFormula(row[9], r, 9, rows),
+          nightLine: resolveSheetFormula(row[10], r, 10, rows),
+          nightTT: resolveSheetFormula(row[11], r, 11, rows),
+          nightTC: resolveSheetFormula(row[12], r, 12, rows),
+          nightTot: resolveSheetFormula(row[13], r, 13, rows),
+          reqTT: resolveSheetFormula(row[14], r, 14, rows),
+          reqTC: resolveSheetFormula(row[15], r, 15, rows),
+          reqTot: resolveSheetFormula(row[16], r, 16, rows),
+          curTT: cleanHeaderLeak(resolveSheetFormula(row[17], r, 17, rows)),
+          curTC: cleanHeaderLeak(resolveSheetFormula(row[18], r, 18, rows)),
+          curTot: cleanHeaderLeak(resolveSheetFormula(row[19], r, 19, rows)),
+          diffTT: cleanHeaderLeak(resolveSheetFormula(row[20], r, 20, rows)),
+          diffTC: cleanHeaderLeak(resolveSheetFormula(row[21], r, 21, rows)),
+          diffTot: cleanHeaderLeak(resolveSheetFormula(row[22], r, 22, rows)),
+          st: resolveSheetFormula(row[23], r, 23, rows),
+          stTotal: resolveSheetFormula(row[24], r, 24, rows)
         };
-      } else if (yVal.toUpperCase() === "MD") {
-        mdVal = row[25];
-      } else if (yVal.toLowerCase() === "sub") {
-        subVal = row[25];
-      } else if (bVal) {
+      } else if (xLabel === "md") {
+        mdVal = resolveSheetFormula(row[24], r, 24, rows);
+      } else if (xLabel === "sub") {
+        subVal = resolveSheetFormula(row[24], r, 24, rows);
+      } else if (aVal || bVal || row[3] !== null) {
+        if (aVal) lastAreaHT = aVal;
+
+        const cTT = cleanHeaderLeak(resolveSheetFormula(row[17], r, 17, rows));
+        const cTC = cleanHeaderLeak(resolveSheetFormula(row[18], r, 18, rows));
+        const cTot = cleanHeaderLeak(resolveSheetFormula(row[19], r, 19, rows));
+        const dTT = cleanHeaderLeak(resolveSheetFormula(row[20], r, 20, rows));
+        const dTC = cleanHeaderLeak(resolveSheetFormula(row[21], r, 21, rows));
+        const dTot = cleanHeaderLeak(resolveSheetFormula(row[22], r, 22, rows));
+
+        const hasAny = (v) => v !== "" && v !== null && v !== undefined;
+        if (!mergedCurDiff && (hasAny(cTT) || hasAny(cTC) || hasAny(cTot) || hasAny(dTT) || hasAny(dTC) || hasAny(dTot))) {
+          mergedCurDiff = {
+            curTT: cTT, curTC: cTC, curTot: cTot,
+            diffTT: dTT, diffTC: dTC, diffTot: dTot
+          };
+        }
+
         items.push({
-          area: bVal,
-          model: row[2] || "",
-          process: row[3] || "",
-          plan: row[4],
-          uph: row[5],
-          lineTotal: row[6],
-          dayLine: row[7], dayTT: row[8], dayTC: row[9], dayTot: row[10],
-          nightLine: row[11], nightTT: row[12], nightTC: row[13], nightTot: row[14],
-          reqTT: row[15], reqTC: row[16], reqTot: row[17],
-          curTT: row[18], curTC: row[19], curTot: row[20],
-          diffTT: row[21], diffTC: row[22], diffTot: row[23],
-          st: row[24], stTotal: row[25]
+          area: aVal || lastAreaHT,
+          model: bVal,
+          process: row[2] || "",
+          plan: resolveSheetFormula(row[3], r, 3, rows),
+          uph: resolveSheetFormula(row[4], r, 4, rows),
+          lineTotal: resolveSheetFormula(row[5], r, 5, rows),
+          dayLine: resolveSheetFormula(row[6], r, 6, rows),
+          dayTT: resolveSheetFormula(row[7], r, 7, rows),
+          dayTC: resolveSheetFormula(row[8], r, 8, rows),
+          dayTot: resolveSheetFormula(row[9], r, 9, rows),
+          nightLine: resolveSheetFormula(row[10], r, 10, rows),
+          nightTT: resolveSheetFormula(row[11], r, 11, rows),
+          nightTC: resolveSheetFormula(row[12], r, 12, rows),
+          nightTot: resolveSheetFormula(row[13], r, 13, rows),
+          reqTT: resolveSheetFormula(row[14], r, 14, rows),
+          reqTC: resolveSheetFormula(row[15], r, 15, rows),
+          reqTot: resolveSheetFormula(row[16], r, 16, rows),
+          curTT: cTT,
+          curTC: cTC,
+          curTot: cTot,
+          diffTT: dTT,
+          diffTC: dTC,
+          diffTot: dTot,
+          st: resolveSheetFormula(row[23], r, 23, rows),
+          stTotal: resolveSheetFormula(row[24], r, 24, rows)
         });
       }
     }
-    result.hien_tai = { items, totalRow, mdVal, subVal };
+
+    result.hien_tai = { items, totalRow, mdVal, subVal, mergedCurDiff };
+  }
+
+  function c1LowerCheck(val) {
+    const s = String(val || "").trim().toLowerCase();
+    return s === "process" || s === "model" || s === "tiêu chuẩn 1 tổ trưởng quản lý" || s === "tiêu chuẩn 1 trưởng ca / chủ nhiệm quản lý";
   }
 
   return result;
 }
 
 function fmtCell(v, digits = 2) {
-  if (v === null || v === undefined || v === "") return "-";
+  if (v === null || v === undefined || v === "") return "";
   if (typeof v === "number") {
     return Number.isInteger(v) ? formatNum(v) : formatDec(v, digits);
+  }
+  const num = Number(String(v).replace(/,/g, ""));
+  if (!isNaN(num) && String(v).trim() !== "") {
+    return Number.isInteger(num) ? formatNum(num) : formatDec(num, digits);
   }
   return v;
 }
 
+function renderArrowSvg(color = "#475569") {
+  return `
+    <div class="org-arrow-svg" aria-hidden="true">
+      <svg width="20" height="22" viewBox="0 0 20 22" fill="none">
+        <path d="M10 2V16M10 16L4.5 10.5M10 16L15.5 10.5" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  `;
+}
+
 function renderTabOther(state = {}) {
   const activeSub = state.subTab || "tieu_chuan_qlsx";
-  const bottomMode = state.bottomMode || "so_do"; // Mặc định: Sơ đồ vận hành QLSX
-  const tcRole = state.tcRole || "to_truong";     // Mặc định: Tổ trưởng
+  const bottomMode = state.bottomMode || "so_do";
+  const tcRole = state.tcRole || "to_truong";
   const qlsx = DB?.tieu_chuan_qlsx || {};
 
   let innerHtml = "";
@@ -2319,72 +2580,63 @@ function renderTabOther(state = {}) {
     const sd = qlsx.so_do || {};
     const sumRows = (sd.summary || []).map(r => `
       <tr>
-        <td class="fw-bold text-left">${r.beforeRole}</td>
-        <td class="fw-bold">${r.beforeQty}</td>
-        <td class="fw-bold text-left" style="color:#15803d;">${r.afterRole}</td>
-        <td class="fw-bold" style="color:#15803d;">${r.afterQty}</td>
+        <td class="fw-bold text-left" style="background:#f1f5f9;">${r.beforeRole}</td>
+        <td class="fw-bold" style="background:#f1f5f9;">${r.beforeQty}</td>
+        <td class="fw-bold text-left" style="background:#dcfce7; color:#14532d;">${r.afterRole}</td>
+        <td class="fw-bold" style="background:#dcfce7; color:#14532d;">${r.afterQty}</td>
       </tr>
     `).join("");
 
+    const buildBeforeCol = (caLabel) => `
+      <div class="org-branch-col">
+        <div class="org-node before-node">${caLabel}</div>
+        ${renderArrowSvg("#475569")}
+        <div class="org-node before-node">${sd.beforeTier2 || "Chủ Nhiệm"}</div>
+        ${renderArrowSvg("#475569")}
+        <div class="org-node before-node">${sd.beforeTier3 || "Trưởng Ca"}</div>
+        ${renderArrowSvg("#475569")}
+        <div class="org-node before-node">${sd.tier4 || "Tổ trưởng"}</div>
+        ${renderArrowSvg("#475569")}
+        <div class="org-node before-node">${sd.tier5 || "OP"}</div>
+      </div>
+    `;
+
+    const buildAfterCol = (caLabel) => `
+      <div class="org-branch-col">
+        <div class="org-node after-node">${caLabel}</div>
+        ${renderArrowSvg("#15803d")}
+        <div class="org-node merged-node">★ ${sd.afterTier2 || "Trưởng ca / Chủ Nhiệm"} ★</div>
+        <div class="org-cut-banner">✂ Cắt giảm 1 bậc (Chủ nhiệm + Trưởng ca)</div>
+        ${renderArrowSvg("#15803d")}
+        <div class="org-node after-node">${sd.tier4 || "Tổ trưởng"}</div>
+        ${renderArrowSvg("#15803d")}
+        <div class="org-node after-node">${sd.tier5 || "OP"}</div>
+      </div>
+    `;
+
     innerHtml = `
       <div class="org-grid">
-        <div class="org-card">
-          <div class="org-card-title" style="background:#64748b;">${sd.beforeTitle || "TRƯỚC CẢI TIẾN"}</div>
-          <div class="org-tier-top">${sd.topRole || "TRƯỞNG PHÒNG SX"}</div>
+        <div class="org-card before-card">
+          <div class="org-card-title" style="background:#475569;">${sd.beforeTitle || "TRƯỚC"}</div>
+          <div class="org-tier-top" style="background:#475569; color:#ffffff;">${sd.topRole || "TRƯỞNG PHÒNG SX"}</div>
           <div class="org-branches">
-            <div class="org-branch-col">
-              <div class="org-node">${sd.beforeCaA || "Phó phòng ca A"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.beforeTier2 || "Chủ Nhiệm"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.beforeTier3 || "Trưởng Ca"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.tier4 || "Tổ trưởng"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.tier5 || "OP"}</div>
-            </div>
-            <div class="org-branch-col">
-              <div class="org-node">${sd.beforeCaB || "Phó phòng ca B"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.beforeTier2 || "Chủ Nhiệm"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.beforeTier3 || "Trưởng Ca"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.tier4 || "Tổ trưởng"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.tier5 || "OP"}</div>
-            </div>
+            ${buildBeforeCol(sd.beforeCaA || "Phó phòng ca A")}
+            ${buildBeforeCol(sd.beforeCaB || "Phó phòng ca B")}
           </div>
         </div>
 
-        <div class="org-card" style="background:#f0fdf4; border-color:#86efac;">
-          <div class="org-card-title" style="background:#15803d;">${sd.afterTitle || "SAU CẢI TIẾN"}</div>
-          <div class="org-tier-top" style="background:#15803d;">${sd.topRole || "TRƯỞNG PHÒNG SX"}</div>
+        <div class="org-card after-card">
+          <div class="org-card-title" style="background:#15803d;">${sd.afterTitle || "SAU"}</div>
+          <div class="org-tier-top" style="background:#15803d; color:#ffffff;">${sd.topRole || "TRƯỞNG PHÒNG SX"}</div>
           <div class="org-branches">
-            <div class="org-branch-col">
-              <div class="org-node">${sd.afterCaA || "Phó phòng ca A"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node highlight">${sd.afterTier2 || "Trưởng ca / Chủ Nhiệm"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.tier4 || "Tổ trưởng"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.tier5 || "OP"}</div>
-            </div>
-            <div class="org-branch-col">
-              <div class="org-node">${sd.afterCaB || "Phó phòng ca B"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node highlight">${sd.afterTier2 || "Trưởng ca / Chủ Nhiệm"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.tier4 || "Tổ trưởng"}</div>
-              <div class="org-arrow">▼</div>
-              <div class="org-node">${sd.tier5 || "OP"}</div>
-            </div>
+            ${buildAfterCol(sd.afterCaA || "Phó phòng ca A")}
+            ${buildAfterCol(sd.afterCaB || "Phó phòng ca B")}
           </div>
         </div>
       </div>
 
       ${sumRows ? `
-      <div class="table-wrap" style="margin-top:16px;">
+      <div class="table-wrap" style="margin-top:18px;">
         <table class="po-detail-table">
           <thead>
             <tr>
@@ -2399,7 +2651,7 @@ function renderTabOther(state = {}) {
       </div>` : ""}
 
       <div class="qlsx-note-box">
-        <b>Mô tả sau cải tiến:</b> Tinh gọn bộ máy vận hành bằng cách <b>bỏ đi 01 bậc quản lý trung gian</b> (gộp cấp <i>Chủ nhiệm</i> và <i>Trưởng ca</i> thành một cấp quản lý trực tiếp <b>Trưởng ca / Chủ nhiệm</b>), giúp truyền đạt chỉ thị sản xuất nhanh hơn, giảm tầng nấc báo cáo và tối ưu nhân sự quản lý giữa 2 ca A/B.
+        <b>Mô tả sau cải tiến:</b> Cải tiến mô hình quản lý sản xuất bằng cách <b>bỏ đi 01 bậc quản lý trung gian</b> — gộp hai cấp <i>Chủ nhiệm</i> và <i>Trưởng ca</i> trước đây thành một cấp thống nhất <b>Trưởng ca / Chủ nhiệm</b> dưới Phó phòng ca A/B, giúp rút ngắn luồng điều hành, phản hồi nhanh tại chuyền và tinh gọn cơ cấu nhân sự quản lý.
       </div>
     `;
   } else if (bottomMode === "tieu_chuan") {
@@ -2412,28 +2664,36 @@ function renderTabOther(state = {}) {
       const titleText = isTT
         ? "TIÊU CHUẨN QUẢN LÝ CỦA TỔ TRƯỞNG"
         : "TIÊU CHUẨN QUẢN LÝ CỦA TRƯỞNG CA / CHỦ NHIỆM";
+      const headerRoleCol = isTT
+        ? "Tiêu chuẩn 1 Tổ trưởng Quản lý"
+        : "Tiêu chuẩn 1 Trưởng ca / Chủ nhiệm Quản lý";
 
-      const bodyRows = list.map(r => `
-        <tr>
-          <td class="fw-bold text-left">${r.area}</td>
-          <td>${r.process}</td>
-          <td class="fw-bold val-blue">${r.line}</td>
-          <td class="fw-bold">${r.op}</td>
-          <td class="text-left">${r.note1 || ""}</td>
-          <td>${fmtCell(r.capaHour, 0)}</td>
-          <td class="fw-bold">${fmtCell(r.capaShift, 0)}</td>
-          <td class="text-left">${r.note2 || ""}</td>
-        </tr>
-      `).join("");
+      const bodyRows = list.length > 0
+        ? list.map(r => `
+            <tr>
+              <td class="fw-bold text-left">${r.area}</td>
+              <td>${r.process}</td>
+              <td class="fw-bold val-blue">${fmtCell(r.line, 0)}</td>
+              <td class="fw-bold">${fmtCell(r.op, 0)}</td>
+              <td class="text-left">${r.note1 || ""}</td>
+              <td>${fmtCell(r.capaHour, 0)}</td>
+              <td class="fw-bold">${fmtCell(r.capaShift, 0)}</td>
+              <td class="text-left">${r.note2 || ""}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="8" style="padding:16px; color:#64748b;">Không có dữ liệu cho mục này</td></tr>`;
 
       rightTableHtml = `
         <div style="flex:1; min-width:0;">
-          <div style="font-weight:800; font-size:15px; color:#1e3a8a; margin-bottom:8px;">${titleText}</div>
+          <div style="font-weight:800; font-size:16px; color:#1e3a8a; margin-bottom:8px;">${titleText}</div>
           <div class="table-wrap">
             <table class="po-detail-table">
               <thead>
                 <tr>
-                  <th rowspan="2">Khu vực, Item</th>
+                  <th rowspan="3">Khu vực , Item</th>
+                  <th colspan="7">${headerRoleCol}</th>
+                </tr>
+                <tr>
                   <th colspan="4">Line và Nhân Lực</th>
                   <th colspan="3">Capa</th>
                 </tr>
@@ -2454,29 +2714,31 @@ function renderTabOther(state = {}) {
       `;
     } else {
       const list = tc.lineStd || [];
-      const bodyRows = list.map(r => `
-        <tr>
-          <td class="fw-bold text-left">${r.area}</td>
-          <td class="text-left">${r.model}</td>
-          <td>${r.process}</td>
-          <td>${fmtCell(r.transfer, 2)}</td>
-          <td>${fmtCell(r.op, 1)}</td>
-          <td class="fw-bold val-blue">${fmtCell(r.total, 2)}</td>
-          <td class="text-left">${r.note || ""}</td>
-          <td>${fmtCell(r.tacttime, 2)}</td>
-          <td>${fmtCell(r.uph, 0)}</td>
-          <td class="fw-bold">${fmtCell(r.capaShift, 0)}</td>
-        </tr>
-      `).join("");
+      const bodyRows = list.length > 0
+        ? list.map(r => `
+            <tr>
+              <td class="fw-bold text-left">${r.area}</td>
+              <td class="text-left">${r.model}</td>
+              <td>${r.process}</td>
+              <td>${fmtCell(r.transfer, 2)}</td>
+              <td>${fmtCell(r.op, 2)}</td>
+              <td class="fw-bold val-blue">${fmtCell(r.total, 2)}</td>
+              <td class="text-left">${r.note || ""}</td>
+              <td>${fmtCell(r.tacttime, 2)}</td>
+              <td>${fmtCell(r.uph, 0)}</td>
+              <td class="fw-bold">${fmtCell(r.capaShift, 0)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="10" style="padding:16px; color:#64748b;">Không có dữ liệu Tiêu chuẩn Line</td></tr>`;
 
       rightTableHtml = `
         <div style="flex:1; min-width:0;">
-          <div style="font-weight:800; font-size:15px; color:#1e3a8a; margin-bottom:8px;">TIÊU CHUẨN NHÂN LỰC VÀ CAPA LINE VẬN HÀNH</div>
+          <div style="font-weight:800; font-size:16px; color:#1e3a8a; margin-bottom:8px;">Tiêu chuẩn nhân lực và capa line vận hành</div>
           <div class="table-wrap">
             <table class="po-detail-table">
               <thead>
                 <tr>
-                  <th rowspan="2">Khu vực, Item</th>
+                  <th rowspan="2">Khu vực , Item</th>
                   <th rowspan="2">Model</th>
                   <th rowspan="2">Process</th>
                   <th colspan="4">Tiêu chuẩn OP / Line</th>
@@ -2502,7 +2764,7 @@ function renderTabOther(state = {}) {
     innerHtml = `
       <div class="tc-split-layout">
         <div class="tc-left-radios">
-          <div style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase;">Chọn bảng tiêu chuẩn</div>
+          <div style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase;">Lựa chọn tiêu chuẩn</div>
           <label class="tc-radio-item ${tcRole === 'to_truong' ? 'active' : ''}" onclick="updateOtherView({ tcRole: 'to_truong' })">
             <input type="radio" name="tcRoleRadio" ${tcRole === 'to_truong' ? 'checked' : ''} />
             <span>Tổ trưởng</span>
@@ -2522,65 +2784,79 @@ function renderTabOther(state = {}) {
   } else if (bottomMode === "hien_tai") {
     const ht = qlsx.hien_tai || { items: [] };
     const items = ht.items || [];
-    const spanCount = Math.max(items.length, 1);
+    const mc = ht.mergedCurDiff || {};
 
-    const rowsHtml = items.map((r, idx) => {
-      const mergedCols = idx === 0 ? `
-        <td rowspan="${spanCount}" class="fw-bold">${fmtCell(r.curTT, 2)}</td>
-        <td rowspan="${spanCount}" class="fw-bold">${fmtCell(r.curTC, 2)}</td>
-        <td rowspan="${spanCount}" class="fw-bold val-blue">${fmtCell(r.curTot, 2)}</td>
-        <td rowspan="${spanCount}" class="fw-bold ${Number(r.diffTT) < 0 ? 'val-red' : 'val-green'}">${fmtCell(r.diffTT, 2)}</td>
-        <td rowspan="${spanCount}" class="fw-bold ${Number(r.diffTC) < 0 ? 'val-red' : 'val-green'}">${fmtCell(r.diffTC, 2)}</td>
-        <td rowspan="${spanCount}" class="fw-bold ${Number(r.diffTot) < 0 ? 'val-red' : 'val-green'}">${fmtCell(r.diffTot, 2)}</td>
-      ` : "";
+    const pickVal = (a, b) => (a !== "" && a !== null && a !== undefined ? a : (b !== "" && b !== null && b !== undefined ? b : ""));
 
-      return `
-        <tr>
-          <td class="fw-bold text-left">${r.area}</td>
-          <td class="text-left">${r.model}</td>
-          <td>${r.process}</td>
-          <td>${fmtCell(r.plan, 0)}</td>
-          <td>${fmtCell(r.uph, 0)}</td>
-          <td>${fmtCell(r.lineTotal, 2)}</td>
-          <td>${fmtCell(r.dayLine, 1)}</td>
-          <td>${fmtCell(r.dayTT, 2)}</td>
-          <td>${fmtCell(r.dayTC, 2)}</td>
-          <td class="fw-bold">${fmtCell(r.dayTot, 2)}</td>
-          <td>${fmtCell(r.nightLine, 1)}</td>
-          <td>${fmtCell(r.nightTT, 2)}</td>
-          <td>${fmtCell(r.nightTC, 2)}</td>
-          <td class="fw-bold">${fmtCell(r.nightTot, 2)}</td>
-          <td>${fmtCell(r.reqTT, 2)}</td>
-          <td>${fmtCell(r.reqTC, 2)}</td>
-          <td class="fw-bold val-blue">${fmtCell(r.reqTot, 2)}</td>
-          ${mergedCols}
-          <td>${fmtCell(r.st, 2)}</td>
-          <td>${fmtCell(r.stTotal, 0)}</td>
-        </tr>
-      `;
-    }).join("");
+    const rowsHtml = items.map(r => `
+      <tr>
+        <td class="fw-bold text-left">${r.area}</td>
+        <td class="text-left">${r.model}</td>
+        <td>${r.process}</td>
+        <td>${fmtCell(r.plan, 0)}</td>
+        <td>${fmtCell(r.uph, 0)}</td>
+        <td>${fmtCell(r.lineTotal, 1)}</td>
+        <td>${fmtCell(r.dayLine, 0)}</td>
+        <td>${fmtCell(r.dayTT, 2)}</td>
+        <td>${fmtCell(r.dayTC, 2)}</td>
+        <td class="fw-bold">${fmtCell(r.dayTot, 1)}</td>
+        <td>${fmtCell(r.nightLine, 0)}</td>
+        <td>${fmtCell(r.nightTT, 2)}</td>
+        <td>${fmtCell(r.nightTC, 2)}</td>
+        <td class="fw-bold">${fmtCell(r.nightTot, 1)}</td>
+        <td>${fmtCell(r.reqTT, 2)}</td>
+        <td>${fmtCell(r.reqTC, 2)}</td>
+        <td class="fw-bold val-blue">${fmtCell(r.reqTot, 1)}</td>
+        <td class="fw-bold">${fmtCell(pickVal(r.curTT, mc.curTT), 0)}</td>
+        <td class="fw-bold">${fmtCell(pickVal(r.curTC, mc.curTC), 0)}</td>
+        <td class="fw-bold val-blue">${fmtCell(pickVal(r.curTot, mc.curTot), 0)}</td>
+        <td class="fw-bold">${fmtCell(pickVal(r.diffTT, mc.diffTT), 2)}</td>
+        <td class="fw-bold">${fmtCell(pickVal(r.diffTC, mc.diffTC), 2)}</td>
+        <td class="fw-bold">${fmtCell(pickVal(r.diffTot, mc.diffTot), 2)}</td>
+        <td>${fmtCell(r.st, 1)}</td>
+        <td>${fmtCell(r.stTotal, 0)}</td>
+      </tr>
+    `).join("");
 
     const t = ht.totalRow;
     const totalHtml = t ? `
       <tr style="background:#e2e8f0; font-weight:800;">
         <td colspan="3" class="text-left">Total</td>
         <td>${fmtCell(t.plan, 0)}</td>
-        <td>-</td>
-        <td>${fmtCell(t.lineTotal, 2)}</td>
-        <td>${fmtCell(t.dayLine, 1)}</td>
+        <td>${fmtCell(t.uph, 0)}</td>
+        <td>${fmtCell(t.lineTotal, 1)}</td>
+        <td>${fmtCell(t.dayLine, 0)}</td>
         <td>${fmtCell(t.dayTT, 2)}</td>
         <td>${fmtCell(t.dayTC, 2)}</td>
-        <td>${fmtCell(t.dayTot, 2)}</td>
-        <td>${fmtCell(t.nightLine, 1)}</td>
+        <td>${fmtCell(t.dayTot, 1)}</td>
+        <td>${fmtCell(t.nightLine, 0)}</td>
         <td>${fmtCell(t.nightTT, 2)}</td>
         <td>${fmtCell(t.nightTC, 2)}</td>
-        <td>${fmtCell(t.nightTot, 2)}</td>
+        <td>${fmtCell(t.nightTot, 1)}</td>
         <td>${fmtCell(t.reqTT, 2)}</td>
         <td>${fmtCell(t.reqTC, 2)}</td>
-        <td class="val-blue">${fmtCell(t.reqTot, 2)}</td>
-        <td colspan="6">-</td>
-        <td>-</td>
+        <td class="val-blue">${fmtCell(t.reqTot, 1)}</td>
+        <td>${fmtCell(pickVal(t.curTT, mc.curTT), 0)}</td>
+        <td>${fmtCell(pickVal(t.curTC, mc.curTC), 0)}</td>
+        <td>${fmtCell(pickVal(t.curTot, mc.curTot), 0)}</td>
+        <td>${fmtCell(pickVal(t.diffTT, mc.diffTT), 2)}</td>
+        <td>${fmtCell(pickVal(t.diffTC, mc.diffTC), 2)}</td>
+        <td>${fmtCell(pickVal(t.diffTot, mc.diffTot), 2)}</td>
+        <td>${fmtCell(t.st, 1)}</td>
         <td>${fmtCell(t.stTotal, 0)}</td>
+      </tr>
+    ` : "";
+
+    const extraSubHtml = (ht.mdVal !== null && ht.mdVal !== undefined && ht.mdVal !== "") || (ht.subVal !== null && ht.subVal !== undefined && ht.subVal !== "") ? `
+      <tr style="background:#f8fafc; font-weight:700;">
+        <td colspan="23" class="text-left"></td>
+        <td>${ht.mdVal !== null && ht.mdVal !== undefined && ht.mdVal !== "" ? "MD" : ""}</td>
+        <td>${fmtCell(ht.mdVal, 0)}</td>
+      </tr>
+      <tr style="background:#f8fafc; font-weight:700;">
+        <td colspan="23" class="text-left"></td>
+        <td>${ht.subVal !== null && ht.subVal !== undefined && ht.subVal !== "" ? "Sub" : ""}</td>
+        <td>${fmtCell(ht.subVal, 0)}</td>
       </tr>
     ` : "";
 
@@ -2589,7 +2865,7 @@ function renderTabOther(state = {}) {
         <table class="po-detail-table">
           <thead>
             <tr>
-              <th rowspan="2">Khu vực, Item</th>
+              <th rowspan="2">Khu vực , Item</th>
               <th colspan="5">Plan</th>
               <th colspan="4">Ca ngày</th>
               <th colspan="4">Ca Đêm</th>
@@ -2611,13 +2887,12 @@ function renderTabOther(state = {}) {
           <tbody>
             ${rowsHtml}
             ${totalHtml}
+            ${extraSubHtml}
           </tbody>
         </table>
       </div>
       <div class="qlsx-note-box">
-        <b>Chú thích:</b> <b>TT</b> = Tổ trưởng | <b>TC/CN</b> = Trưởng ca / Chủ nhiệm | <b>Total cần</b> = Tổng định biên quản lý cần thiết cho 2 ca Ngày &amp; Đêm | <b>Chênh lệch</b> = Số nhân sự quản lý hiện tại trừ đi định biên cần thiết (dương là dư, âm là thiếu)
-        ${ht.mdVal !== null && ht.mdVal !== undefined ? ` | <b>ST MD:</b> ${fmtCell(ht.mdVal, 0)}` : ""}
-        ${ht.subVal !== null && ht.subVal !== undefined ? ` | <b>ST Sub:</b> ${fmtCell(ht.subVal, 0)}` : ""}
+        <b>Ghi chú hiện trạng:</b> Dữ liệu được tổng hợp trực tiếp từ sheet <i>Hiện tại</i> theo từng Khu vực/Item, Model, Process và các nhóm Ca ngày, Ca đêm, Total cần, Hiện tại, Chênh lệch và ST.
       </div>
     `;
   }
@@ -2625,7 +2900,7 @@ function renderTabOther(state = {}) {
   document.getElementById("appMain").innerHTML = `
     <div class="view-container">
       <div class="view-header">
-        <div class="view-title">OTHER - TIÊU CHUẨN QLSX</div>
+        <div class="view-title">OTHER</div>
         <button class="btn btn-ok" onclick="switchTab('tab1')">OK</button>
       </div>
 
@@ -3148,6 +3423,7 @@ initApp();
     "RANKING SX SUB": "SUB 생산 랭킹",
     "KPI SX SUB": "SUB 생산 KPI",
     "OTHER": "기타 (OTHER)",
+    "OTHER - TIÊU CHUẨN QLSX": "기타 - 생산관리 표준",
     "Tiêu chuẩn QLSX": "생산관리 표준",
     "Sơ đồ vận hành QLSX": "생산관리 운영 조직도",
     "Tiêu chuẩn quản lý": "관리 표준",
@@ -3157,6 +3433,94 @@ initApp();
     "Tiêu chuẩn Line": "라인 표준",
     "NHẬP DỮ LIỆU": "데이터 입력",
     "NHẬP DỮ LIỆU SẢN XUẤT": "생산 데이터 입력",
+
+    // Biểu đồ & bộ lọc
+    "Chế độ xem:": "보기 모드:",
+    "Chế độ xem": "보기 모드",
+    "TỔNG QUAN": "전체 개요",
+    "Tổng quan": "전체 개요",
+    "THEO NĂM": "연도별",
+    "THEO THÁNG": "월별",
+    "THEO TUẦN": "주별",
+    "THEO NGÀY": "일별",
+    "Từ ngày:": "시작일:",
+    "Đến ngày:": "종료일:",
+    "Từ ngày": "시작일",
+    "Đến ngày": "종료일",
+    "BIỂU ĐỒ ĐƯỜNG": "선 그래프",
+    "Biểu đồ đường": "선 그래프",
+    "Click vào biểu đồ để xem bảng thống kê chi tiết": "상세 통계표를 보려면 그래프를 클릭하세요",
+    "Click để xem bảng tổng hợp chi tiết": "상세 요약표를 보려면 클릭하세요",
+    "CHỈ SỐ": "지표",
+    "Chỉ số": "지표",
+    "CHI TIẾT TỔNG HỢP": "종합 상세",
+    "Chi tiết tổng hợp": "종합 상세",
+    "Mốc thời gian": "기간",
+    "TRẠNG THÁI CHỈ SỐ": "지표 상태",
+    "CHỈ SỐ OK": "정상 지표",
+
+    // Sơ đồ tổ chức & mô tả cải tiến
+    "TRƯỚC": "개선 전",
+    "SAU": "개선 후",
+    "Trước": "개선 전",
+    "Sau": "개선 후",
+    "TRƯỞNG PHÒNG SX": "생산부장",
+    "Trưởng phòng SX": "생산부장",
+    "Trưởng phòng": "생산부장",
+    "Phó phòng ca A": "A조 차장",
+    "Phó phòng ca B": "B조 차장",
+    "Phó phòng": "차장",
+    "Chủ Nhiệm": "주임",
+    "Chủ nhiệm": "주임",
+    "Trưởng Ca": "반장",
+    "Trưởng ca": "반장",
+    "Cắt giảm 1 bậc (Chủ nhiệm + Trưởng ca)": "1단계 축소 (주임 + 반장)",
+    "Cắt giảm 1 bậc": "1단계 축소",
+    "Cấp quản lý (Trước)": "관리 직급 (개선 전)",
+    "Số lượng (Trước)": "인원 (개선 전)",
+    "Cấp quản lý (Sau cải tiến)": "관리 직급 (개선 후)",
+    "Số lượng (Sau cải tiến)": "인원 (개선 후)",
+    "Mô tả sau cải tiến:": "개선 후 설명:",
+    "Cải tiến mô hình quản lý sản xuất bằng cách": "중간 관리 단계를 축소하여 생산 관리 모델을 개선하고,",
+    "bỏ đi 01 bậc quản lý trung gian": "중간 관리 1단계를 축소합니다",
+    "— gộp hai cấp": "— 기존",
+    "và": "및",
+    "trước đây thành một cấp thống nhất": "직급을 하나의 통합 직급으로 합쳐",
+    "dưới Phó phòng ca A/B, giúp rút ngắn luồng điều hành, phản hồi nhanh tại": "A/B조 차장 산하에 배치함으로써 운영 흐름을 단축하고 현장에서 빠르게 대응하며",
+    "và tinh gọn cơ cấu nhân sự quản lý.": "관리 인력 구조를 효율화합니다.",
+    "và tinh gọn cơ cấu nhân sự quản lý": "관리 인력 구조를 효율화합니다",
+
+    // Tiêu chuẩn quản lý & Hiện tại
+    "Lựa chọn tiêu chuẩn": "표준 선택",
+    "TIÊU CHUẨN QUẢN LÝ CỦA TỔ TRƯỞNG": "조장 관리 표준",
+    "TIÊU CHUẨN QUẢN LÝ CỦA TRƯỞNG CA / CHỦ NHIỆM": "반장 / 주임 관리 표준",
+    "Tiêu chuẩn 1 Tổ trưởng Quản lý": "조장 1명당 관리 기준",
+    "Tiêu chuẩn 1 Trưởng ca / Chủ nhiệm Quản lý": "반장 / 주임 1명당 관리 기준",
+    "Tiêu chuẩn nhân lực và capa line vận hành": "운영 라인 인력 및 CAPA 표준",
+    "Line và Nhân Lực": "라인 및 인력",
+    "Line quản lý": "관리 라인",
+    "OP quản lý": "관리 OP",
+    "Capa/giờ": "시간당 CAPA",
+    "Capa/ca": "교대당 CAPA",
+    "Capa/Ca": "교대당 CAPA",
+    "Khu vực , Item": "구역, 품목",
+    "Khu vực": "구역",
+    "Nhân lực": "인력",
+    "Số lượng": "수량",
+    "Ca ngày": "주간",
+    "Ca Đêm": "야간",
+    "Ca đêm": "야간",
+    "Total cần": "필요 합계",
+    "Ghi chú hiện trạng:": "현황 비고:",
+    "Dữ liệu được tổng hợp trực tiếp từ sheet": "데이터는 시트에서 직접 집계되었습니다:",
+    "theo từng Khu vực/Item, Model, Process và các nhóm Ca ngày, Ca đêm, Total cần, Hiện tại, Chênh lệch và ST.": "구역/품목, 모델, 공정 및 주간, 야간, 필요 합계, 현황, 차이, ST 항목별로 집계됩니다.",
+    "Chỉ nhập từ file Excel (Không nhập tay)": "Excel 파일로만 입력 (수기 입력 불가)",
+    "Đang tải dữ liệu...": "데이터 로딩 중...",
+    "CHƯA CÓ DỮ LIỆU TIÊU CHUẨN QLSX": "생산관리 표준 데이터가 없습니다",
+    "Vui lòng vào tab": "다음 탭으로 이동해 주세요:",
+    "và tải file Excel": "그리고 Excel 파일을 업로드하세요:",
+
+    // Các từ/cụm phổ biến còn lại
     "Hạng mục": "항목",
     "Mục tiêu": "목표",
     "Kết quả": "실적",
