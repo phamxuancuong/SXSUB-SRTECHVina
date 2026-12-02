@@ -384,6 +384,171 @@
       display: none;
     }
 
+    /* OTHER & TIÊU CHUẨN QLSX */
+    .sub-tabs-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .sub-tab-btn {
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: var(--primary-blue);
+      color: #ffffff;
+      border-color: var(--primary-blue);
+    }
+    .qlsx-bottom-nav {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      padding: 14px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+    }
+    .qlsx-bottom-btn {
+      padding: 10px 24px;
+      font-size: 14px;
+      font-weight: 800;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .qlsx-bottom-btn:hover {
+      border-color: var(--primary-blue);
+      color: var(--primary-blue);
+    }
+    .qlsx-bottom-btn.active {
+      background: var(--primary-blue);
+      color: #ffffff;
+      border-color: var(--primary-blue);
+      box-shadow: 0 3px 8px rgba(29, 53, 135, 0.25);
+    }
+    .tc-split-layout {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .tc-left-radios {
+      width: 225px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .tc-radio-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .tc-radio-item.active {
+      background: #eff6ff;
+      border-color: #1d4ed8;
+      color: #1d4ed8;
+    }
+    .org-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+      gap: 18px;
+    }
+    .org-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 16px;
+    }
+    .org-card-title {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 900;
+      padding: 8px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      color: #ffffff;
+    }
+    .org-tier-top {
+      max-width: 240px;
+      margin: 0 auto 10px auto;
+      padding: 10px 14px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+      background: #1e3a8a;
+      color: #ffffff;
+      border-radius: 8px;
+    }
+    .org-branches {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .org-branch-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .org-node {
+      width: 100%;
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      color: #0f172a;
+    }
+    .org-node.highlight {
+      background: #dbeafe;
+      border-color: #1d4ed8;
+      color: #1e3a8a;
+    }
+    .org-arrow {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .qlsx-note-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: #eff6ff;
+      border-left: 4px solid #1d4ed8;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #1e293b;
+    }
+
     /* FIXED FOOTER */
     footer {
       position: fixed;
@@ -415,6 +580,7 @@
   <nav class="top-tabs">
     <button class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1')">RANKING SX SUB</button>
     <button class="tab-btn" data-tab="tab2" onclick="switchTab('tab2')">KPI SX SUB</button>
+    <button class="tab-btn" data-tab="tab_other" onclick="switchTab('tab_other')">OTHER</button>
     <button class="tab-btn" data-tab="tab3" onclick="switchTab('tab3')">NHẬP DỮ LIỆU</button>
     <!-- Bộ chuyển đổi ngôn ngữ VI / KO (Offline siêu nhanh - Không lỗi CORS - Không đơ) -->
     <div id="i18nSwitcherBox" class="i18n-tab-bar" role="tablist" aria-label="Language switcher">
@@ -446,7 +612,12 @@ const EMBEDDED_FALLBACK = {
   ],
   po_ontime: [],
   po_ckd_pcell: [],
-  po_svc: []
+  po_svc: [],
+  tieu_chuan_qlsx: {
+    so_do: null,
+    tieu_chuan: null,
+    hien_tai: null
+  }
 };
 
 
@@ -604,6 +775,7 @@ function switchTab(tabId) {
   viewStack = [];
   if (tabId === "tab1") pushView(renderTab1Ranking);
   if (tabId === "tab2") pushView(renderTab2KPI);
+  if (tabId === "tab_other") pushView(renderTabOther);
   if (tabId === "tab3") pushView(renderTab3Input);
 }
 
@@ -1976,6 +2148,517 @@ function renderKpiStatsTable(state) {
 }
 
 /* =========================================================================
+   BỘ ĐỌC EXCEL & GIAO DIỆN TAB OTHER -> TIÊU CHUẨN QLSX
+   ========================================================================= */
+function parseTieuChuanQlsxWorkbook(workbook) {
+  const result = { so_do: null, tieu_chuan: null, hien_tai: null };
+
+  const soDoName = workbook.SheetNames.find(n => n.toLowerCase().includes("sơ đồ"));
+  if (soDoName) {
+    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[soDoName], { header: 1, defval: null });
+    const summary = [];
+    for (let r = 20; r < rows.length; r++) {
+      const row = rows[r] || [];
+      if (row[2] || row[15]) {
+        summary.push({
+          beforeRole: row[2] || "",
+          beforeQty: row[5] !== null && row[5] !== undefined ? row[5] : "",
+          afterRole: row[15] || "",
+          afterQty: row[18] !== null && row[18] !== undefined ? row[18] : ""
+        });
+      }
+    }
+    result.so_do = {
+      beforeTitle: (rows[1] && rows[1][1]) || "TRƯỚC",
+      afterTitle: (rows[1] && rows[1][15]) || "SAU",
+      topRole: (rows[3] && rows[3][3]) || "TRƯỞNG PHÒNG SX",
+      beforeCaA: (rows[5] && rows[5][1]) || "Phó phòng ca A",
+      beforeCaB: (rows[5] && rows[5][6]) || "Phó phòng ca B",
+      afterCaA: (rows[5] && rows[5][15]) || "Phó phòng ca A",
+      afterCaB: (rows[5] && rows[5][20]) || "Phó phòng ca B",
+      beforeTier2: (rows[8] && rows[8][1]) || "Chủ Nhiệm",
+      beforeTier3: (rows[11] && rows[11][1]) || "Trưởng Ca",
+      afterTier2: (rows[9] && rows[9][15]) || "Trưởng ca / Chủ Nhiệm",
+      tier4: (rows[14] && rows[14][1]) || "Tổ trưởng",
+      tier5: (rows[17] && rows[17][1]) || "OP",
+      summary
+    };
+  }
+
+  const tcName = workbook.SheetNames.find(n => n.toLowerCase().includes("tiêu chuẩn"));
+  if (tcName) {
+    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[tcName], { header: 1, defval: null });
+    const toTruong = [];
+    const truongCa = [];
+    const lineStd = [];
+    let section = "";
+
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r] || [];
+      const bVal = String(row[1] || "").trim();
+      const bLower = bVal.toLowerCase();
+
+      if (bLower.includes("tiêu chuẩn quản lý của tổ trưởng")) { section = "tt"; continue; }
+      if (bLower.includes("tiêu chuẩn quản lý của trưởng ca")) { section = "tc"; continue; }
+      if (bLower.includes("tiêu chuẩn nhân lực và capa line")) { section = "line"; continue; }
+
+      if (!bVal || bLower.startsWith("khu vực")) continue;
+
+      if (section === "tt") {
+        toTruong.push({
+          area: bVal,
+          process: row[2] || "",
+          line: row[3] || "",
+          op: row[4] || "",
+          note1: row[5] || "",
+          capaHour: row[6],
+          capaShift: row[7],
+          note2: row[8] || ""
+        });
+      } else if (section === "tc") {
+        truongCa.push({
+          area: bVal,
+          process: row[2] || "",
+          line: row[3] || "",
+          op: row[4] || "",
+          note1: row[5] || "",
+          capaHour: row[6],
+          capaShift: row[7],
+          note2: row[8] || ""
+        });
+      } else if (section === "line") {
+        lineStd.push({
+          area: bVal,
+          model: row[2] || "",
+          process: row[3] || "",
+          transfer: row[4],
+          op: row[5],
+          total: row[6],
+          note: row[7] || "",
+          tacttime: row[8],
+          uph: row[9],
+          capaShift: row[10]
+        });
+      }
+    }
+    result.tieu_chuan = { toTruong, truongCa, lineStd };
+  }
+
+  const htName = workbook.SheetNames.find(n => n.toLowerCase().includes("hiện tại"));
+  if (htName) {
+    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[htName], { header: 1, defval: null });
+    const items = [];
+    let totalRow = null;
+    let mdVal = null;
+    let subVal = null;
+
+    for (let r = 4; r < rows.length; r++) {
+      const row = rows[r] || [];
+      const bVal = String(row[1] || "").trim();
+      const yVal = String(row[24] || "").trim();
+
+      if (bVal.toLowerCase() === "total") {
+        totalRow = {
+          plan: row[4], lineTotal: row[6],
+          dayLine: row[7], dayTT: row[8], dayTC: row[9], dayTot: row[10],
+          nightLine: row[11], nightTT: row[12], nightTC: row[13], nightTot: row[14],
+          reqTT: row[15], reqTC: row[16], reqTot: row[17],
+          stTotal: row[25]
+        };
+      } else if (yVal.toUpperCase() === "MD") {
+        mdVal = row[25];
+      } else if (yVal.toLowerCase() === "sub") {
+        subVal = row[25];
+      } else if (bVal) {
+        items.push({
+          area: bVal,
+          model: row[2] || "",
+          process: row[3] || "",
+          plan: row[4],
+          uph: row[5],
+          lineTotal: row[6],
+          dayLine: row[7], dayTT: row[8], dayTC: row[9], dayTot: row[10],
+          nightLine: row[11], nightTT: row[12], nightTC: row[13], nightTot: row[14],
+          reqTT: row[15], reqTC: row[16], reqTot: row[17],
+          curTT: row[18], curTC: row[19], curTot: row[20],
+          diffTT: row[21], diffTC: row[22], diffTot: row[23],
+          st: row[24], stTotal: row[25]
+        });
+      }
+    }
+    result.hien_tai = { items, totalRow, mdVal, subVal };
+  }
+
+  return result;
+}
+
+function fmtCell(v, digits = 2) {
+  if (v === null || v === undefined || v === "") return "-";
+  if (typeof v === "number") {
+    return Number.isInteger(v) ? formatNum(v) : formatDec(v, digits);
+  }
+  return v;
+}
+
+function renderTabOther(state = {}) {
+  const activeSub = state.subTab || "tieu_chuan_qlsx";
+  const bottomMode = state.bottomMode || "so_do"; // Mặc định: Sơ đồ vận hành QLSX
+  const tcRole = state.tcRole || "to_truong";     // Mặc định: Tổ trưởng
+  const qlsx = DB?.tieu_chuan_qlsx || {};
+
+  let innerHtml = "";
+
+  if (!qlsx.so_do && !qlsx.tieu_chuan && !qlsx.hien_tai) {
+    innerHtml = `
+      <div class="fullscreen-banner" style="min-height:280px; flex-direction:column; gap:12px; padding:24px; text-align:center;">
+        <div style="font-size:20px; font-weight:800; color:#1e3a8a;">CHƯA CÓ DỮ LIỆU TIÊU CHUẨN QLSX</div>
+        <div style="font-size:14px; color:#475569;">Vui lòng vào tab <b>NHẬP DỮ LIỆU</b> và tải file Excel <b>Tiêu chuẩn QLSX</b> lên hệ thống.</div>
+      </div>
+    `;
+  } else if (bottomMode === "so_do") {
+    const sd = qlsx.so_do || {};
+    const sumRows = (sd.summary || []).map(r => `
+      <tr>
+        <td class="fw-bold text-left">${r.beforeRole}</td>
+        <td class="fw-bold">${r.beforeQty}</td>
+        <td class="fw-bold text-left" style="color:#15803d;">${r.afterRole}</td>
+        <td class="fw-bold" style="color:#15803d;">${r.afterQty}</td>
+      </tr>
+    `).join("");
+
+    innerHtml = `
+      <div class="org-grid">
+        <div class="org-card">
+          <div class="org-card-title" style="background:#64748b;">${sd.beforeTitle || "TRƯỚC CẢI TIẾN"}</div>
+          <div class="org-tier-top">${sd.topRole || "TRƯỞNG PHÒNG SX"}</div>
+          <div class="org-branches">
+            <div class="org-branch-col">
+              <div class="org-node">${sd.beforeCaA || "Phó phòng ca A"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.beforeTier2 || "Chủ Nhiệm"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.beforeTier3 || "Trưởng Ca"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.tier4 || "Tổ trưởng"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.tier5 || "OP"}</div>
+            </div>
+            <div class="org-branch-col">
+              <div class="org-node">${sd.beforeCaB || "Phó phòng ca B"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.beforeTier2 || "Chủ Nhiệm"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.beforeTier3 || "Trưởng Ca"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.tier4 || "Tổ trưởng"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.tier5 || "OP"}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="org-card" style="background:#f0fdf4; border-color:#86efac;">
+          <div class="org-card-title" style="background:#15803d;">${sd.afterTitle || "SAU CẢI TIẾN"}</div>
+          <div class="org-tier-top" style="background:#15803d;">${sd.topRole || "TRƯỞNG PHÒNG SX"}</div>
+          <div class="org-branches">
+            <div class="org-branch-col">
+              <div class="org-node">${sd.afterCaA || "Phó phòng ca A"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node highlight">${sd.afterTier2 || "Trưởng ca / Chủ Nhiệm"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.tier4 || "Tổ trưởng"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.tier5 || "OP"}</div>
+            </div>
+            <div class="org-branch-col">
+              <div class="org-node">${sd.afterCaB || "Phó phòng ca B"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node highlight">${sd.afterTier2 || "Trưởng ca / Chủ Nhiệm"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.tier4 || "Tổ trưởng"}</div>
+              <div class="org-arrow">▼</div>
+              <div class="org-node">${sd.tier5 || "OP"}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${sumRows ? `
+      <div class="table-wrap" style="margin-top:16px;">
+        <table class="po-detail-table">
+          <thead>
+            <tr>
+              <th>Cấp quản lý (Trước)</th>
+              <th>Số lượng (Trước)</th>
+              <th>Cấp quản lý (Sau cải tiến)</th>
+              <th>Số lượng (Sau cải tiến)</th>
+            </tr>
+          </thead>
+          <tbody>${sumRows}</tbody>
+        </table>
+      </div>` : ""}
+
+      <div class="qlsx-note-box">
+        <b>Mô tả sau cải tiến:</b> Tinh gọn bộ máy vận hành bằng cách <b>bỏ đi 01 bậc quản lý trung gian</b> (gộp cấp <i>Chủ nhiệm</i> và <i>Trưởng ca</i> thành một cấp quản lý trực tiếp <b>Trưởng ca / Chủ nhiệm</b>), giúp truyền đạt chỉ thị sản xuất nhanh hơn, giảm tầng nấc báo cáo và tối ưu nhân sự quản lý giữa 2 ca A/B.
+      </div>
+    `;
+  } else if (bottomMode === "tieu_chuan") {
+    const tc = qlsx.tieu_chuan || { toTruong: [], truongCa: [], lineStd: [] };
+    let rightTableHtml = "";
+
+    if (tcRole === "to_truong" || tcRole === "truong_ca") {
+      const isTT = tcRole === "to_truong";
+      const list = isTT ? (tc.toTruong || []) : (tc.truongCa || []);
+      const titleText = isTT
+        ? "TIÊU CHUẨN QUẢN LÝ CỦA TỔ TRƯỞNG"
+        : "TIÊU CHUẨN QUẢN LÝ CỦA TRƯỞNG CA / CHỦ NHIỆM";
+
+      const bodyRows = list.map(r => `
+        <tr>
+          <td class="fw-bold text-left">${r.area}</td>
+          <td>${r.process}</td>
+          <td class="fw-bold val-blue">${r.line}</td>
+          <td class="fw-bold">${r.op}</td>
+          <td class="text-left">${r.note1 || ""}</td>
+          <td>${fmtCell(r.capaHour, 0)}</td>
+          <td class="fw-bold">${fmtCell(r.capaShift, 0)}</td>
+          <td class="text-left">${r.note2 || ""}</td>
+        </tr>
+      `).join("");
+
+      rightTableHtml = `
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:800; font-size:15px; color:#1e3a8a; margin-bottom:8px;">${titleText}</div>
+          <div class="table-wrap">
+            <table class="po-detail-table">
+              <thead>
+                <tr>
+                  <th rowspan="2">Khu vực, Item</th>
+                  <th colspan="4">Line và Nhân Lực</th>
+                  <th colspan="3">Capa</th>
+                </tr>
+                <tr>
+                  <th>Process</th>
+                  <th>Line quản lý</th>
+                  <th>OP quản lý</th>
+                  <th>Note</th>
+                  <th>Capa/giờ</th>
+                  <th>Capa/ca</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    } else {
+      const list = tc.lineStd || [];
+      const bodyRows = list.map(r => `
+        <tr>
+          <td class="fw-bold text-left">${r.area}</td>
+          <td class="text-left">${r.model}</td>
+          <td>${r.process}</td>
+          <td>${fmtCell(r.transfer, 2)}</td>
+          <td>${fmtCell(r.op, 1)}</td>
+          <td class="fw-bold val-blue">${fmtCell(r.total, 2)}</td>
+          <td class="text-left">${r.note || ""}</td>
+          <td>${fmtCell(r.tacttime, 2)}</td>
+          <td>${fmtCell(r.uph, 0)}</td>
+          <td class="fw-bold">${fmtCell(r.capaShift, 0)}</td>
+        </tr>
+      `).join("");
+
+      rightTableHtml = `
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:800; font-size:15px; color:#1e3a8a; margin-bottom:8px;">TIÊU CHUẨN NHÂN LỰC VÀ CAPA LINE VẬN HÀNH</div>
+          <div class="table-wrap">
+            <table class="po-detail-table">
+              <thead>
+                <tr>
+                  <th rowspan="2">Khu vực, Item</th>
+                  <th rowspan="2">Model</th>
+                  <th rowspan="2">Process</th>
+                  <th colspan="4">Tiêu chuẩn OP / Line</th>
+                  <th colspan="3">Capa / Line</th>
+                </tr>
+                <tr>
+                  <th>Transfer</th>
+                  <th>OP</th>
+                  <th>Total</th>
+                  <th>Note</th>
+                  <th>Tacttime</th>
+                  <th>UPH</th>
+                  <th>Capa/Ca</th>
+                </tr>
+              </thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    innerHtml = `
+      <div class="tc-split-layout">
+        <div class="tc-left-radios">
+          <div style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase;">Chọn bảng tiêu chuẩn</div>
+          <label class="tc-radio-item ${tcRole === 'to_truong' ? 'active' : ''}" onclick="updateOtherView({ tcRole: 'to_truong' })">
+            <input type="radio" name="tcRoleRadio" ${tcRole === 'to_truong' ? 'checked' : ''} />
+            <span>Tổ trưởng</span>
+          </label>
+          <label class="tc-radio-item ${tcRole === 'truong_ca' ? 'active' : ''}" onclick="updateOtherView({ tcRole: 'truong_ca' })">
+            <input type="radio" name="tcRoleRadio" ${tcRole === 'truong_ca' ? 'checked' : ''} />
+            <span>Trưởng ca / Chủ nhiệm</span>
+          </label>
+          <label class="tc-radio-item ${tcRole === 'line_std' ? 'active' : ''}" onclick="updateOtherView({ tcRole: 'line_std' })">
+            <input type="radio" name="tcRoleRadio" ${tcRole === 'line_std' ? 'checked' : ''} />
+            <span>Tiêu chuẩn Line</span>
+          </label>
+        </div>
+        ${rightTableHtml}
+      </div>
+    `;
+  } else if (bottomMode === "hien_tai") {
+    const ht = qlsx.hien_tai || { items: [] };
+    const items = ht.items || [];
+    const spanCount = Math.max(items.length, 1);
+
+    const rowsHtml = items.map((r, idx) => {
+      const mergedCols = idx === 0 ? `
+        <td rowspan="${spanCount}" class="fw-bold">${fmtCell(r.curTT, 2)}</td>
+        <td rowspan="${spanCount}" class="fw-bold">${fmtCell(r.curTC, 2)}</td>
+        <td rowspan="${spanCount}" class="fw-bold val-blue">${fmtCell(r.curTot, 2)}</td>
+        <td rowspan="${spanCount}" class="fw-bold ${Number(r.diffTT) < 0 ? 'val-red' : 'val-green'}">${fmtCell(r.diffTT, 2)}</td>
+        <td rowspan="${spanCount}" class="fw-bold ${Number(r.diffTC) < 0 ? 'val-red' : 'val-green'}">${fmtCell(r.diffTC, 2)}</td>
+        <td rowspan="${spanCount}" class="fw-bold ${Number(r.diffTot) < 0 ? 'val-red' : 'val-green'}">${fmtCell(r.diffTot, 2)}</td>
+      ` : "";
+
+      return `
+        <tr>
+          <td class="fw-bold text-left">${r.area}</td>
+          <td class="text-left">${r.model}</td>
+          <td>${r.process}</td>
+          <td>${fmtCell(r.plan, 0)}</td>
+          <td>${fmtCell(r.uph, 0)}</td>
+          <td>${fmtCell(r.lineTotal, 2)}</td>
+          <td>${fmtCell(r.dayLine, 1)}</td>
+          <td>${fmtCell(r.dayTT, 2)}</td>
+          <td>${fmtCell(r.dayTC, 2)}</td>
+          <td class="fw-bold">${fmtCell(r.dayTot, 2)}</td>
+          <td>${fmtCell(r.nightLine, 1)}</td>
+          <td>${fmtCell(r.nightTT, 2)}</td>
+          <td>${fmtCell(r.nightTC, 2)}</td>
+          <td class="fw-bold">${fmtCell(r.nightTot, 2)}</td>
+          <td>${fmtCell(r.reqTT, 2)}</td>
+          <td>${fmtCell(r.reqTC, 2)}</td>
+          <td class="fw-bold val-blue">${fmtCell(r.reqTot, 2)}</td>
+          ${mergedCols}
+          <td>${fmtCell(r.st, 2)}</td>
+          <td>${fmtCell(r.stTotal, 0)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const t = ht.totalRow;
+    const totalHtml = t ? `
+      <tr style="background:#e2e8f0; font-weight:800;">
+        <td colspan="3" class="text-left">Total</td>
+        <td>${fmtCell(t.plan, 0)}</td>
+        <td>-</td>
+        <td>${fmtCell(t.lineTotal, 2)}</td>
+        <td>${fmtCell(t.dayLine, 1)}</td>
+        <td>${fmtCell(t.dayTT, 2)}</td>
+        <td>${fmtCell(t.dayTC, 2)}</td>
+        <td>${fmtCell(t.dayTot, 2)}</td>
+        <td>${fmtCell(t.nightLine, 1)}</td>
+        <td>${fmtCell(t.nightTT, 2)}</td>
+        <td>${fmtCell(t.nightTC, 2)}</td>
+        <td>${fmtCell(t.nightTot, 2)}</td>
+        <td>${fmtCell(t.reqTT, 2)}</td>
+        <td>${fmtCell(t.reqTC, 2)}</td>
+        <td class="val-blue">${fmtCell(t.reqTot, 2)}</td>
+        <td colspan="6">-</td>
+        <td>-</td>
+        <td>${fmtCell(t.stTotal, 0)}</td>
+      </tr>
+    ` : "";
+
+    innerHtml = `
+      <div class="table-wrap">
+        <table class="po-detail-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Khu vực, Item</th>
+              <th colspan="5">Plan</th>
+              <th colspan="4">Ca ngày</th>
+              <th colspan="4">Ca Đêm</th>
+              <th colspan="3">Total cần</th>
+              <th colspan="3">Hiện tại</th>
+              <th colspan="3">Chênh lệch</th>
+              <th colspan="2">ST</th>
+            </tr>
+            <tr>
+              <th>Model</th><th>Process</th><th>Plan</th><th>UPH</th><th>Line Total</th>
+              <th>Line</th><th>TT</th><th>TC/CN</th><th>Total</th>
+              <th>Line</th><th>TT</th><th>TC/CN</th><th>Total</th>
+              <th>TT</th><th>TC/CN</th><th>Total</th>
+              <th>TT</th><th>TC/CN</th><th>Total</th>
+              <th>TT</th><th>TC/CN</th><th>Total</th>
+              <th>ST</th><th>ST Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            ${totalHtml}
+          </tbody>
+        </table>
+      </div>
+      <div class="qlsx-note-box">
+        <b>Chú thích:</b> <b>TT</b> = Tổ trưởng | <b>TC/CN</b> = Trưởng ca / Chủ nhiệm | <b>Total cần</b> = Tổng định biên quản lý cần thiết cho 2 ca Ngày &amp; Đêm | <b>Chênh lệch</b> = Số nhân sự quản lý hiện tại trừ đi định biên cần thiết (dương là dư, âm là thiếu)
+        ${ht.mdVal !== null && ht.mdVal !== undefined ? ` | <b>ST MD:</b> ${fmtCell(ht.mdVal, 0)}` : ""}
+        ${ht.subVal !== null && ht.subVal !== undefined ? ` | <b>ST Sub:</b> ${fmtCell(ht.subVal, 0)}` : ""}
+      </div>
+    `;
+  }
+
+  document.getElementById("appMain").innerHTML = `
+    <div class="view-container">
+      <div class="view-header">
+        <div class="view-title">OTHER - TIÊU CHUẨN QLSX</div>
+        <button class="btn btn-ok" onclick="switchTab('tab1')">OK</button>
+      </div>
+
+      <div class="sub-tabs-bar">
+        <button class="sub-tab-btn ${activeSub === 'tieu_chuan_qlsx' ? 'active' : ''}" onclick="updateOtherView({ subTab: 'tieu_chuan_qlsx' })">
+          Tiêu chuẩn QLSX
+        </button>
+      </div>
+
+      ${innerHtml}
+
+      <div class="qlsx-bottom-nav">
+        <button class="qlsx-bottom-btn ${bottomMode === 'so_do' ? 'active' : ''}" onclick="updateOtherView({ bottomMode: 'so_do' })">
+          Sơ đồ vận hành QLSX
+        </button>
+        <button class="qlsx-bottom-btn ${bottomMode === 'tieu_chuan' ? 'active' : ''}" onclick="updateOtherView({ bottomMode: 'tieu_chuan' })">
+          Tiêu chuẩn quản lý
+        </button>
+        <button class="qlsx-bottom-btn ${bottomMode === 'hien_tai' ? 'active' : ''}" onclick="updateOtherView({ bottomMode: 'hien_tai' })">
+          Hiện tại
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function updateOtherView(patch) {
+  const current = viewStack[viewStack.length - 1];
+  Object.assign(current.state, patch);
+  renderTabOther(current.state);
+}
+
+/* =========================================================================
    TAB 3: NHẬP DỮ LIỆU & IMPORT EXCEL TỔNG / TỪNG MỤC / KPI
    ========================================================================= */
 function renderTab3Input() {
@@ -2067,6 +2750,15 @@ function renderTab3Input() {
                 <button class="btn btn-excel" onclick="document.getElementById('file_total_sp').click()">Chọn file Sale Per Son Total</button>
               </td>
             </tr>
+            <tr>
+              <td class="fw-bold text-left">Tiêu chuẩn QLSX (Tab OTHER)</td>
+              <td>Sơ đồ vận hành QLSX / Tiêu chuẩn / Hiện tại</td>
+              <td colspan="2" style="color:#64748b; font-size:13px; font-weight:600;">Chỉ nhập từ file Excel (Không nhập tay)</td>
+              <td>
+                <input type="file" id="file_tieu_chuan_qlsx" accept=".xlsx, .xls" style="display:none;" onchange="handleTieuChuanQlsxUpload(event)" />
+                <button class="btn btn-excel" onclick="document.getElementById('file_tieu_chuan_qlsx').click()">Chọn file Tiêu chuẩn QLSX</button>
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -2074,6 +2766,40 @@ function renderTab3Input() {
       <div id="saveFeedback" class="toast-msg"></div>
     </div>
   `;
+}
+
+function handleTieuChuanQlsxUpload(event) {
+  const file = event.target.files[0];
+  const fb = document.getElementById("saveFeedback");
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+      DB.tieu_chuan_qlsx = parseTieuChuanQlsxWorkbook(workbook);
+      localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
+      await syncToServer();
+
+      if (fb) {
+        fb.style.display = "block";
+        fb.style.background = "#dcfce7";
+        fb.style.color = "#15803d";
+        fb.textContent = `Đã lưu dữ liệu Tiêu chuẩn QLSX lên server từ file ${file.name}!`;
+      }
+      switchTab("tab_other");
+    } catch (err) {
+      console.error(err);
+      if (fb) {
+        fb.style.display = "block";
+        fb.style.background = "#fee2e2";
+        fb.style.color = "#b91c1c";
+        fb.textContent = "Lỗi khi đọc/lưu file Tiêu chuẩn QLSX: " + err.message;
+      }
+    }
+  };
+  reader.readAsArrayBuffer(file);
 }
 
 function handleKpiExcelUpload(event) {
@@ -2421,6 +3147,14 @@ initApp();
     "HỆ THỐNG QUẢN LÝ SẢN XUẤT SUB - SR TECH VINA": "SUB 생산 관리 시스템 - SR TECH VINA",
     "RANKING SX SUB": "SUB 생산 랭킹",
     "KPI SX SUB": "SUB 생산 KPI",
+    "OTHER": "기타 (OTHER)",
+    "Tiêu chuẩn QLSX": "생산관리 표준",
+    "Sơ đồ vận hành QLSX": "생산관리 운영 조직도",
+    "Tiêu chuẩn quản lý": "관리 표준",
+    "Hiện tại": "현황",
+    "Tổ trưởng": "조장",
+    "Trưởng ca / Chủ nhiệm": "반장 / 주임",
+    "Tiêu chuẩn Line": "라인 표준",
     "NHẬP DỮ LIỆU": "데이터 입력",
     "NHẬP DỮ LIỆU SẢN XUẤT": "생산 데이터 입력",
     "Hạng mục": "항목",
