@@ -1,24 +1,100 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "25mb" }));
 
+// Hỗ trợ dùng Render Persistent Disk qua biến môi trường DATA_DIR (mặc định là thư mục hiện tại)
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 const DATA_FILE = path.join(DATA_DIR, "data.json");
 const KPI_FILE = path.join(DATA_DIR, "kpi_data.json");
+const AUTH_FILE = path.join(DATA_DIR, "users_auth.json");
 
-const GH_TOKEN = process.env.GITHUB_TOKEN || "";
-const GH_REPO = process.env.GITHUB_REPO || "phamxuancuong/SXSUB-SRTECHVina";
-const GH_BRANCH = process.env.GITHUB_BRANCH || "main";
+function ensureDir(dirPath) {
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
+  }
+}
+
+function writeJsonAtomic(filePath, payload) {
+  ensureDir(path.dirname(filePath));
+  const tmpPath = `${filePath}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), "utf8");
+  fs.renameSync(tmpPath, filePath);
+}
 
 function ensureJsonFile(filePath, defaultObj) {
   if (!fs.existsSync(filePath)) {
-    fs.writeFileSync(filePath, JSON.stringify(defaultObj, null, 2), "utf8");
+    writeJsonAtomic(filePath, defaultObj);
   }
+}
+
+// Băm mật khẩu an toàn bằng scrypt + salt
+function hashPassword(password, salt = null) {
+  const actualSalt = salt || crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(String(password), actualSalt, 64).toString("hex");
+  return `${actualSalt}:${hash}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (!storedHash || !storedHash.includes(":")) return false;
+  const [salt, originalHex] = storedHash.split(":");
+  const derivedBuf = crypto.scryptSync(String(password), salt, 64);
+  const originalBuf = Buffer.from(originalHex, "hex");
+  if (derivedBuf.length !== originalBuf.length) return false;
+  return crypto.timingSafeEqual(derivedBuf, originalBuf);
+}
+
+function createDefaultAuthData() {
+  const now = new Date().toISOString();
+  return {
+    users: [
+      {
+        id: "u_admin_cuong",
+        username: "mr.cuong",
+        passwordHash: hashPassword("cuong90@"),
+        fullName: "Mr. Cường",
+        empCode: "ADMIN01",
+        department: "SX",
+        memberRole: "QLSX",
+        area: "Other",
+        isSuperAdmin: true,
+        status: "approved",
+        permissions: {
+          canManualInput: true,
+          canImportNewExcel: true,
+          canEditOldData: true
+        },
+        createdAt: now,
+        approvedAt: now
+      },
+      {
+        id: "u_support1",
+        username: "support1",
+        passwordHash: hashPassword("support1234"),
+        fullName: "Support 1",
+        empCode: "SUP001",
+        department: "SM",
+        memberRole: "support",
+        area: "Văn Phòng",
+        isSuperAdmin: false,
+        status: "approved",
+        permissions: {
+          canManualInput: true,        // Quyền 1: Nhập dữ liệu manual
+          canImportNewExcel: true,     // Quyền 2: Nhập dữ liệu excel nội dung mới
+          canEditOldData: false        // Quyền 3: Sửa dữ liệu / ghi đè dữ liệu cũ (chưa bật)
+        },
+        createdAt: now,
+        approvedAt: now
+      }
+    ],
+    pendingRequests: [],
+    auditLogs: []
+  };
 }
 
 ensureJsonFile(DATA_FILE, {
@@ -48,68 +124,505 @@ ensureJsonFile(KPI_FILE, {
   }
 });
 
-function writeJsonAtomic(filePath, payload) {
-  const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-  const tmpPath = `${filePath}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), "utf8");
-  fs.renameSync(tmpPath, filePath);
+ensureJsonFile(AUTH_FILE, createDefaultAuthData());
+
+function readJson(filePath) {
+  return JSON.parse(fs.readFileSync(filePath, "utf8"));
 }
 
-async function pushFileToGitHub(repoFilePath, jsonPayload, commitMessage) {
-  if (!GH_TOKEN || !GH_REPO) return { synced: false, reason: "Chưa cấu hình GITHUB_TOKEN" };
+function readAuthDb() {
+  const auth = readJson(AUTH_FILE);
+  auth.users = Array.isArray(auth.users) ? auth.users : [];
+  auth.pendingRequests = Array.isArray(auth.pendingRequests) ? auth.pendingRequests : [];
+  auth.auditLogs = Array.isArray(auth.auditLogs) ? auth.auditLogs : [];
 
-  const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/${repoFilePath}`;
-  const headers = {
-    "Authorization": `Bearer ${GH_TOKEN}`,
-    "Accept": "application/vnd.github+json",
-    "Content-Type": "application/json",
-    "User-Agent": "sr-tech-sub-server"
-  };
-
-  let sha = undefined;
-  const getResp = await fetch(`${apiUrl}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers });
-  if (getResp.ok) {
-    const currentMeta = await getResp.json();
-    sha = currentMeta.sha;
+  // Đảm bảo 2 tài khoản mặc định luôn tồn tại nếu file auth trống/thiếu
+  const hasAdmin = auth.users.some(u => u.username.toLowerCase() === "mr.cuong");
+  const hasSupport1 = auth.users.some(u => u.username.toLowerCase() === "support1");
+  if (!hasAdmin || !hasSupport1) {
+    const defaults = createDefaultAuthData();
+    if (!hasAdmin) auth.users.unshift(defaults.users[0]);
+    if (!hasSupport1) auth.users.push(defaults.users[1]);
+    writeJsonAtomic(AUTH_FILE, auth);
   }
+  return auth;
+}
 
-  const contentBase64 = Buffer.from(JSON.stringify(jsonPayload, null, 2), "utf8").toString("base64");
-  const body = {
-    message: commitMessage,
-    content: contentBase64,
-    branch: GH_BRANCH
-  };
-  if (sha) body.sha = sha;
+// Quản lý phiên đăng nhập qua Bearer token
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 giờ
+const sessions = new Map();
 
-  const putResp = await fetch(apiUrl, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify(body)
+function issueToken(user) {
+  const token = crypto.randomBytes(32).toString("hex");
+  sessions.set(token, {
+    userId: user.id,
+    expiresAt: Date.now() + SESSION_TTL_MS
   });
-
-  if (!putResp.ok) {
-    const errText = await putResp.text();
-    throw new Error(`GitHub API ${putResp.status}: ${errText}`);
-  }
-  return { synced: true };
+  return token;
 }
+
+function getAuthenticatedUser(req) {
+  const authHeader = req.headers.authorization || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token) return null;
+  const sess = sessions.get(token);
+  if (!sess || sess.expiresAt < Date.now()) {
+    if (sess) sessions.delete(token);
+    return null;
+  }
+  const auth = readAuthDb();
+  const user = auth.users.find(u => u.id === sess.userId && u.status === "approved");
+  return user || null;
+}
+
+function sanitizeUser(user) {
+  return {
+    id: user.id,
+    username: user.username,
+    fullName: user.fullName,
+    empCode: user.empCode,
+    department: user.department,
+    memberRole: user.memberRole,
+    area: user.area,
+    isSuperAdmin: Boolean(user.isSuperAdmin),
+    status: user.status,
+    permissions: {
+      canManualInput: Boolean(user.permissions?.canManualInput),
+      canImportNewExcel: Boolean(user.permissions?.canImportNewExcel),
+      canEditOldData: Boolean(user.permissions?.canEditOldData)
+    },
+    createdAt: user.createdAt,
+    approvedAt: user.approvedAt || null
+  };
+}
+
+function appendAuditLog(auth, actor, action, detail) {
+  auth.auditLogs.unshift({
+    id: "log_" + crypto.randomBytes(6).toString("hex"),
+    time: new Date().toISOString(),
+    actor: actor || "system",
+    action,
+    detail
+  });
+  if (auth.auditLogs.length > 200) {
+    auth.auditLogs = auth.auditLogs.slice(0, 200);
+  }
+}
+
+// Phát hiện xem dữ liệu mới có làm thay đổi/ghi đè dữ liệu cũ hay không
+function detectOldDataModification(oldDb, newDb, oldKpi, newKpi) {
+  const conflicts = [];
+
+  if (newDb && typeof newDb === "object" && oldDb && typeof oldDb === "object") {
+    const rankingKeys = ["ontime", "ckd_pcell", "ml_svc"];
+    for (const k of rankingKeys) {
+      const oldList = Array.isArray(oldDb[k]) ? oldDb[k] : [];
+      const newList = Array.isArray(newDb[k]) ? newDb[k] : [];
+      const oldByDate = new Map();
+      for (const r of oldList) {
+        if (r && r.date) oldByDate.set(String(r.date), r);
+      }
+      for (const nr of newList) {
+        if (!nr || !nr.date) continue;
+        const prev = oldByDate.get(String(nr.date));
+        if (prev) {
+          const prevPlan = Number(prev.plan ?? 0);
+          const prevOk = Number(prev.ok ?? 0);
+          const prevNg = Number(prev.ng ?? (prevPlan - prevOk));
+          const nextPlan = Number(nr.plan ?? 0);
+          const nextOk = Number(nr.ok ?? 0);
+          const nextNg = Number(nr.ng ?? (nextPlan - nextOk));
+          if (prevPlan !== nextPlan || prevOk !== nextOk || prevNg !== nextNg) {
+            conflicts.push(`${k} ngày ${nr.date} (Plan ${prevPlan}->${nextPlan}, OK ${prevOk}->${nextOk})`);
+          }
+        }
+      }
+    }
+
+    const poKeys = ["po_ontime", "po_ckd_pcell", "po_svc"];
+    for (const pk of poKeys) {
+      const oldPo = Array.isArray(oldDb[pk]) ? oldDb[pk] : [];
+      const newPo = Array.isArray(newDb[pk]) ? newDb[pk] : [];
+      if (oldPo.length > 0 && JSON.stringify(oldPo) !== JSON.stringify(newPo)) {
+        // Kiểm tra xem có bản ghi cũ nào bị chỉnh sửa hoặc xóa không
+        const newSet = new Set(newPo.map(x => JSON.stringify(x)));
+        const hasRemovedOrModifiedOld = oldPo.some(x => !newSet.has(JSON.stringify(x)));
+        if (hasRemovedOrModifiedOld && newPo.length <= oldPo.length) {
+          conflicts.push(`Dữ liệu cũ trong ${pk} bị thay đổi`);
+        }
+      }
+    }
+  }
+
+  if (newKpi && typeof newKpi === "object" && oldKpi && typeof oldKpi === "object") {
+    const oldSecs = oldKpi.sections || {};
+    const newSecs = newKpi.sections || {};
+    for (const secKey of Object.keys(newSecs)) {
+      const oldArr = Array.isArray(oldSecs[secKey]) ? oldSecs[secKey] : [];
+      const newArr = Array.isArray(newSecs[secKey]) ? newSecs[secKey] : [];
+      const makeKey = item => `${item.colType || ""}|${item.date || ""}|${item.label || ""}`;
+      const oldMap = new Map();
+      for (const it of oldArr) {
+        if (it) oldMap.set(makeKey(it), it);
+      }
+      for (const nit of newArr) {
+        if (!nit) continue;
+        const key = makeKey(nit);
+        const prev = oldMap.get(key);
+        if (prev && key !== "||") {
+          const diffSp = Math.abs(Number(prev.salesPerson ?? 0) - Number(nit.salesPerson ?? 0)) > 1e-6;
+          const diffLabor = Math.abs(Number(prev.labor ?? 0) - Number(nit.labor ?? 0)) > 1e-6;
+          const diffQty = Math.abs(Number(prev.qty ?? 0) - Number(nit.qty ?? 0)) > 1e-6;
+          if (diffSp || diffLabor || diffQty) {
+            conflicts.push(`KPI [${secKey}] mốc ${nit.label || nit.date} bị sửa dữ liệu cũ`);
+          }
+        }
+      }
+    }
+  }
+
+  return conflicts;
+}
+
+// --- AUTH & USER MANAGEMENT APIs ---
+
+app.post("/api/auth/login", (req, res) => {
+  try {
+    const { username, password } = req.body || {};
+    const cleanUser = String(username || "").trim().toLowerCase();
+    const rawPass = String(password || "");
+    if (!cleanUser || !rawPass) {
+      return res.status(400).json({ error: "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu." });
+    }
+
+    const auth = readAuthDb();
+    const pendingMatch = auth.pendingRequests.find(
+      p => p.username.toLowerCase() === cleanUser && p.status === "pending"
+    );
+    if (pendingMatch) {
+      return res.status(403).json({
+        error: "Tài khoản của bạn đang chờ Admin tối thượng (mr.cuong) phê duyệt."
+      });
+    }
+
+    const user = auth.users.find(u => u.username.toLowerCase() === cleanUser);
+    if (!user || !verifyPassword(rawPass, user.passwordHash)) {
+      return res.status(401).json({ error: "Tên đăng nhập hoặc mật khẩu không chính xác." });
+    }
+
+    if (user.status !== "approved") {
+      return res.status(403).json({ error: "Tài khoản chưa được kích hoạt hoặc đã bị từ chối." });
+    }
+
+    const token = issueToken(user);
+    appendAuditLog(auth, user.username, "LOGIN", `Đăng nhập thành công (${user.fullName})`);
+    writeJsonAtomic(AUTH_FILE, auth);
+
+    return res.json({
+      token,
+      user: sanitizeUser(user)
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi đăng nhập: " + err.message });
+  }
+});
+
+app.post("/api/auth/register", (req, res) => {
+  try {
+    const {
+      fullName,
+      empCode,
+      department,
+      memberRole,
+      area,
+      username,
+      password
+    } = req.body || {};
+
+    const cleanFullName = String(fullName || "").trim();
+    const cleanEmpCode = String(empCode || "").trim();
+    const cleanDept = String(department || "").trim();
+    const cleanRole = String(memberRole || "").trim();
+    const cleanArea = String(area || "").trim();
+    const cleanUsername = String(username || "").trim();
+    const rawPassword = String(password || "");
+
+    if (!cleanFullName || !cleanEmpCode || !cleanDept || !cleanRole || !cleanArea || !cleanUsername || !rawPassword) {
+      return res.status(400).json({
+        error: "Vui lòng điền đầy đủ: Họ và tên, Mã nhân viên, Bộ phận, Thành viên, Khu vực, Tên đăng nhập và Mật khẩu."
+      });
+    }
+
+    if (rawPassword.length < 6) {
+      return res.status(400).json({ error: "Mật khẩu phải có ít nhất 6 ký tự." });
+    }
+
+    const validDepts = ["SX", "QC", "EQM", "SM", "MM", "Other"];
+    const validRoles = ["QLSX", "support", "Plan", "khác"];
+    const validAreas = ["Front 1", "Rear", "Molding", "DMC", "BRK", "Pre Front", "Văn Phòng", "Other"];
+
+    if (!validDepts.includes(cleanDept) || !validRoles.includes(cleanRole) || !validAreas.includes(cleanArea)) {
+      return res.status(400).json({ error: "Lựa chọn Bộ phận, Thành viên hoặc Khu vực không hợp lệ." });
+    }
+
+    const auth = readAuthDb();
+    const lowerUser = cleanUsername.toLowerCase();
+    const existsInUsers = auth.users.some(u => u.username.toLowerCase() === lowerUser);
+    const existsInPending = auth.pendingRequests.some(
+      p => p.username.toLowerCase() === lowerUser && p.status === "pending"
+    );
+
+    if (existsInUsers || existsInPending) {
+      return res.status(409).json({ error: "Tên đăng nhập này đã tồn tại hoặc đang chờ duyệt." });
+    }
+
+    const reqItem = {
+      id: "req_" + crypto.randomBytes(6).toString("hex"),
+      fullName: cleanFullName,
+      empCode: cleanEmpCode,
+      department: cleanDept,
+      memberRole: cleanRole,
+      area: cleanArea,
+      username: cleanUsername,
+      passwordHash: hashPassword(rawPassword),
+      status: "pending",
+      requestedPermissions: {
+        canManualInput: false,
+        canImportNewExcel: false,
+        canEditOldData: false
+      },
+      createdAt: new Date().toISOString()
+    };
+
+    auth.pendingRequests.unshift(reqItem);
+    appendAuditLog(auth, cleanUsername, "REGISTER_REQUEST", `Gửi yêu cầu tạo tài khoản (${cleanFullName} - ${cleanEmpCode})`);
+    writeJsonAtomic(AUTH_FILE, auth);
+
+    return res.json({
+      ok: true,
+      message: "Đã gửi yêu cầu tạo tài khoản. Vui lòng chờ Admin tối thượng (mr.cuong) phê duyệt."
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi đăng ký tài khoản: " + err.message });
+  }
+});
+
+app.post("/api/auth/change-password", (req, res) => {
+  try {
+    const user = getAuthenticatedUser(req);
+    if (!user) {
+      return res.status(401).json({ error: "Vui lòng đăng nhập tài khoản User trước khi đổi mật khẩu." });
+    }
+
+    const { currentPassword, newPassword } = req.body || {};
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: "Vui lòng nhập mật khẩu hiện tại và mật khẩu mới." });
+    }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ error: "Mật khẩu mới phải có ít nhất 6 ký tự." });
+    }
+
+    const auth = readAuthDb();
+    const target = auth.users.find(u => u.id === user.id);
+    if (!target || !verifyPassword(String(currentPassword), target.passwordHash)) {
+      return res.status(400).json({ error: "Mật khẩu hiện tại không đúng." });
+    }
+
+    target.passwordHash = hashPassword(String(newPassword));
+    target.passwordUpdatedAt = new Date().toISOString();
+    appendAuditLog(auth, target.username, "CHANGE_PASSWORD", "Đã đổi mật khẩu tài khoản");
+    writeJsonAtomic(AUTH_FILE, auth);
+
+    return res.json({ ok: true, message: "Đổi mật khẩu thành công!" });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi đổi mật khẩu: " + err.message });
+  }
+});
+
+// Admin tối thượng lấy danh sách chờ duyệt, danh sách user và nhật ký
+app.get("/api/auth/users", (req, res) => {
+  const user = getAuthenticatedUser(req);
+  if (!user || !user.isSuperAdmin) {
+    return res.status(403).json({ error: "Chỉ Admin tối thượng mới có quyền truy cập quản lý tài khoản." });
+  }
+  const auth = readAuthDb();
+  return res.json({
+    users: auth.users.map(sanitizeUser),
+    pendingRequests: auth.pendingRequests.filter(p => p.status === "pending").map(p => ({
+      id: p.id,
+      fullName: p.fullName,
+      empCode: p.empCode,
+      department: p.department,
+      memberRole: p.memberRole,
+      area: p.area,
+      username: p.username,
+      status: p.status,
+      createdAt: p.createdAt
+    })),
+    auditLogs: auth.auditLogs.slice(0, 50)
+  });
+});
+
+// Admin tối thượng phê duyệt hoặc từ chối yêu cầu tạo tài khoản + cấp quyền
+app.post("/api/auth/approve", (req, res) => {
+  try {
+    const actor = getAuthenticatedUser(req);
+    if (!actor || !actor.isSuperAdmin) {
+      return res.status(403).json({ error: "Chỉ Admin tối thượng mới có quyền phê duyệt tài khoản." });
+    }
+
+    const { requestId, action, permissions } = req.body || {};
+    const auth = readAuthDb();
+    const reqIndex = auth.pendingRequests.findIndex(p => p.id === requestId && p.status === "pending");
+    if (reqIndex === -1) {
+      return res.status(404).json({ error: "Không tìm thấy yêu cầu đăng ký đang chờ duyệt." });
+    }
+
+    const reqItem = auth.pendingRequests[reqIndex];
+    if (action === "reject") {
+      reqItem.status = "rejected";
+      reqItem.reviewedAt = new Date().toISOString();
+      reqItem.reviewedBy = actor.username;
+      appendAuditLog(auth, actor.username, "REJECT_USER", `Từ chối tài khoản ${reqItem.username}`);
+      writeJsonAtomic(AUTH_FILE, auth);
+      return res.json({ ok: true, message: `Đã từ chối tài khoản ${reqItem.username}.` });
+    }
+
+    if (action === "approve") {
+      const perms = {
+        canManualInput: Boolean(permissions?.canManualInput),
+        canImportNewExcel: Boolean(permissions?.canImportNewExcel),
+        canEditOldData: Boolean(permissions?.canEditOldData)
+      };
+
+      const newUser = {
+        id: "u_" + crypto.randomBytes(6).toString("hex"),
+        username: reqItem.username,
+        passwordHash: reqItem.passwordHash,
+        fullName: reqItem.fullName,
+        empCode: reqItem.empCode,
+        department: reqItem.department,
+        memberRole: reqItem.memberRole,
+        area: reqItem.area,
+        isSuperAdmin: false,
+        status: "approved",
+        permissions: perms,
+        createdAt: reqItem.createdAt,
+        approvedAt: new Date().toISOString()
+      };
+
+      auth.users.push(newUser);
+      reqItem.status = "approved";
+      reqItem.reviewedAt = new Date().toISOString();
+      reqItem.reviewedBy = actor.username;
+
+      appendAuditLog(
+        auth,
+        actor.username,
+        "APPROVE_USER",
+        `Duyệt tài khoản ${newUser.username} với quyền: ${JSON.stringify(perms)}`
+      );
+      writeJsonAtomic(AUTH_FILE, auth);
+      return res.json({ ok: true, message: `Đã phê duyệt tài khoản ${newUser.username}.`, user: sanitizeUser(newUser) });
+    }
+
+    return res.status(400).json({ error: "Hành động phê duyệt không hợp lệ." });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi phê duyệt tài khoản: " + err.message });
+  }
+});
+
+// Admin tối thượng cập nhật quyền của từng user đã duyệt
+app.post("/api/auth/permissions", (req, res) => {
+  try {
+    const actor = getAuthenticatedUser(req);
+    if (!actor || !actor.isSuperAdmin) {
+      return res.status(403).json({ error: "Chỉ Admin tối thượng mới có quyền cập nhật quyền người dùng." });
+    }
+
+    const { userId, permissions } = req.body || {};
+    const auth = readAuthDb();
+    const target = auth.users.find(u => u.id === userId);
+    if (!target) {
+      return res.status(404).json({ error: "Không tìm thấy người dùng." });
+    }
+    if (target.isSuperAdmin) {
+      return res.status(400).json({ error: "Không thể hạ quyền của Admin tối thượng." });
+    }
+
+    target.permissions = {
+      canManualInput: Boolean(permissions?.canManualInput),
+      canImportNewExcel: Boolean(permissions?.canImportNewExcel),
+      canEditOldData: Boolean(permissions?.canEditOldData)
+    };
+
+    appendAuditLog(
+      auth,
+      actor.username,
+      "UPDATE_PERMISSIONS",
+      `Cập nhật quyền cho ${target.username}: ${JSON.stringify(target.permissions)}`
+    );
+    writeJsonAtomic(AUTH_FILE, auth);
+    return res.json({ ok: true, user: sanitizeUser(target) });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi cập nhật quyền: " + err.message });
+  }
+});
+
+// --- DATA APIs ---
 
 app.get("/api/data", (req, res) => {
   try {
-    const db = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
-    const kpi = JSON.parse(fs.readFileSync(KPI_FILE, "utf8"));
-    res.json({ db, kpi });
+    const db = readJson(DATA_FILE);
+    const kpi = readJson(KPI_FILE);
+    const currentUser = getAuthenticatedUser(req);
+    res.json({
+      db,
+      kpi,
+      user: currentUser ? sanitizeUser(currentUser) : null
+    });
   } catch (err) {
     res.status(500).json({ error: "Không đọc được file dữ liệu: " + err.message });
   }
 });
 
-app.post("/api/save", async (req, res) => {
+app.post("/api/save", (req, res) => {
   try {
-    const { db, kpi } = req.body || {};
+    const user = getAuthenticatedUser(req);
+    if (!user) {
+      return res.status(401).json({
+        error: "Chế độ View chỉ được xem. Vui lòng đăng nhập tài khoản User để lưu dữ liệu."
+      });
+    }
+
+    const { db, kpi, saveMode } = req.body || {};
+    const perms = user.permissions || {};
+
+    if (!user.isSuperAdmin) {
+      if (saveMode === "manual" && !perms.canManualInput) {
+        return res.status(403).json({
+          error: "Tài khoản của bạn chưa được cấp quyền nhập dữ liệu manual."
+        });
+      }
+      if ((saveMode === "excel" || saveMode === "import") && !perms.canImportNewExcel && !perms.canEditOldData) {
+        return res.status(403).json({
+          error: "Tài khoản của bạn chưa được cấp quyền nhập dữ liệu từ file Excel."
+        });
+      }
+
+      const oldDb = readJson(DATA_FILE);
+      const oldKpi = readJson(KPI_FILE);
+      const modifiedItems = detectOldDataModification(oldDb, db, oldKpi, kpi);
+
+      if (modifiedItems.length > 0 && !perms.canEditOldData) {
+        return res.status(403).json({
+          error:
+            "Phát hiện file/thao tác làm thay đổi dữ liệu cũ! Tài khoản của bạn chỉ được phép nhập nội dung mới, chưa được cấp quyền sửa dữ liệu cũ. Chi tiết: " +
+            modifiedItems.slice(0, 5).join("; ")
+        });
+      }
+    }
+
     if (db && typeof db === "object") {
       writeJsonAtomic(DATA_FILE, db);
     }
@@ -117,30 +630,11 @@ app.post("/api/save", async (req, res) => {
       writeJsonAtomic(KPI_FILE, kpi);
     }
 
-    const warnings = [];
-    if (GH_TOKEN) {
-      if (db && typeof db === "object") {
-        try {
-          await pushFileToGitHub("data.json", db, "Update data.json from web app");
-        } catch (e) {
-          warnings.push("data.json: " + e.message);
-        }
-      }
-      if (kpi && typeof kpi === "object") {
-        try {
-          await pushFileToGitHub("kpi_data.json", kpi, "Update kpi_data.json from web app");
-        } catch (e) {
-          warnings.push("kpi_data.json: " + e.message);
-        }
-      }
-    }
+    const auth = readAuthDb();
+    appendAuditLog(auth, user.username, "SAVE_DATA", `Lưu dữ liệu (${saveMode || "general"})`);
+    writeJsonAtomic(AUTH_FILE, auth);
 
-    res.json({
-      ok: true,
-      githubSynced: Boolean(GH_TOKEN) && warnings.length === 0,
-      warnings,
-      savedAt: new Date().toISOString()
-    });
+    res.json({ ok: true, savedAt: new Date().toISOString() });
   } catch (err) {
     res.status(500).json({ error: "Lỗi lưu dữ liệu: " + err.message });
   }
@@ -149,11 +643,15 @@ app.post("/api/save", async (req, res) => {
 app.use(express.static(__dirname));
 
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+  const index6 = path.join(__dirname, "index_6.html");
+  const index1 = path.join(__dirname, "index.html");
+  if (fs.existsSync(index6)) {
+    return res.sendFile(index6);
+  }
+  return res.sendFile(index1);
 });
 
 app.listen(PORT, () => {
   console.log(`SR TECH VINA server running at http://localhost:${PORT}`);
   console.log(`Data directory: ${DATA_DIR}`);
-  console.log(`GitHub sync enabled: ${Boolean(GH_TOKEN)}`);
 });
