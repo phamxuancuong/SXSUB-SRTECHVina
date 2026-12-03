@@ -2002,32 +2002,86 @@ function renderFullBannerView(state) {
 function renderPoDetailView(state) {
   const { catKey, item } = state;
   const poConfigMap = {
-    ontime: { dbKey: "po_ontime", title: "CHI TIẾT PO ONTIME" },
-    ckd_pcell: { dbKey: "po_ckd_pcell", title: "CHI TIẾT PO CKD, PCELL" },
-    ml_svc: { dbKey: "po_svc", title: "CHI TIẾT PO SVC" }
+    ontime: { dbKey: "po_ontime", rankingKey: "ontime", title: "CHI TIẾT PO ONTIME" },
+    ckd_pcell: { dbKey: "po_ckd_pcell", rankingKey: "ckd_pcell", title: "CHI TIẾT PO CKD, PCELL" },
+    ml_svc: { dbKey: "po_svc", rankingKey: "ml_svc", title: "CHI TIẾT PO SVC" }
   };
 
   const cfg = poConfigMap[catKey] || poConfigMap.ml_svc;
   const sourceList = DB[cfg.dbKey] || [];
+  const rankingList = getValidRecords(cfg.rankingKey);
+
+  // Lấy tập ngày chuẩn từ item.dates + bổ sung từ sheet Ranking cùng tuần/tháng/năm nếu có
   const dateSet = new Set(item.dates || []);
+  let targetWeek = null;
+  let targetYear = null;
+  let targetMonth = null;
+
+  if (item.key && /^\d{4}-W\d{2}$/.test(item.key)) {
+    const [yStr, wStr] = item.key.split("-W");
+    targetYear = parseInt(yStr, 10);
+    targetWeek = parseInt(wStr, 10);
+  } else if (item.label && /^W\d+$/i.test(item.label.trim())) {
+    targetWeek = parseInt(item.label.trim().replace(/\D/g, ""), 10);
+    const sampleDate = (item.dates && item.dates[0]) || (rankingList[rankingList.length - 1]?.date);
+    if (sampleDate) targetYear = new Date(sampleDate).getFullYear();
+  } else if (item.key && /^\d{4}-\d{2}$/.test(item.key)) {
+    const [yStr, mStr] = item.key.split("-");
+    targetYear = parseInt(yStr, 10);
+    targetMonth = parseInt(mStr, 10);
+  } else if (item.key && /^\d{4}$/.test(item.key)) {
+    targetYear = parseInt(item.key, 10);
+  }
+
+  // Bổ sung các ngày trong DB[rankingKey] khớp mốc tuần/tháng/năm
+  rankingList.forEach(r => {
+    if (!r.date) return;
+    if (targetWeek !== null && r.week === targetWeek && (!targetYear || r.year === targetYear)) {
+      dateSet.add(r.date);
+    } else if (targetMonth !== null && r.month === targetMonth && r.year === targetYear) {
+      dateSet.add(r.date);
+    } else if (targetWeek === null && targetMonth === null && targetYear !== null && r.year === targetYear) {
+      dateSet.add(r.date);
+    }
+  });
+
+  // Fallback tính tuần từ Plan date của PO nếu ngày đó chưa có trong rankingList
+  const calcWeek = (isoDate) => {
+    const d = new Date(isoDate + "T00:00:00");
+    if (isNaN(d)) return null;
+    const utc = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = utc.getUTCDay() || 7;
+    utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+    return Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
+  };
 
   let matchedPOs = sourceList.filter(row => {
     const planDate = row._normPlanDate || "";
     if (!planDate) return false;
     if (dateSet.has(planDate)) return true;
-    if (item.label.startsWith("W")) {
-      const d = new Date(planDate);
-      if (!isNaN(d)) {
-        const wk = Math.ceil((((d - new Date(d.getFullYear(), 0, 1)) / 86400000) + new Date(d.getFullYear(), 0, 1).getDay() + 1) / 7);
-        return wk === parseInt(item.label.replace("W", ""), 10);
-      }
+
+    const d = new Date(planDate + "T00:00:00");
+    if (isNaN(d)) return false;
+    const yr = d.getFullYear();
+    const mo = d.getMonth() + 1;
+    const wk = calcWeek(planDate);
+
+    if (targetWeek !== null) {
+      return wk === targetWeek && (!targetYear || yr === targetYear);
+    }
+    if (targetMonth !== null) {
+      return yr === targetYear && mo === targetMonth;
+    }
+    if (targetYear !== null) {
+      return yr === targetYear;
     }
     return false;
   });
 
   const ngOnly = matchedPOs.filter(r => {
-    const rem = Number(r["Remain Q'ty"] ?? r["Remain Q.ty"] ?? r["remain q.ty"] ?? 0);
-    const rk = String(r["Ranking"] || "").trim().toUpperCase();
+    const rem = safeNum(r["Remain Q'ty"] ?? r["Remain Q.ty"] ?? r["remain q.ty"] ?? r["Remain Qty"] ?? 0);
+    const rk = String(r["Ranking"] || r["ranking"] || "").trim().toUpperCase();
     return rem > 0 || (rk !== "" && rk !== "OK");
   });
   if (ngOnly.length > 0) matchedPOs = ngOnly;
@@ -2081,9 +2135,9 @@ function renderPoDetailView(state) {
         const mCode = r["Model Code"] || r["Model code"] || r["model code"] || "";
         const poType = r["PO Type"] || r["po type"] || "";
         const poNum = r["PO"] || r["po"] || "";
-        const planQty = r["Plan Q'ty"] ?? r["Plan Qty"] ?? r["plan qty"] ?? 0;
-        const proQty = r["Production Q'ty"] ?? r["Pro. Qty"] ?? r["pro. qty"] ?? 0;
-        const remQty = r["Remain Q'ty"] ?? r["Remain Q.ty"] ?? r["remain q.ty"] ?? 0;
+        const planQty = safeNum(r["Plan Q'ty"] ?? r["Plan Qty"] ?? r["plan qty"] ?? 0);
+        const proQty = safeNum(r["Production Q'ty"] ?? r["Pro. Qty"] ?? r["pro. qty"] ?? 0);
+        const remQty = safeNum(r["Remain Q'ty"] ?? r["Remain Q.ty"] ?? r["remain q.ty"] ?? r["Remain Qty"] ?? 0);
         const rankVal = r["Ranking"] || r["ranking"] || "";
         const rankCls = getRankingClass(rankVal);
 
