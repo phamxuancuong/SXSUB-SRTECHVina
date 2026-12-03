@@ -685,11 +685,11 @@ app.post("/api/save", async (req, res) => {
       }
 
       const finalDb = (db && typeof db === "object")
-        ? (saveMode === "manual" ? mergeManualDb(currentDiskDb, db) : db)
+        ? ((saveMode === "manual" || saveMode === "excel") ? mergeManualDb(currentDiskDb, db) : db)
         : currentDiskDb;
 
       const finalKpi = (kpi && typeof kpi === "object")
-        ? (saveMode === "manual" ? mergeManualKpi(currentDiskKpi, kpi) : kpi)
+        ? ((saveMode === "manual" || saveMode === "excel") ? mergeManualKpi(currentDiskKpi, kpi) : kpi)
         : currentDiskKpi;
 
       writeJsonAtomic(DATA_FILE, finalDb);
@@ -707,6 +707,72 @@ app.post("/api/save", async (req, res) => {
     res.json({ ok: true, savedAt: new Date().toISOString() });
   } catch (err) {
     res.status(500).json({ error: "Lỗi lưu dữ liệu: " + err.message });
+  }
+});
+const HISTORY_FILE = path.join(DATA_DIR, "data_history.json");
+ensureJsonFile(HISTORY_FILE, []);
+
+app.get("/api/history", (req, res) => {
+  try {
+    const logs = readJson(HISTORY_FILE);
+    res.json({ logs: Array.isArray(logs) ? logs.slice(0, 300) : [] });
+  } catch (err) {
+    res.status(500).json({ error: "Không đọc được lịch sử dữ liệu: " + err.message });
+  }
+});
+
+app.post("/api/history", (req, res) => {
+  try {
+    const user = getAuthenticatedUser(req);
+    if (!user) {
+      return res.status(401).json({ error: "Vui lòng đăng nhập tài khoản User." });
+    }
+    const { actionType, summary, detail, time } = req.body || {};
+    if (!summary) {
+      return res.status(400).json({ error: "Thiếu nội dung tóm tắt lịch sử." });
+    }
+
+    const logs = readJson(HISTORY_FILE);
+    const list = Array.isArray(logs) ? logs : [];
+    list.unshift({
+      id: "hist_" + crypto.randomBytes(6).toString("hex"),
+      time: time || new Date().toISOString(),
+      actor: `${user.fullName} (${user.username})`,
+      actionType: String(actionType || "UPDATE"),
+      summary: String(summary),
+      detail: String(detail || "")
+    });
+    writeJsonAtomic(HISTORY_FILE, list.slice(0, 300));
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: "Lỗi ghi lịch sử dữ liệu: " + err.message });
+  }
+});
+
+app.post("/api/auth/forgot-password", (req, res) => {
+  try {
+    const { username, empCode, note } = req.body || {};
+    const cleanUser = String(username || "").trim();
+    const cleanEmp = String(empCode || "").trim();
+    if (!cleanUser || !cleanEmp) {
+      return res.status(400).json({ error: "Vui lòng nhập Tên đăng nhập và Mã nhân viên." });
+    }
+
+    const auth = readAuthDb();
+    appendAuditLog(
+      auth,
+      cleanUser,
+      "FORGOT_PASSWORD_REQUEST",
+      `Yêu cầu quên mật khẩu (Mã NV: ${cleanEmp})${note ? " - Ghi chú: " + String(note).trim() : ""}`
+    );
+    writeJsonAtomic(AUTH_FILE, auth);
+
+    return res.json({
+      ok: true,
+      message: "Đã ghi nhận yêu cầu quên mật khẩu. Vui lòng liên hệ Admin tối thượng (mr.cuong) để đặt lại mật khẩu."
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi gửi yêu cầu quên mật khẩu: " + err.message });
   }
 });
 
