@@ -848,171 +848,65 @@
       background: #f1f5f9;
       color: #64748b;
     }
-  /* === WELCOME GATE & AUTH MODALS === */
-    .welcome-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: radial-gradient(circle at 20% 20%, #1e3a8a 0%, #0f172a 55%, #020617 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      overflow-y: auto;
-    }
-    .welcome-card {
-      width: 100%;
-      max-width: 720px;
-      background: rgba(255, 255, 255, 0.97);
-      border-radius: 20px;
-      padding: 36px 32px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
-      text-align: center;
-      border: 2px solid #93c5fd;
-      animation: popIn 0.28s ease-out;
-    }
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .welcome-logo {
-      height: 76px;
-      margin-bottom: 14px;
-      object-fit: contain;
-    }
-    .welcome-title {
-      font-size: 28px;
-      font-weight: 900;
-      color: #1e3a8a;
-      margin-bottom: 8px;
-      line-height: 1.3;
-    }
-    .welcome-sub {
-      font-size: 15px;
-      color: #475569;
-      margin-bottom: 26px;
-    }
-    .welcome-choices {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 18px;
-      margin-top: 8px;
-    }
-    .choice-card {
-      border: 2px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 22px 18px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      background: #f8fafc;
-      text-align: center;
-    }
-    .choice-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 24px rgba(29, 78, 216, 0.16);
-    }
-    .choice-card.user-choice {
-      border-color: #2563eb;
-      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
-    }
-    .choice-card.view-choice {
-      border-color: #0d9488;
-      background: linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%);
-    }
-    .choice-icon { font-size: 36px; margin-bottom: 8px; }
-    .choice-name { font-size: 22px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
-    .choice-desc { font-size: 13px; color: #334155; line-height: 1.45; }
 
-    .auth-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 10000;
-      background: rgba(15, 23, 42, 0.68);
-      backdrop-filter: blur(3px);
-      display: none;
+    .gear-menu-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .gear-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e3a8a;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      overflow-y: auto;
+      transition: all 0.15s ease;
     }
-    .auth-modal-box {
-      width: 100%;
-      max-width: 520px;
+    .gear-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      transform: rotate(25deg);
+    }
+    .gear-dropdown {
+      position: absolute;
+      top: 34px;
+      right: 0;
+      min-width: 210px;
       background: #ffffff;
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      padding: 6px;
+      z-index: 10002;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
     }
-    .auth-modal-header {
+    .gear-dropdown.open {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #e2e8f0;
     }
-    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .auth-tab-btn {
-      flex: 1;
+    .gear-menu-item {
       padding: 9px 12px;
-      border-radius: 8px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      font-weight: 800;
-      font-size: 14px;
-      color: #334155;
-      cursor: pointer;
-    }
-    .auth-tab-btn.active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
-    .auth-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .auth-field { display: flex; flex-direction: column; gap: 4px; text-align: left; }
-    .auth-field.full { grid-column: 1 / -1; }
-    .auth-field label { font-size: 12px; font-weight: 700; color: #334155; }
-    .auth-field input, .auth-field select {
-      padding: 8px 10px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 7px;
-      font-size: 14px;
-      color: #0f172a;
-      background: #ffffff;
-    }
-    .auth-alert {
-      margin-top: 12px;
-      padding: 10px 12px;
+      border: none;
+      background: transparent;
       border-radius: 7px;
       font-size: 13px;
       font-weight: 700;
-      display: none;
-    }
-    .header-right-group { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .user-session-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .user-pill {
-      font-size: 12px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #f1f5f9;
       color: #0f172a;
-      border: 1px solid #cbd5e1;
-    }
-    .user-pill.admin-pill { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
-    .user-pill.view-pill { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
-    .mini-auth-btn {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #1e3a8a;
+      text-align: left;
       cursor: pointer;
     }
-    .mini-auth-btn:hover { background: #eff6ff; border-color: #93c5fd; }
-    .perm-badge-list { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .perm-tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; border: 1px solid #cbd5e1; }
-    .perm-tag.on { background: #dcfce7; color: #15803d; border-color: #86efac; }
-    .perm-tag.off { background: #f1f5f9; color: #64748b; }
+    .gear-menu-item:hover {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
   </style>
 </head>
 <body>
@@ -1157,6 +1051,16 @@
       <div id="authModalAlert" class="auth-alert"></div>
     </div>
   </div>
+  <!-- MODAL TIỆN ÍCH TỪ NÚT BÁNH RĂNG (QUÊN MK / QUYỀN / LỊCH SỬ) -->
+  <div id="utilityModalBackdrop" class="auth-modal-backdrop" style="z-index:10001;" onclick="if(event.target===this) closeUtilityModal()">
+    <div id="utilityModalBox" class="auth-modal-box" style="max-width:780px;">
+      <div class="auth-modal-header">
+        <div id="utilityModalTitle" style="font-size:18px; font-weight:900; color:#1e3a8a;">TIỆN ÍCH</div>
+        <button type="button" class="mini-auth-btn" onclick="closeUtilityModal()">✕ Đóng</button>
+      </div>
+      <div id="utilityModalBody"></div>
+    </div>
+  </div>
 
   <!-- HEADER -->
   <header>
@@ -1165,7 +1069,18 @@
     </div>
     <div class="system-title">HỆ THỐNG QUẢN LÝ SẢN XUẤT SUB - SR TECH VINA</div>
     <div class="header-right-group">
-      <div id="connStatus" class="status-badge">Đang tải dữ liệu...</div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <div id="connStatus" class="status-badge">Đang tải dữ liệu...</div>
+        <div class="gear-menu-wrap" id="gearMenuWrap">
+          <button type="button" class="gear-btn" title="Tùy chọn hệ thống" aria-label="Tùy chọn hệ thống" onclick="toggleGearMenu(event)">⚙</button>
+          <div id="gearDropdown" class="gear-dropdown">
+            <button type="button" class="gear-menu-item" onclick="openGearAction('change_password')">🔑 Đổi mật khẩu</button>
+            <button type="button" class="gear-menu-item" onclick="openGearAction('forgot_password')">❓ Quên mật khẩu</button>
+            <button type="button" class="gear-menu-item" onclick="openGearAction('account_permissions')">🛡️ Quyền của tài khoản</button>
+            <button type="button" class="gear-menu-item" onclick="openGearAction('history')">📜 Lịch sử</button>
+          </div>
+        </div>
+      </div>
       <div id="userSessionBar" class="user-session-bar"></div>
     </div>
   </header>
@@ -3910,6 +3825,13 @@ function handleTieuChuanQlsxUpload(event) {
       await syncToServer("excel", nextDb, KPI_DB);
       DB = nextDb;
       localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
+
+      appendDataHistoryLog(
+        "THÊM DỮ LIỆU",
+        `Import Excel [Tiêu chuẩn QLSX] từ file ${file.name}`,
+        "Cập nhật Sơ đồ vận hành / Tiêu chuẩn / Hiện tại"
+      );
+
       showInputToast(`Đã lưu dữ liệu Tiêu chuẩn QLSX lên server từ file ${file.name}!`, "success");
       switchTab("tab_other");
     } catch (err) {
@@ -3948,6 +3870,13 @@ function handleKpiExcelUpload(event) {
       await syncToServer("excel", DB, nextKpi);
       KPI_DB = nextKpi;
       localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
+
+      appendDataHistoryLog(
+        "THÊM DỮ LIỆU",
+        `Import Excel [KPI] từ file ${file.name}`,
+        `Sheet: ${targetSheetName}`
+      );
+
       showInputToast(`Đã lưu dữ liệu KPI lên server từ file ${file.name} (sheet: ${targetSheetName})!`, "success");
       switchTab("tab2");
     } catch (err) {
@@ -4043,6 +3972,13 @@ function handleMasterExcelUpload(event) {
       await syncToServer("excel", nextDb, KPI_DB);
       DB = nextDb;
       localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
+
+      appendDataHistoryLog(
+        "THÊM DỮ LIỆU",
+        `Import Excel Tổng từ file ${file.name}`,
+        `Số sheet khớp: ${updatedCount}`
+      );
+
       showInputToast(`Đã lưu dữ liệu tổng lên server từ file ${file.name} (${updatedCount} sheet khớp)!`, "success");
       switchTab("tab1");
     } catch (err) {
@@ -4071,11 +4007,37 @@ function handleCategoryExcelUpload(catKey, event) {
       const parsedJson = parseHorizontalSheet(sheet);
 
       if (parsedJson.length > 0) {
-        const nextDb = JSON.parse(JSON.stringify(DB));
-        nextDb[catKey] = parsedJson;
+        let baseDb = DB;
+        if (isServerMode) {
+          try {
+            const latestResp = await fetch("/api/data", { headers: getAuthHeaders() });
+            if (latestResp.ok) {
+              const latestPayload = await latestResp.json();
+              if (latestPayload?.db) baseDb = latestPayload.db;
+            }
+          } catch (_) {}
+        }
+
+        const nextDb = JSON.parse(JSON.stringify(baseDb));
+        const existingArr = Array.isArray(nextDb[catKey]) ? [...nextDb[catKey]] : [];
+        for (const rec of parsedJson) {
+          if (!rec || !rec.date) continue;
+          const idx = existingArr.findIndex(r => r && r.date === rec.date);
+          if (idx >= 0) existingArr[idx] = { ...existingArr[idx], ...rec };
+          else existingArr.push(rec);
+        }
+        nextDb[catKey] = existingArr;
+
         await syncToServer("excel", nextDb, KPI_DB);
         DB = nextDb;
         localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
+
+        appendDataHistoryLog(
+          "THÊM DỮ LIỆU",
+          `Import Excel mục [${catKey}] từ file ${file.name}`,
+          `Số ngày đọc được: ${parsedJson.length}`
+        );
+
         showInputToast(`Đã lưu lên server dữ liệu mục [${catKey}] từ file ${file.name} (${parsedJson.length} ngày)!`, "success");
         switchTab("tab1");
       } else {
@@ -4209,6 +4171,24 @@ async function handleSaveInput() {
     KPI_DB = nextKpi;
     localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
     if (kpiChanged) localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
+
+    const changedKeys = [];
+    Object.entries(entries).forEach(([k, v]) => {
+      if (v.plan !== "" && v.ok !== "") {
+        const existed = (baseDb[k] || []).some(r => r.date === dateVal);
+        changedKeys.push(`${k} (${existed ? "cập nhật" : "thêm mới"}: Plan ${v.plan}, OK ${v.ok})`);
+      }
+    });
+    if (vSub !== undefined && vSub !== "") changedKeys.push(`KPI SUB (${vSub})`);
+    if (vTot !== undefined && vTot !== "") changedKeys.push(`KPI G.TOTAL (${vTot})`);
+    const hasOverwrite = changedKeys.some(x => x.includes("cập nhật"));
+
+    appendDataHistoryLog(
+      hasOverwrite ? "CẬP NHẬT DỮ LIỆU" : "NHẬP DỮ LIỆU",
+      `Ngày ${dateVal}: ${changedKeys.join(", ")}`,
+      "Nguồn: Nhập dữ liệu manual"
+    );
+
     showInputToast("Đã lưu dữ liệu lên server thành công!", "success");
     switchTab(kpiChanged ? "tab2" : "tab1");
   } catch (err) {
@@ -4370,6 +4350,245 @@ async function saveUserPermissions(userId) {
   }
 }
 
+const DATA_HISTORY_STORAGE_KEY = "SR_SUB_DATA_HISTORY_LOG";
+
+function readLocalDataHistory() {
+  try {
+    const raw = localStorage.getItem(DATA_HISTORY_STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function appendDataHistoryLog(actionType, summaryText, detailText = "") {
+  const entry = {
+    id: "hist_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    time: new Date().toISOString(),
+    actor: CURRENT_USER ? `${CURRENT_USER.fullName} (${CURRENT_USER.username})` : "Chế độ View",
+    actionType, // "NHẬP DỮ LIỆU" | "THÊM DỮ LIỆU" | "CẬP NHẬT DỮ LIỆU" | "XÓA DỮ LIỆU"
+    summary: summaryText,
+    detail: detailText
+  };
+
+  const current = readLocalDataHistory();
+  current.unshift(entry);
+  localStorage.setItem(DATA_HISTORY_STORAGE_KEY, JSON.stringify(current.slice(0, 300)));
+
+  if (isServerMode && CURRENT_USER) {
+    fetch("/api/history", {
+      method: "POST",
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(entry)
+    }).catch(() => {});
+  }
+}
+
+function toggleGearMenu(event) {
+  if (event) event.stopPropagation();
+  const dd = document.getElementById("gearDropdown");
+  if (!dd) return;
+  dd.classList.toggle("open");
+}
+
+document.addEventListener("click", (e) => {
+  const wrap = document.getElementById("gearMenuWrap");
+  const dd = document.getElementById("gearDropdown");
+  if (dd && wrap && !wrap.contains(e.target)) {
+    dd.classList.remove("open");
+  }
+});
+
+function closeUtilityModal() {
+  const backdrop = document.getElementById("utilityModalBackdrop");
+  if (backdrop) backdrop.style.display = "none";
+}
+
+async function openGearAction(actionKey) {
+  const dd = document.getElementById("gearDropdown");
+  if (dd) dd.classList.remove("open");
+
+  if (actionKey === "change_password") {
+    if (!CURRENT_USER) {
+      openAuthModal("login");
+      return;
+    }
+    openAuthModal("change_password");
+    return;
+  }
+
+  const backdrop = document.getElementById("utilityModalBackdrop");
+  const titleEl = document.getElementById("utilityModalTitle");
+  const bodyEl = document.getElementById("utilityModalBody");
+  if (!backdrop || !titleEl || !bodyEl) return;
+
+  if (actionKey === "forgot_password") {
+    titleEl.textContent = "QUÊN MẬT KHẨU";
+    bodyEl.innerHTML = `
+      <p style="font-size:13px; color:#475569; margin-bottom:12px;">
+        Nhập <b>Tên đăng nhập</b> và <b>Mã nhân viên</b> để gửi yêu cầu hỗ trợ đặt lại mật khẩu tới Admin tối thượng (<b>mr.cuong</b>).
+      </p>
+      <form onsubmit="submitForgotPasswordRequest(event)">
+        <div class="auth-form-grid">
+          <div class="auth-field">
+            <label for="fpUsername">Tên đăng nhập *</label>
+            <input type="text" id="fpUsername" required placeholder="VD: support1" />
+          </div>
+          <div class="auth-field">
+            <label for="fpEmpCode">Mã nhân viên *</label>
+            <input type="text" id="fpEmpCode" required placeholder="VD: SUP001" />
+          </div>
+          <div class="auth-field full">
+            <label for="fpNote">Ghi chú thêm</label>
+            <input type="text" id="fpNote" placeholder="VD: Quên mật khẩu ca sáng..." />
+          </div>
+        </div>
+        <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-cancel" onclick="closeUtilityModal()">Đóng</button>
+          <button type="submit" class="btn btn-ok">Gửi yêu cầu</button>
+        </div>
+        <div id="fpFeedback" class="auth-alert"></div>
+      </form>
+    `;
+    backdrop.style.display = "flex";
+    return;
+  }
+
+  if (actionKey === "account_permissions") {
+    titleEl.textContent = "QUYỀN CỦA TÀI KHOẢN";
+    if (!CURRENT_USER) {
+      bodyEl.innerHTML = `
+        <div style="padding:14px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:8px; color:#115e59; font-weight:700;">
+          Bạn đang ở chế độ <b>View (Chỉ xem)</b>: Chỉ được xem báo cáo, biểu đồ và tiêu chuẩn; không có quyền nhập, sửa hoặc xóa dữ liệu.
+        </div>
+        <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-ok" onclick="closeUtilityModal(); openAuthModal('login');">Đăng nhập User</button>
+        </div>
+      `;
+    } else {
+      const p = CURRENT_USER.permissions || {};
+      const isAdmin = Boolean(CURRENT_USER.isSuperAdmin);
+      const q1 = isAdmin || Boolean(p.canManualInput);
+      const q2 = isAdmin || Boolean(p.canImportNewExcel);
+      const q3 = isAdmin || Boolean(p.canEditOldData);
+
+      bodyEl.innerHTML = `
+        <div style="margin-bottom:12px; font-size:14px; line-height:1.6;">
+          <div><b>Họ và tên:</b> ${CURRENT_USER.fullName} (${CURRENT_USER.username})</div>
+          <div><b>Mã nhân viên:</b> ${CURRENT_USER.empCode || "-"} | <b>Bộ phận:</b> ${CURRENT_USER.department || "-"} | <b>Khu vực:</b> ${CURRENT_USER.area || "-"}</div>
+          <div><b>Vai trò hệ thống:</b> ${isAdmin ? "Admin tối thượng" : "Người dùng (User)"}</div>
+        </div>
+        <div class="table-wrap">
+          <table class="po-detail-table">
+            <thead>
+              <tr>
+                <th>Quyền hạn</th>
+                <th>Mô tả</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="fw-bold text-left">Quyền 1: Nhập dữ liệu manual</td>
+                <td class="text-left">Nhập/thêm dữ liệu Ranking & KPI trực tiếp theo ngày</td>
+                <td class="fw-bold ${q1 ? "val-green" : "val-red"}">${q1 ? "✔ Đã cấp" : "✖ Chưa cấp"}</td>
+              </tr>
+              <tr>
+                <td class="fw-bold text-left">Quyền 2: Nhập Excel nội dung mới</td>
+                <td class="text-left">Tải file Excel tổng / từng mục / KPI / Tiêu chuẩn QLSX</td>
+                <td class="fw-bold ${q2 ? "val-green" : "val-red"}">${q2 ? "✔ Đã cấp" : "✖ Chưa cấp"}</td>
+              </tr>
+              <tr>
+                <td class="fw-bold text-left">Quyền 3: Sửa dữ liệu cũ</td>
+                <td class="text-left">Chỉnh sửa hoặc ghi đè dữ liệu đã tồn tại trước đó</td>
+                <td class="fw-bold ${q3 ? "val-green" : "val-red"}">${q3 ? "✔ Đã cấp" : "✖ Chưa cấp"}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    backdrop.style.display = "flex";
+    return;
+  }
+
+  if (actionKey === "history") {
+    titleEl.textContent = "LỊCH SỬ CẬP NHẬT DỮ LIỆU";
+    let logs = readLocalDataHistory();
+    if (isServerMode) {
+      try {
+        const resp = await fetch("/api/history", { headers: getAuthHeaders() });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (Array.isArray(data.logs)) logs = data.logs;
+        }
+      } catch (_) {}
+    }
+
+    const rowsHtml = logs.length === 0
+      ? `<tr><td colspan="5" style="padding:18px; color:#64748b;">Chưa có lịch sử nhập, thêm, cập nhật hoặc xóa dữ liệu nào.</td></tr>`
+      : logs.map(item => `
+          <tr>
+            <td style="white-space:nowrap;">${new Date(item.time).toLocaleString("vi-VN")}</td>
+            <td class="fw-bold">${item.actor || "-"}</td>
+            <td class="fw-bold val-blue">${item.actionType || "UPDATE"}</td>
+            <td class="text-left fw-bold">${item.summary || ""}</td>
+            <td class="text-left">${item.detail || ""}</td>
+          </tr>
+        `).join("");
+
+    bodyEl.innerHTML = `
+      <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
+        <table class="po-detail-table">
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Người thao tác</th>
+              <th>Loại thao tác</th>
+              <th>Tóm tắt</th>
+              <th>Chi tiết</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+    backdrop.style.display = "flex";
+  }
+}
+
+async function submitForgotPasswordRequest(e) {
+  e.preventDefault();
+  const fb = document.getElementById("fpFeedback");
+  const username = document.getElementById("fpUsername").value.trim();
+  const empCode = document.getElementById("fpEmpCode").value.trim();
+  const note = document.getElementById("fpNote").value.trim();
+
+  try {
+    const resp = await fetch("/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, empCode, note })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.error || "Không gửi được yêu cầu.");
+    if (fb) {
+      fb.style.display = "block";
+      fb.style.background = "#dcfce7";
+      fb.style.color = "#15803d";
+      fb.textContent = data.message || "Đã gửi yêu cầu đặt lại mật khẩu tới Admin!";
+    }
+    e.target.reset();
+  } catch (err) {
+    if (fb) {
+      fb.style.display = "block";
+      fb.style.background = "#fee2e2";
+      fb.style.color = "#b91c1c";
+      fb.textContent = err.message;
+    }
+  }
+}
 initApp();
 </script>
 
@@ -4428,6 +4647,24 @@ initApp();
     "Tiêu chuẩn Line": "라인 표준",
     "NHẬP DỮ LIỆU": "데이터 입력",
     "NHẬP DỮ LIỆU SẢN XUẤT": "생산 데이터 입력",
+    "Quyền 1: Nhập dữ liệu manual": "권한 1: 수동 데이터 입력",
+    "Quyền 2: Nhập Excel nội dung mới": "권한 2: 신규 Excel 등록",
+    "Quyền 3: Sửa dữ liệu cũ": "권한 3: 기존 데이터 수정",
+    "Quyền 1: Nhập manual": "권한 1: 수동 입력",
+    "Quyền 2: Nhập Excel mới": "권한 2: 신규 Excel",
+    "Quyền 3: Sửa dữ liệu cũ": "권한 3: 기존 데이터 수정",
+    "Nhập dữ liệu manual": "수동 데이터 입력",
+    "Nhập Excel nội dung mới": "신규 Excel 등록",
+    "Sửa dữ liệu cũ": "기존 데이터 수정",
+    "Tùy chọn hệ thống": "시스템 옵션",
+    "Quên mật khẩu": "비밀번호 찾기",
+    "Quyền của tài khoản": "계정 권한",
+    "Lịch sử": "이력",
+    "LỊCH SỬ CẬP NHẬT DỮ LIỆU": "데이터 업데이트 이력",
+    "Người thao tác": "작업자",
+    "Loại thao tác": "작업 유형",
+    "Tóm tắt": "요약",
+    "Chi tiết": "상세"
 
     // Biểu đồ & bộ lọc
     "Chế độ xem:": "보기 모드:",
