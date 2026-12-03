@@ -1342,7 +1342,6 @@ function updateAuthUIState() {
 
     bar.innerHTML = `
       ${roleBadge}
-      <button type="button" class="mini-auth-btn" onclick="openAuthModal('change_password')">Đổi MK</button>
       <button type="button" class="mini-auth-btn" onclick="logoutUser()">Đăng xuất</button>
     `;
   } else {
@@ -4515,6 +4514,7 @@ async function openGearAction(actionKey) {
 
   if (actionKey === "history") {
     titleEl.textContent = "LỊCH SỬ CẬP NHẬT DỮ LIỆU";
+    const canClearHistory = Boolean(CURRENT_USER && CURRENT_USER.isSuperAdmin);
     let logs = readLocalDataHistory();
     if (isServerMode) {
       try {
@@ -4538,7 +4538,21 @@ async function openGearAction(actionKey) {
           </tr>
         `).join("");
 
+    const adminToolbarHtml = canClearHistory
+      ? `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+          <span style="font-size:12px; color:#15803d; font-weight:700;">👑 Quyền Admin tối thượng: Có thể xóa lịch sử (hệ thống vẫn lưu vết xóa trong Nhật ký Admin).</span>
+          <button type="button" class="btn btn-cancel" style="background:#dc2626; padding:6px 12px; font-size:12px;" onclick="clearAllDataHistory()">🗑 Xóa lịch sử</button>
+        </div>
+      `
+      : `
+        <div style="margin-bottom:10px; font-size:12px; color:#64748b; font-weight:700;">
+          🔒 Chỉ Admin tối thượng mới có quyền xóa lịch sử cập nhật dữ liệu.
+        </div>
+      `;
+
     bodyEl.innerHTML = `
+      ${adminToolbarHtml}
       <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
         <table class="po-detail-table">
           <thead>
@@ -4556,6 +4570,31 @@ async function openGearAction(actionKey) {
     `;
     backdrop.style.display = "flex";
   }
+}
+
+async function clearAllDataHistory() {
+  if (!CURRENT_USER || !CURRENT_USER.isSuperAdmin) {
+    alert("Chỉ Admin tối thượng mới có quyền xóa lịch sử!");
+    return;
+  }
+  const okConfirm = confirm("Bạn có chắc muốn xóa toàn bộ lịch sử cập nhật dữ liệu không? (Hệ thống vẫn lưu vết hành động xóa trong Nhật ký Admin)");
+  if (!okConfirm) return;
+
+  try {
+    if (isServerMode) {
+      const resp = await fetch("/api/history", {
+        method: "DELETE",
+        headers: getAuthHeaders()
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || "Không xóa được lịch sử trên server.");
+    }
+    localStorage.removeItem(DATA_HISTORY_STORAGE_KEY);
+    openGearAction("history");
+  } catch (err) {
+    alert("Lỗi xóa lịch sử: " + err.message);
+  }
+}
 }
 
 async function submitForgotPasswordRequest(e) {
@@ -4665,6 +4704,8 @@ initApp();
     "Loại thao tác": "작업 유형",
     "Tóm tắt": "요약",
     "Chi tiết": "상세"
+    "Chỉ Admin tối thượng mới có quyền xóa lịch sử cập nhật dữ liệu.": "최고 관리자만 데이터 업데이트 이력을 삭제할 수 있습니다.",
+    "Xóa lịch sử": "이력 삭제",
 
     // Biểu đồ & bộ lọc
     "Chế độ xem:": "보기 모드:",
