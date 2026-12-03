@@ -284,6 +284,63 @@ function detectOldDataModification(oldDb, newDb, oldKpi, newKpi) {
   return conflicts;
 }
 
+let fileWriteQueue = Promise.resolve();
+
+function enqueueFileWrite(taskFn) {
+  const run = fileWriteQueue.then(() => taskFn());
+  fileWriteQueue = run.catch(() => {});
+  return run;
+}
+
+function mergeByDateArray(diskArr = [], incomingArr = []) {
+  const merged = Array.isArray(diskArr) ? [...diskArr] : [];
+  if (!Array.isArray(incomingArr)) return merged;
+
+  for (const item of incomingArr) {
+    if (!item || !item.date) continue;
+    const idx = merged.findIndex(r => r && r.date === item.date);
+    if (idx >= 0) {
+      merged[idx] = { ...merged[idx], ...item };
+    } else {
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
+function mergeManualDb(diskDb = {}, incomingDb = {}) {
+  const out = { ...diskDb };
+  for (const key of ["ontime", "ckd_pcell", "ml_svc"]) {
+    out[key] = mergeByDateArray(diskDb[key], incomingDb[key]);
+  }
+  return out;
+}
+
+function mergeManualKpi(diskKpi = {}, incomingKpi = {}) {
+  const out = {
+    version: diskKpi.version || incomingKpi.version || 1,
+    sections: { ...(diskKpi.sections || {}) },
+    targets: { ...(diskKpi.targets || {}), ...(incomingKpi.targets || {}) }
+  };
+
+  const incomingSections = incomingKpi.sections || {};
+  for (const secKey of Object.keys(incomingSections)) {
+    const diskSec = Array.isArray(out.sections[secKey]) ? [...out.sections[secKey]] : [];
+    const incSec = Array.isArray(incomingSections[secKey]) ? incomingSections[secKey] : [];
+
+    for (const item of incSec) {
+      if (!item) continue;
+      if (item.colType === "day" && item.date) {
+        const idx = diskSec.findIndex(r => r && r.colType === "day" && r.date === item.date);
+        if (idx >= 0) diskSec[idx] = { ...diskSec[idx], ...item };
+        else diskSec.push(item);
+      }
+    }
+    out.sections[secKey] = diskSec;
+  }
+  return out;
+}
+
 // --- AUTH & USER MANAGEMENT APIs ---
 
 app.post("/api/auth/login", (req, res) => {
@@ -586,7 +643,7 @@ app.get("/api/data", (req, res) => {
   }
 });
 
-app.post("/api/save", (req, res) => {
+app.post("/api/save", async (req, res) => {
   try {
     const user = getAuthenticatedUser(req);
     if (!user) {
@@ -609,30 +666,43 @@ app.post("/api/save", (req, res) => {
           error: "Tài khoản của bạn chưa được cấp quyền nhập dữ liệu từ file Excel."
         });
       }
+    }
 
-      const oldDb = readJson(DATA_FILE);
-      const oldKpi = readJson(KPI_FILE);
-      const modifiedItems = detectOldDataModification(oldDb, db, oldKpi, kpi);
+    let permissionDeniedMsg = null;
 
-      if (modifiedItems.length > 0 && !perms.canEditOldData) {
-        return res.status(403).json({
-          error:
+    await enqueueFileWrite(async () => {
+      const currentDiskDb = readJson(DATA_FILE);
+      const currentDiskKpi = readJson(KPI_FILE);
+
+      if (!user.isSuperAdmin) {
+        const modifiedItems = detectOldDataModification(currentDiskDb, db, currentDiskKpi, kpi);
+        if (modifiedItems.length > 0 && !perms.canEditOldData) {
+          permissionDeniedMsg =
             "Phát hiện file/thao tác làm thay đổi dữ liệu cũ! Tài khoản của bạn chỉ được phép nhập nội dung mới, chưa được cấp quyền sửa dữ liệu cũ. Chi tiết: " +
-            modifiedItems.slice(0, 5).join("; ")
-        });
+            modifiedItems.slice(0, 5).join("; ");
+          return;
+        }
       }
-    }
 
-    if (db && typeof db === "object") {
-      writeJsonAtomic(DATA_FILE, db);
-    }
-    if (kpi && typeof kpi === "object") {
-      writeJsonAtomic(KPI_FILE, kpi);
-    }
+      const finalDb = (db && typeof db === "object")
+        ? (saveMode === "manual" ? mergeManualDb(currentDiskDb, db) : db)
+        : currentDiskDb;
 
-    const auth = readAuthDb();
-    appendAuditLog(auth, user.username, "SAVE_DATA", `Lưu dữ liệu (${saveMode || "general"})`);
-    writeJsonAtomic(AUTH_FILE, auth);
+      const finalKpi = (kpi && typeof kpi === "object")
+        ? (saveMode === "manual" ? mergeManualKpi(currentDiskKpi, kpi) : kpi)
+        : currentDiskKpi;
+
+      writeJsonAtomic(DATA_FILE, finalDb);
+      writeJsonAtomic(KPI_FILE, finalKpi);
+
+      const auth = readAuthDb();
+      appendAuditLog(auth, user.username, "SAVE_DATA", `Lưu dữ liệu (${saveMode || "general"})`);
+      writeJsonAtomic(AUTH_FILE, auth);
+    });
+
+    if (permissionDeniedMsg) {
+      return res.status(403).json({ error: permissionDeniedMsg });
+    }
 
     res.json({ ok: true, savedAt: new Date().toISOString() });
   } catch (err) {
@@ -643,12 +713,7 @@ app.post("/api/save", (req, res) => {
 app.use(express.static(__dirname));
 
 app.get("*", (req, res) => {
-  const index6 = path.join(__dirname, "index_6.html");
-  const index1 = path.join(__dirname, "index.html");
-  if (fs.existsSync(index6)) {
-    return res.sendFile(index6);
-  }
-  return res.sendFile(index1);
+  return res.sendFile(path.join(__dirname, "index.html"));
 });
 
 app.listen(PORT, () => {
