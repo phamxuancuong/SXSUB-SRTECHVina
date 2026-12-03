@@ -721,6 +721,37 @@ app.get("/api/history", (req, res) => {
   }
 });
 
+app.delete("/api/history", (req, res) => {
+  try {
+    const user = getAuthenticatedUser(req);
+    if (!user) {
+      return res.status(401).json({ error: "Vui lòng đăng nhập tài khoản." });
+    }
+    if (!user.isSuperAdmin) {
+      return res.status(403).json({
+        error: "Chỉ Admin tối thượng mới có quyền xóa lịch sử cập nhật dữ liệu!"
+      });
+    }
+
+    const oldLogs = readJson(HISTORY_FILE);
+    const removedCount = Array.isArray(oldLogs) ? oldLogs.length : 0;
+    writeJsonAtomic(HISTORY_FILE, []);
+
+    const auth = readAuthDb();
+    appendAuditLog(
+      auth,
+      user.username,
+      "CLEAR_DATA_HISTORY",
+      `Xóa toàn bộ lịch sử cập nhật dữ liệu (${removedCount} bản ghi)`
+    );
+    writeJsonAtomic(AUTH_FILE, auth);
+
+    return res.json({ ok: true, removedCount });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi xóa lịch sử dữ liệu: " + err.message });
+  }
+});
+
 app.post("/api/history", (req, res) => {
   try {
     const user = getAuthenticatedUser(req);
