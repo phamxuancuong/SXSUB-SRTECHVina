@@ -4102,8 +4102,26 @@ async function handleSaveInput() {
     return;
   }
 
-  const nextDb = JSON.parse(JSON.stringify(DB));
-  const nextKpi = JSON.parse(JSON.stringify(KPI_DB || loadKpiFromStorageOrFallback()));
+  let baseDb = DB;
+  let baseKpi = KPI_DB || loadKpiFromStorageOrFallback();
+
+  if (isServerMode) {
+    try {
+      const latestResp = await fetch("/api/data", { headers: getAuthHeaders() });
+      if (latestResp.ok) {
+        const latestPayload = await latestResp.json();
+        if (latestPayload?.db) baseDb = latestPayload.db;
+        if (latestPayload?.kpi) baseKpi = latestPayload.kpi;
+      }
+    } catch (_) {
+      // Nếu lỗi mạng tạm thời vẫn dùng bản hiện tại làm nền
+    }
+  }
+
+  const nextDb = JSON.parse(JSON.stringify(baseDb));
+  const nextKpi = JSON.parse(JSON.stringify(baseKpi));
+  if (!nextKpi.sections) nextKpi.sections = {};
+  if (!nextKpi.targets) nextKpi.targets = { sub_week: 28, total_week: 30, next_week_target: "30" };
 
   const entries = {
     ontime: {
@@ -4129,9 +4147,11 @@ async function handleSaveInput() {
     if (val.plan !== "" && val.ok !== "") {
       const p = Number(val.plan);
       const o = Number(val.ok);
-      if (!nextDb[key]) nextDb[key] = [];
+      if (!Array.isArray(nextDb[key])) nextDb[key] = [];
       const idx = nextDb[key].findIndex(r => r.date === dateVal);
+      const prevRec = idx >= 0 ? nextDb[key][idx] : {};
       const rec = {
+        ...prevRec,
         year: yr,
         month: mo,
         week: wk,
@@ -4158,21 +4178,23 @@ async function handleSaveInput() {
   if (tTot !== undefined && tTot !== "") { nextKpi.targets.total_week = Number(tTot); kpiChanged = true; }
 
   const upsertKpiDay = (secKey, spVal) => {
-    if (!nextKpi.sections[secKey]) nextKpi.sections[secKey] = [];
+    if (!Array.isArray(nextKpi.sections[secKey])) nextKpi.sections[secKey] = [];
     const arr = nextKpi.sections[secKey];
     const idx = arr.findIndex(r => r.colType === "day" && r.date === dateVal);
+    const prevItem = idx >= 0 ? arr[idx] : {};
     const item = {
+      labor: 0,
+      qty: 0,
+      st: 0,
+      sales: 0,
+      ...prevItem,
       colType: "day",
       year: yr,
       month: mo,
       week: wk,
       date: dateVal,
       label: dateVal.slice(5),
-      salesPerson: Number(spVal),
-      labor: 0,
-      qty: 0,
-      st: 0,
-      sales: 0
+      salesPerson: Number(spVal)
     };
     if (idx >= 0) arr[idx] = item;
     else arr.push(item);
