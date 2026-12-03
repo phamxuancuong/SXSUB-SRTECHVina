@@ -78,7 +78,7 @@ function createDefaultAuthData() {
         passwordHash: hashPassword("support1234"),
         fullName: "Support 1",
         empCode: "SUP001",
-        department: "SM",
+        department: "SX",
         memberRole: "support",
         area: "Văn Phòng",
         isSuperAdmin: false,
