@@ -1898,7 +1898,7 @@ function renderCategoryChart(state) {
     <div class="view-container">
       <div class="view-header">
         <div></div>
-        <button class="btn btn-ok" onclick="switchTab('tab1')">OK</button>
+        <button class="btn btn-ok" onclick="popView()">OK</button>
       </div>
 
       <div class="filter-bar">
@@ -3158,15 +3158,25 @@ function parseNhanLucKeHoachWorkbook(workbook) {
     if (smRate > 1.5) smRate /= 100;
 
     const deptSumOp = sxOp + eqmOp + qcOp + mmOp + smOp;
-    const denomOp = totalSub > 0 ? totalSub : deptSumOp;
-    if (!sxRate && denomOp > 0) sxRate = sxOp / denomOp;
-    if (!qcRate && denomOp > 0) qcRate = qcOp / denomOp;
-    if (!eqmRate && denomOp > 0) eqmRate = eqmOp / denomOp;
-    if (!mmRate && denomOp > 0) mmRate = mmOp / denomOp;
-    if (!smRate && denomOp > 0) smRate = smOp / denomOp;
+    // Tính tỷ lệ % dựa trên tổng nhân lực 5 bộ phận (SX + QC + EQM + SM + MM) khi có số liệu 5 bộ phận
+    const pctBase = deptSumOp > 0 ? deptSumOp : totalSub;
+
+    if (pctBase > 0 && deptSumOp > 0) {
+      sxRate = sxOp / pctBase;
+      qcRate = qcOp / pctBase;
+      eqmRate = eqmOp / pctBase;
+      mmRate = mmOp / pctBase;
+      smRate = smOp / pctBase;
+    } else {
+      if (!sxRate && pctBase > 0) sxRate = sxOp / pctBase;
+      if (!qcRate && pctBase > 0) qcRate = qcOp / pctBase;
+      if (!eqmRate && pctBase > 0) eqmRate = eqmOp / pctBase;
+      if (!mmRate && pctBase > 0) mmRate = mmOp / pctBase;
+      if (!smRate && pctBase > 0) smRate = smOp / pctBase;
+    }
 
     const supportGroupOp = eqmOp + smOp + mmOp;
-    const supportGroupRate = eqmRate + smRate + mmRate;
+    const supportGroupRate = Math.min(1, Math.max(0, eqmRate + smRate + mmRate));
 
     const normPlanRate = (rawRate, pVal, aVal) => {
       let rt = safeNum(rawRate);
@@ -3245,19 +3255,15 @@ function getHrOverview7(records, filterFn = null) {
   const yrs = valid.filter(r => r.colType === "year");
   const mths = valid.filter(r => r.colType === "month");
   const wks = valid.filter(r => r.colType === "week");
-  const days = valid.filter(r => r.colType === "day");
 
+  // Chỉ lấy đúng các mốc tổng hợp (Năm / Tháng / Tuần), không trộn ngày lẻ (day) vào chế độ TỔNG QUAN
   const combined = [
     ...yrs.slice(-1),
     ...mths.slice(-3),
     ...wks.slice(-3)
   ];
 
-  if (combined.length >= 7) return combined.slice(-7);
-  if (combined.length > 0) {
-    const need = 7 - combined.length;
-    return [...days.slice(-need), ...combined];
-  }
+  if (combined.length > 0) return combined.slice(-7);
   return valid.slice(-7);
 }
 
@@ -3316,9 +3322,9 @@ function renderTabNhanLucKeHoach(state = {}) {
     document.getElementById("appMain").innerHTML = `
       <div class="view-container">
         <div class="view-header">
-          <div class="view-title">NHÂN LỰC/KẾ HOẠCH</div>
-          <button class="btn btn-ok" onclick="switchTab('tab1')">OK</button>
-        </div>
+        <div class="view-title">NHÂN LỰC/KẾ HOẠCH</div>
+        <button class="btn btn-ok" onclick="${viewStack.length > 1 ? 'popView()' : 'switchTab(\'tab1\')'}">OK</button>
+      </div>
         ${subTabsHtml}
         <div class="fullscreen-banner" style="min-height:280px; flex-direction:column; gap:12px; padding:24px; text-align:center;">
           <div style="font-size:20px; font-weight:800; color:#1e3a8a;">CHƯA CÓ DỮ LIỆU TỶ LỆ NHÂN LỰC BPSX VÀ SALE PER SON</div>
@@ -3598,7 +3604,7 @@ function renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx) {
 
   return `
     <div class="drill-action-bar">
-      <span style="font-size:12px; font-weight:800; color:#334155;">Click nhanh:</span>
+      <span style="font-size:11px; font-weight:600; color:#475569;">Click nhanh:</span>
       <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'default', drillFocus: 'labor' })">Nhân lực (5 bộ phận % → SL → Bảng)</button>
       <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'table', drillFocus: 'st' })">Bảng SUM ST đạt</button>
       <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'table', drillFocus: 'sales' })">Bảng Sale per son ($)</button>
@@ -3634,10 +3640,10 @@ function renderHrPhanBoChartHtml(series, drillView, selectedIdx) {
     return Math.max(s, safeNum(r.totalSub));
   })) * 1.12;
 
-  const maxPct = Math.max(60, ...series.map(r => {
+  const maxPct = Math.min(100, Math.max(60, ...series.map(r => {
     const s = (safeNum(r.sxRate) + safeNum(r.qcRate) + safeNum(r.supportGroupRate)) * 100;
-    return Math.max(s, 55);
-  })) * 1.08;
+    return Math.min(100, Math.max(s, 55));
+  })));
 
   const maxLeft = isQty ? maxQty : maxPct;
   const maxSp = Math.max(10, ...series.map(r => safeNum(r.salePerSon))) * 1.2;
