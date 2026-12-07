@@ -2,6 +2,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const https = require("https");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -13,6 +14,165 @@ const DATA_DIR = process.env.DATA_DIR || __dirname;
 const DATA_FILE = path.join(DATA_DIR, "data.json");
 const KPI_FILE = path.join(DATA_DIR, "kpi_data.json");
 const AUTH_FILE = path.join(DATA_DIR, "users_auth.json");
+const HISTORY_FILE = path.join(DATA_DIR, "data_history.json");
+
+// Cấu hình đồng bộ GitHub (đọc từ Render Environment Variables)
+const GITHUB_TOKEN = String(process.env.GITHUB_TOKEN || "").trim();
+const GITHUB_REPO = String(process.env.GITHUB_REPO || "").trim(); // dạng owner/repo
+const GITHUB_BRANCH = String(process.env.GITHUB_BRANCH || "main").trim() || "main";
+const GITHUB_PREFIX = String(process.env.GITHUB_PATH_PREFIX || "")
+  .trim()
+  .replace(/^\/+|\/+$/g, "");
+
+function isGithubSyncEnabled() {
+  return Boolean(GITHUB_TOKEN && GITHUB_REPO && GITHUB_REPO.includes("/"));
+}
+
+function toRepoPath(fileName) {
+  return GITHUB_PREFIX ? `${GITHUB_PREFIX}/${fileName}` : fileName;
+}
+
+function githubRequest(method, apiPath, bodyObj = null) {
+  return new Promise((resolve, reject) => {
+    const payloadStr = bodyObj ? JSON.stringify(bodyObj) : null;
+    const options = {
+      hostname: "api.github.com",
+      path: apiPath,
+      method,
+      headers: {
+        Authorization: `Bearer ${GITHUB_TOKEN}`,
+        Accept: "application/vnd.github+json",
+        "User-Agent": "sr-tech-vina-render-sync",
+        "X-GitHub-Api-Version": "2022-11-28"
+      }
+    };
+
+    if (payloadStr) {
+      options.headers["Content-Type"] = "application/json";
+      options.headers["Content-Length"] = Buffer.byteLength(payloadStr, "utf8");
+    }
+
+    const req = https.request(options, res => {
+      let raw = "";
+      res.on("data", chunk => {
+        raw += chunk;
+      });
+      res.on("end", () => {
+        let parsed = null;
+        try {
+          parsed = raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          parsed = raw;
+        }
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          resolve({ status: res.statusCode, data: parsed });
+        } else {
+          const errMsg =
+            (parsed && parsed.message) ||
+            (typeof parsed === "string" ? parsed : `HTTP ${res.statusCode}`);
+          const err = new Error(`GitHub API ${method} ${apiPath} failed (${res.statusCode}): ${errMsg}`);
+          err.statusCode = res.statusCode;
+          reject(err);
+        }
+      });
+    });
+
+    req.on("error", err => reject(err));
+    if (payloadStr) req.write(payloadStr);
+    req.end();
+  });
+}
+
+async function getGithubFileInfo(repoPath) {
+  const encodedPath = repoPath
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
+  const encodedBranch = encodeURIComponent(GITHUB_BRANCH);
+  try {
+    const res = await githubRequest(
+      "GET",
+      `/repos/${GITHUB_REPO}/contents/${encodedPath}?ref=${encodedBranch}`
+    );
+    return {
+      exists: true,
+      sha: res.data && res.data.sha ? res.data.sha : null,
+      content:
+        res.data && res.data.content
+          ? Buffer.from(String(res.data.content).replace(/\n/g, ""), "base64").toString("utf8")
+          : null
+    };
+  } catch (err) {
+    if (err.statusCode === 404) {
+      return { exists: false, sha: null, content: null };
+    }
+    throw err;
+  }
+}
+
+async function pushJsonFileToGithub(localFilePath, fileName, commitMessage) {
+  if (!isGithubSyncEnabled()) {
+    return { skipped: true, reason: "Missing GITHUB_TOKEN or GITHUB_REPO" };
+  }
+  if (!fs.existsSync(localFilePath)) {
+    return { skipped: true, reason: "Local file not found" };
+  }
+
+  const repoPath = toRepoPath(fileName);
+  const encodedPath = repoPath
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
+  const fileText = fs.readFileSync(localFilePath, "utf8");
+  const base64Content = Buffer.from(fileText, "utf8").toString("base64");
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const info = await getGithubFileInfo(repoPath);
+    const body = {
+      message: commitMessage || `Update ${fileName} from web app`,
+      content: base64Content,
+      branch: GITHUB_BRANCH
+    };
+    if (info.sha) {
+      body.sha = info.sha;
+    }
+
+    try {
+      const res = await githubRequest(
+        "PUT",
+        `/repos/${GITHUB_REPO}/contents/${encodedPath}`,
+        body
+      );
+      return {
+        ok: true,
+        fileName,
+        commitSha: res.data && res.data.commit ? res.data.commit.sha : null
+      };
+    } catch (err) {
+      // Nếu xung đột sha (409) do commit đồng thời, thử lấy lại sha và ghi lại 1 lần
+      if (err.statusCode === 409 && attempt === 1) {
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
+async function syncFilesToGithub(fileSpecs, actorName = "system") {
+  if (!isGithubSyncEnabled()) {
+    return { synced: false, reason: "GITHUB_TOKEN hoặc GITHUB_REPO chưa cấu hình" };
+  }
+  const results = [];
+  for (const spec of fileSpecs) {
+    const res = await pushJsonFileToGithub(
+      spec.localPath,
+      spec.fileName,
+      spec.message || `Update ${spec.fileName} by ${actorName}`
+    );
+    results.push(res);
+  }
+  return { synced: true, results };
+}
 
 function ensureDir(dirPath) {
   if (!fs.existsSync(dirPath)) {
@@ -84,9 +244,9 @@ function createDefaultAuthData() {
         isSuperAdmin: false,
         status: "approved",
         permissions: {
-          canManualInput: true,        // Quyền 1: Nhập dữ liệu manual
-          canImportNewExcel: true,     // Quyền 2: Nhập dữ liệu excel nội dung mới
-          canEditOldData: false        // Quyền 3: Sửa dữ liệu / ghi đè dữ liệu cũ (chưa bật)
+          canManualInput: true,
+          canImportNewExcel: true,
+          canEditOldData: false
         },
         createdAt: now,
         approvedAt: now
@@ -125,6 +285,7 @@ ensureJsonFile(KPI_FILE, {
 });
 
 ensureJsonFile(AUTH_FILE, createDefaultAuthData());
+ensureJsonFile(HISTORY_FILE, []);
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
@@ -136,7 +297,6 @@ function readAuthDb() {
   auth.pendingRequests = Array.isArray(auth.pendingRequests) ? auth.pendingRequests : [];
   auth.auditLogs = Array.isArray(auth.auditLogs) ? auth.auditLogs : [];
 
-  // Đảm bảo 2 tài khoản mặc định luôn tồn tại nếu file auth trống/thiếu
   const hasAdmin = auth.users.some(u => u.username.toLowerCase() === "mr.cuong");
   const hasSupport1 = auth.users.some(u => u.username.toLowerCase() === "support1");
   if (!hasAdmin || !hasSupport1) {
@@ -149,7 +309,7 @@ function readAuthDb() {
 }
 
 // Quản lý phiên đăng nhập qua Bearer token
-const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 giờ
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 const sessions = new Map();
 
 function issueToken(user) {
@@ -209,7 +369,6 @@ function appendAuditLog(auth, actor, action, detail) {
   }
 }
 
-// Phát hiện xem dữ liệu mới có làm thay đổi/ghi đè dữ liệu cũ hay không
 function detectOldDataModification(oldDb, newDb, oldKpi, newKpi) {
   const conflicts = [];
 
@@ -244,7 +403,6 @@ function detectOldDataModification(oldDb, newDb, oldKpi, newKpi) {
       const oldPo = Array.isArray(oldDb[pk]) ? oldDb[pk] : [];
       const newPo = Array.isArray(newDb[pk]) ? newDb[pk] : [];
       if (oldPo.length > 0 && JSON.stringify(oldPo) !== JSON.stringify(newPo)) {
-        // Kiểm tra xem có bản ghi cũ nào bị chỉnh sửa hoặc xóa không
         const newSet = new Set(newPo.map(x => JSON.stringify(x)));
         const hasRemovedOrModifiedOld = oldPo.some(x => !newSet.has(JSON.stringify(x)));
         if (hasRemovedOrModifiedOld && newPo.length <= oldPo.length) {
@@ -384,7 +542,7 @@ app.post("/api/auth/login", (req, res) => {
   }
 });
 
-app.post("/api/auth/register", (req, res) => {
+app.post("/api/auth/register", async (req, res) => {
   try {
     const {
       fullName,
@@ -455,6 +613,15 @@ app.post("/api/auth/register", (req, res) => {
     appendAuditLog(auth, cleanUsername, "REGISTER_REQUEST", `Gửi yêu cầu tạo tài khoản (${cleanFullName} - ${cleanEmpCode})`);
     writeJsonAtomic(AUTH_FILE, auth);
 
+    try {
+      await syncFilesToGithub(
+        [{ localPath: AUTH_FILE, fileName: "users_auth.json", message: `Register request: ${cleanUsername}` }],
+        cleanUsername
+      );
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - register]:", ghErr.message);
+    }
+
     return res.json({
       ok: true,
       message: "Đã gửi yêu cầu tạo tài khoản. Vui lòng chờ Admin tối thượng (mr.cuong) phê duyệt."
@@ -464,7 +631,7 @@ app.post("/api/auth/register", (req, res) => {
   }
 });
 
-app.post("/api/auth/change-password", (req, res) => {
+app.post("/api/auth/change-password", async (req, res) => {
   try {
     const user = getAuthenticatedUser(req);
     if (!user) {
@@ -490,13 +657,21 @@ app.post("/api/auth/change-password", (req, res) => {
     appendAuditLog(auth, target.username, "CHANGE_PASSWORD", "Đã đổi mật khẩu tài khoản");
     writeJsonAtomic(AUTH_FILE, auth);
 
+    try {
+      await syncFilesToGithub(
+        [{ localPath: AUTH_FILE, fileName: "users_auth.json", message: `Change password: ${target.username}` }],
+        target.username
+      );
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - change-password]:", ghErr.message);
+    }
+
     return res.json({ ok: true, message: "Đổi mật khẩu thành công!" });
   } catch (err) {
     return res.status(500).json({ error: "Lỗi đổi mật khẩu: " + err.message });
   }
 });
 
-// Admin tối thượng lấy danh sách chờ duyệt, danh sách user và nhật ký
 app.get("/api/auth/users", (req, res) => {
   const user = getAuthenticatedUser(req);
   if (!user || !user.isSuperAdmin) {
@@ -520,8 +695,7 @@ app.get("/api/auth/users", (req, res) => {
   });
 });
 
-// Admin tối thượng phê duyệt hoặc từ chối yêu cầu tạo tài khoản + cấp quyền
-app.post("/api/auth/approve", (req, res) => {
+app.post("/api/auth/approve", async (req, res) => {
   try {
     const actor = getAuthenticatedUser(req);
     if (!actor || !actor.isSuperAdmin) {
@@ -542,6 +716,16 @@ app.post("/api/auth/approve", (req, res) => {
       reqItem.reviewedBy = actor.username;
       appendAuditLog(auth, actor.username, "REJECT_USER", `Từ chối tài khoản ${reqItem.username}`);
       writeJsonAtomic(AUTH_FILE, auth);
+
+      try {
+        await syncFilesToGithub(
+          [{ localPath: AUTH_FILE, fileName: "users_auth.json", message: `Reject user ${reqItem.username}` }],
+          actor.username
+        );
+      } catch (ghErr) {
+        console.error("[GitHub Sync Warning - reject]:", ghErr.message);
+      }
+
       return res.json({ ok: true, message: `Đã từ chối tài khoản ${reqItem.username}.` });
     }
 
@@ -580,6 +764,16 @@ app.post("/api/auth/approve", (req, res) => {
         `Duyệt tài khoản ${newUser.username} với quyền: ${JSON.stringify(perms)}`
       );
       writeJsonAtomic(AUTH_FILE, auth);
+
+      try {
+        await syncFilesToGithub(
+          [{ localPath: AUTH_FILE, fileName: "users_auth.json", message: `Approve user ${newUser.username}` }],
+          actor.username
+        );
+      } catch (ghErr) {
+        console.error("[GitHub Sync Warning - approve]:", ghErr.message);
+      }
+
       return res.json({ ok: true, message: `Đã phê duyệt tài khoản ${newUser.username}.`, user: sanitizeUser(newUser) });
     }
 
@@ -589,8 +783,7 @@ app.post("/api/auth/approve", (req, res) => {
   }
 });
 
-// Admin tối thượng cập nhật quyền của từng user đã duyệt
-app.post("/api/auth/permissions", (req, res) => {
+app.post("/api/auth/permissions", async (req, res) => {
   try {
     const actor = getAuthenticatedUser(req);
     if (!actor || !actor.isSuperAdmin) {
@@ -620,6 +813,16 @@ app.post("/api/auth/permissions", (req, res) => {
       `Cập nhật quyền cho ${target.username}: ${JSON.stringify(target.permissions)}`
     );
     writeJsonAtomic(AUTH_FILE, auth);
+
+    try {
+      await syncFilesToGithub(
+        [{ localPath: AUTH_FILE, fileName: "users_auth.json", message: `Update permissions for ${target.username}` }],
+        actor.username
+      );
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - permissions]:", ghErr.message);
+    }
+
     return res.json({ ok: true, user: sanitizeUser(target) });
   } catch (err) {
     return res.status(500).json({ error: "Lỗi cập nhật quyền: " + err.message });
@@ -704,13 +907,27 @@ app.post("/api/save", async (req, res) => {
       return res.status(403).json({ error: permissionDeniedMsg });
     }
 
-    res.json({ ok: true, savedAt: new Date().toISOString() });
+    const savedAt = new Date().toISOString();
+    let githubSync = { synced: false };
+    try {
+      githubSync = await syncFilesToGithub(
+        [
+          { localPath: DATA_FILE, fileName: "data.json", message: `Update data.json from web app (${user.username})` },
+          { localPath: KPI_FILE, fileName: "kpi_data.json", message: `Update kpi_data.json from web app (${user.username})` }
+        ],
+        user.username
+      );
+      console.log("[GitHub Sync] Đã đẩy data.json & kpi_data.json lên GitHub thành công.");
+    } catch (ghErr) {
+      console.error("[GitHub Sync Error - /api/save]:", ghErr.message);
+      githubSync = { synced: false, error: ghErr.message };
+    }
+
+    res.json({ ok: true, savedAt, githubSync });
   } catch (err) {
     res.status(500).json({ error: "Lỗi lưu dữ liệu: " + err.message });
   }
 });
-const HISTORY_FILE = path.join(DATA_DIR, "data_history.json");
-ensureJsonFile(HISTORY_FILE, []);
 
 app.get("/api/history", (req, res) => {
   try {
@@ -721,7 +938,7 @@ app.get("/api/history", (req, res) => {
   }
 });
 
-app.delete("/api/history", (req, res) => {
+app.delete("/api/history", async (req, res) => {
   try {
     const user = getAuthenticatedUser(req);
     if (!user) {
@@ -746,13 +963,22 @@ app.delete("/api/history", (req, res) => {
     );
     writeJsonAtomic(AUTH_FILE, auth);
 
+    try {
+      await syncFilesToGithub(
+        [{ localPath: HISTORY_FILE, fileName: "data_history.json", message: `Clear data_history.json by ${user.username}` }],
+        user.username
+      );
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - delete history]:", ghErr.message);
+    }
+
     return res.json({ ok: true, removedCount });
   } catch (err) {
     return res.status(500).json({ error: "Lỗi xóa lịch sử dữ liệu: " + err.message });
   }
 });
 
-app.post("/api/history", (req, res) => {
+app.post("/api/history", async (req, res) => {
   try {
     const user = getAuthenticatedUser(req);
     if (!user) {
@@ -774,13 +1000,23 @@ app.post("/api/history", (req, res) => {
       detail: String(detail || "")
     });
     writeJsonAtomic(HISTORY_FILE, list.slice(0, 300));
+
+    try {
+      await syncFilesToGithub(
+        [{ localPath: HISTORY_FILE, fileName: "data_history.json", message: `Update data_history.json (${user.username})` }],
+        user.username
+      );
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - post history]:", ghErr.message);
+    }
+
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: "Lỗi ghi lịch sử dữ liệu: " + err.message });
   }
 });
 
-app.post("/api/auth/forgot-password", (req, res) => {
+app.post("/api/auth/forgot-password", async (req, res) => {
   try {
     const { username, empCode, note } = req.body || {};
     const cleanUser = String(username || "").trim();
@@ -797,6 +1033,15 @@ app.post("/api/auth/forgot-password", (req, res) => {
       `Yêu cầu quên mật khẩu (Mã NV: ${cleanEmp})${note ? " - Ghi chú: " + String(note).trim() : ""}`
     );
     writeJsonAtomic(AUTH_FILE, auth);
+
+    try {
+      await syncFilesToGithub(
+        [{ localPath: AUTH_FILE, fileName: "users_auth.json", message: `Forgot password request: ${cleanUser}` }],
+        cleanUser
+      );
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - forgot-password]:", ghErr.message);
+    }
 
     return res.json({
       ok: true,
@@ -816,4 +1061,5 @@ app.get("*", (req, res) => {
 app.listen(PORT, () => {
   console.log(`SR TECH VINA server running at http://localhost:${PORT}`);
   console.log(`Data directory: ${DATA_DIR}`);
+  console.log(`GitHub sync: ${isGithubSyncEnabled() ? `ENABLED (${GITHUB_REPO}@${GITHUB_BRANCH})` : "DISABLED"}`);
 });
