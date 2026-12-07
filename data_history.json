@@ -1,5 +1,13 @@
 [
   {
+    "id": "hist_7469c53fce0f",
+    "time": "2026-12-07T06:33:52.290Z",
+    "actor": "Mr. Cường (mr.cuong)",
+    "actionType": "THÊM DỮ LIỆU",
+    "summary": "Import Excel Tổng từ file Dữ liệu gốc.xlsx",
+    "detail": "Số sheet khớp: 6"
+  },
+  {
     "id": "hist_53115cecceef",
     "time": "2026-12-07T06:19:48.973Z",
     "actor": "Mr. Cường (mr.cuong)",
