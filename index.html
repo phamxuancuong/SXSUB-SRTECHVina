@@ -74,16 +74,17 @@
 
     /* TOP TABS */
     nav.top-tabs {
-     display: flex;
-     align-items: center; /* Căn giữa theo chiều dọc cho toàn bộ nội dung trên thanh tab */
-     background: #f1f5f9;
-     border-bottom: 2px solid #cbd5e1;
-     padding: 0 24px;
-     gap: 6px;
-   }
+      display: flex;
+      align-items: center;
+      background: #f1f5f9;
+      border-bottom: 2px solid #cbd5e1;
+      padding: 0 24px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
 
     .tab-btn {
-      padding: 12px 24px;
+      padding: 12px 20px;
       font-size: 14px;
       font-weight: 700;
       border: none;
@@ -191,7 +192,7 @@
     .text-left { text-align: left; }
     .fw-bold { font-weight: 700; }
 
-    /* BẢNG CHI TIẾT PO & THỐNG KÊ KPI (CHỮ NHỎ & GỌN HƠN BẢNG TỔNG QUAN) */
+    /* BẢNG CHI TIẾT PO & THỐNG KÊ KPI */
     .po-detail-table {
       font-size: 13px;
     }
@@ -258,10 +259,10 @@
 
     .chart-canvas-box {
       flex: 1;
-      min-height: 500px;
+      min-height: 460px;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 24px 24px 16px 24px;
+      padding: 20px 24px 16px 24px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -327,8 +328,9 @@
     /* LINE CHART FOR KPI SALE PERSON */
     .line-legend {
       display: flex;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
+      align-items: center;
       margin-bottom: 10px;
       font-size: 13px;
       font-weight: 700;
@@ -343,6 +345,32 @@
       height: 4px;
       border-radius: 2px;
       display: inline-block;
+    }
+    .drill-action-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    .drill-chip-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #1d3587;
+      background: #ffffff;
+      color: #1d3587;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .drill-chip-btn:hover, .drill-chip-btn.active {
+      background: #1d3587;
+      color: #ffffff;
     }
 
     /* FULL SCREEN MESSAGE BANNER */
@@ -601,7 +629,8 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
       pointer-events: none;
     }
-  /* === WELCOME GATE & AUTH MODALS === */
+
+    /* === WELCOME GATE & AUTH MODALS === */
     .welcome-overlay {
       position: fixed;
       inset: 0;
@@ -688,7 +717,6 @@
       line-height: 1.45;
     }
 
-    /* Sub-modal Login / Register / Change Password */
     .auth-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -779,7 +807,6 @@
       display: none;
     }
 
-    /* User bar in header */
     .header-right-group {
       display: flex;
       flex-direction: column;
@@ -825,28 +852,6 @@
     .mini-auth-btn:hover {
       background: #eff6ff;
       border-color: #93c5fd;
-    }
-    .perm-badge-list {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .perm-tag {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-    }
-    .perm-tag.on {
-      background: #dcfce7;
-      color: #15803d;
-      border-color: #86efac;
-    }
-    .perm-tag.off {
-      background: #f1f5f9;
-      color: #64748b;
     }
 
     .gear-menu-wrap {
@@ -906,6 +911,35 @@
     .gear-menu-item:hover {
       background: #eff6ff;
       color: #1d4ed8;
+    }
+
+    .i18n-tab-bar {
+      margin-left: auto;
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .i18n-lang-tab {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .i18n-lang-tab:hover {
+      border-color: #64748b;
+      background: #f1f5f9;
+    }
+    .i18n-lang-tab.is-active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
     }
   </style>
 </head>
@@ -1051,7 +1085,8 @@
       <div id="authModalAlert" class="auth-alert"></div>
     </div>
   </div>
-  <!-- MODAL TIỆN ÍCH TỪ NÚT BÁNH RĂNG (QUÊN MK / QUYỀN / LỊCH SỬ) -->
+
+  <!-- MODAL TIỆN ÍCH TỪ NÚT BÁNH RĂNG -->
   <div id="utilityModalBackdrop" class="auth-modal-backdrop" style="z-index:10001;" onclick="if(event.target===this) closeUtilityModal()">
     <div id="utilityModalBox" class="auth-modal-box" style="max-width:780px;">
       <div class="auth-modal-header">
@@ -1089,6 +1124,7 @@
   <nav class="top-tabs">
     <button class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1')">RANKING SX SUB</button>
     <button class="tab-btn" data-tab="tab2" onclick="switchTab('tab2')">KPI SX SUB</button>
+    <button class="tab-btn" data-tab="tab_hr_plan" onclick="switchTab('tab_hr_plan')">NHÂN LỰC/KẾ HOẠCH</button>
     <button class="tab-btn" data-tab="tab_other" onclick="switchTab('tab_other')">OTHER</button>
     <button class="tab-btn" id="navTabInput" data-tab="tab3" onclick="switchTab('tab3')">NHẬP DỮ LIỆU</button>
     <button class="tab-btn" id="navTabAdmin" data-tab="tab_admin" style="display:none;" onclick="switchTab('tab_admin')">QUẢN TRỊ ADMIN</button>
@@ -1125,14 +1161,16 @@ const EMBEDDED_FALLBACK = {
   }
 };
 
-
 let DB = null;
 let KPI_DB = null;
+// Dữ liệu tab NHÂN LỰC/KẾ HOẠCH: chỉ nạp khi người dùng tải file Excel lên hệ thống
+let NHAN_LUC_DB = null;
 let isServerMode = false;
 let viewStack = [];
 
 const AUTH_TOKEN_KEY = "SR_SUB_AUTH_TOKEN";
 const ENTRY_MODE_KEY = "SR_SUB_ENTRY_MODE";
+const NHAN_LUC_STORAGE_KEY = "SR_SUB_NHAN_LUC_DB";
 let CURRENT_USER = null;
 let ENTRY_MODE = sessionStorage.getItem(ENTRY_MODE_KEY) || "";
 let isEditOldUnlocked = false;
@@ -1354,12 +1392,12 @@ function updateAuthUIState() {
   }
 }
 
-async function syncToServer(saveMode = "general", candidateDb = DB, candidateKpi = KPI_DB) {
+async function syncToServer(saveMode = "general", candidateDb = DB, candidateKpi = KPI_DB, candidateHr = NHAN_LUC_DB) {
   if (!isServerMode) return false;
   const resp = await fetch("/api/save", {
     method: "POST",
     headers: getAuthHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify({ db: candidateDb, kpi: candidateKpi, saveMode })
+    body: JSON.stringify({ db: candidateDb, kpi: candidateKpi, nhanLuc: candidateHr, saveMode })
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
@@ -1395,6 +1433,18 @@ function loadKpiFromStorageOrFallback() {
       next_week_target: "30"
     }
   };
+}
+
+function loadNhanLucFromStorage() {
+  try {
+    const raw = localStorage.getItem(NHAN_LUC_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.records) && parsed.records.length > 0) {
+      return parsed;
+    }
+  } catch (_) {}
+  return null;
 }
 
 let statusClockTimer = null;
@@ -1436,6 +1486,12 @@ async function initApp() {
     if (payload.error) throw new Error(payload.error);
     DB = payload.db || JSON.parse(JSON.stringify(EMBEDDED_FALLBACK));
     KPI_DB = payload.kpi || loadKpiFromStorageOrFallback();
+    if (payload.nhanLuc && Array.isArray(payload.nhanLuc.records) && payload.nhanLuc.records.length > 0) {
+      NHAN_LUC_DB = payload.nhanLuc;
+      localStorage.setItem(NHAN_LUC_STORAGE_KEY, JSON.stringify(NHAN_LUC_DB));
+    } else {
+      NHAN_LUC_DB = loadNhanLucFromStorage();
+    }
     CURRENT_USER = payload.user || null;
     if (!CURRENT_USER && getAuthToken()) {
       localStorage.removeItem(AUTH_TOKEN_KEY);
@@ -1461,6 +1517,7 @@ function loadOfflineMode(badge) {
   const saved = localStorage.getItem("SR_SUB_OFFLINE_DB");
   DB = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(EMBEDDED_FALLBACK));
   KPI_DB = loadKpiFromStorageOrFallback();
+  NHAN_LUC_DB = loadNhanLucFromStorage();
   isServerMode = false;
   startLiveStatusBadge("Online");
   updateAuthUIState();
@@ -1530,6 +1587,7 @@ function switchTab(tabId) {
   viewStack = [];
   if (tabId === "tab1") pushView(renderTab1Ranking);
   if (tabId === "tab2") pushView(renderTab2KPI);
+  if (tabId === "tab_hr_plan") pushView(renderTabNhanLucKeHoach, { subTab: "tong_quan" });
   if (tabId === "tab_other") pushView(renderTabOther);
   if (tabId === "tab3") pushView(renderTab3Input);
   if (tabId === "tab_admin") pushView(renderTabAdmin);
@@ -1632,7 +1690,7 @@ function parseHorizontalSheet(sheet) {
 }
 
 /* =========================================================================
-   TAB 1 - RANKING SX SUB (GIỮ NGUYÊN 100%)
+   TAB 1 - RANKING SX SUB
    ========================================================================= */
 function renderTab1Ranking() {
   const categories = [
@@ -1816,13 +1874,6 @@ function buildOverviewSeries(records) {
 
 function renderCategoryChart(state) {
   const { catKey, catLabel, mode, fromDate, toDate } = state;
-  const modeTitleMap = {
-    overview: "TỔNG QUAN",
-    year: "THEO NĂM",
-    month: "THEO THÁNG",
-    week: "THEO TUẦN",
-    date: "THEO NGÀY"
-  };
 
   const valid = getValidRecords(catKey);
   const series = mode === "overview"
@@ -1861,7 +1912,6 @@ function renderCategoryChart(state) {
         <input type="date" id="inpFromDate" class="date-input" value="${fromDate}" onchange="applyCustomDateRange()" />
         <span style="font-size:13px;font-weight:700;">Đến ngày:</span>
         <input type="date" id="inpToDate" class="date-input" value="${toDate}" onchange="applyCustomDateRange()" />
-        
       </div>
 
       <div class="chart-canvas-box">
@@ -1885,13 +1935,6 @@ function applyCustomDateRange() {
   if ((current.state.fromDate || current.state.toDate) && current.state.mode === "overview") {
     current.state.mode = "date";
   }
-  renderCategoryChart(current.state);
-}
-
-function resetCustomDateRange() {
-  const current = viewStack[viewStack.length - 1];
-  current.state.fromDate = "";
-  current.state.toDate = "";
   renderCategoryChart(current.state);
 }
 
@@ -2011,7 +2054,6 @@ function renderPoDetailView(state) {
   const sourceList = DB[cfg.dbKey] || [];
   const rankingList = getValidRecords(cfg.rankingKey);
 
-  // Lấy tập ngày chuẩn từ item.dates + bổ sung từ sheet Ranking cùng tuần/tháng/năm nếu có
   const dateSet = new Set(item.dates || []);
   let targetWeek = null;
   let targetYear = null;
@@ -2033,7 +2075,6 @@ function renderPoDetailView(state) {
     targetYear = parseInt(item.key, 10);
   }
 
-  // Bổ sung các ngày trong DB[rankingKey] khớp mốc tuần/tháng/năm
   rankingList.forEach(r => {
     if (!r.date) return;
     if (targetWeek !== null && r.week === targetWeek && (!targetYear || r.year === targetYear)) {
@@ -2045,7 +2086,6 @@ function renderPoDetailView(state) {
     }
   });
 
-  // Fallback tính tuần từ Plan date của PO nếu ngày đó chưa có trong rankingList
   const calcWeek = (isoDate) => {
     const d = new Date(isoDate + "T00:00:00");
     if (isNaN(d)) return null;
@@ -2192,7 +2232,7 @@ function renderPoDetailView(state) {
 }
 
 /* =========================================================================
-   HÀM XỬ LÝ DỮ LIỆU KPI (SALE PERSON THEO ITEM FILE OK - HỖ TRỢ GỘP Ô & CỘT)
+   HÀM XỬ LÝ DỮ LIỆU KPI (SALE PERSON THEO ITEM FILE OK)
    ========================================================================= */
 function parseKpiSheet(sheet) {
   const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null });
@@ -2380,18 +2420,19 @@ function getKpiColorClass(val, target) {
    TAB 2: KPI SX SUB
    ========================================================================= */
 function formatDeltaPct(diffRatio) {
-    if (diffRatio === null || diffRatio === undefined || Number.isNaN(diffRatio)) {
-      return { text: "-", color: "#64748b" };
-    }
-    const pctStr = formatPct(Math.abs(diffRatio));
-    if (diffRatio > 0) {
-      return { text: `+${pctStr}`, color: "#16a34a" }; // Xanh khi cao hơn / tăng
-    }
-    if (diffRatio < 0) {
-      return { text: `-${pctStr}`, color: "#dc2626" }; // Đỏ khi thấp hơn / giảm
-    }
-    return { text: pctStr, color: "#0f172a" }; // Bằng nhau (0%)
+  if (diffRatio === null || diffRatio === undefined || Number.isNaN(diffRatio)) {
+    return { text: "-", color: "#64748b" };
   }
+  const pctStr = formatPct(Math.abs(diffRatio));
+  if (diffRatio > 0) {
+    return { text: `+${pctStr}`, color: "#16a34a" };
+  }
+  if (diffRatio < 0) {
+    return { text: `-${pctStr}`, color: "#dc2626" };
+  }
+  return { text: pctStr, color: "#0f172a" };
+}
+
 function renderTab2KPI() {
   if (!KPI_DB) {
     KPI_DB = loadKpiFromStorageOrFallback();
@@ -2540,12 +2581,9 @@ function renderTab2KPI() {
               <th>Mục tiêu</th>
               <th>Kết quả W${latestWeek}</th>
               <th>Tỷ lệ Đạt W${latestWeek}</th>
-              
-              
               <th>MỤC TIÊU W${nextWeek}</th>
               <th>Tỷ lệ Mục tiêu W${nextWeek}</th>
               <th>Kết quả năm ${latestYear}</th>
-
             </tr>
           </thead>
           <tbody>
@@ -2596,16 +2634,13 @@ function getKpiSeriesByMode(records, mode, fromDate, toDate) {
   const all = (records || []).filter(r => safeNum(r.salesPerson) > 0);
 
   if (mode === "year") {
-    const yrs = all.filter(r => r.colType === "year");
-    return yrs.slice(-7);
+    return all.filter(r => r.colType === "year").slice(-7);
   }
   if (mode === "month") {
-    const mths = all.filter(r => r.colType === "month");
-    return mths.slice(-7);
+    return all.filter(r => r.colType === "month").slice(-7);
   }
   if (mode === "week") {
-    const wks = all.filter(r => r.colType === "week");
-    return wks.slice(-7);
+    return all.filter(r => r.colType === "week").slice(-7);
   }
   let days = all.filter(r => r.colType === "day");
   if (fromDate) days = days.filter(r => r.date && r.date >= fromDate);
@@ -2754,7 +2789,6 @@ function renderKpiLineChart(state) {
         <input type="date" id="kpiFromDate" class="date-input" value="${fromDate}" onchange="applyKpiCustomDateRange()" />
         <span style="font-size:13px;font-weight:700;">Đến ngày:</span>
         <input type="date" id="kpiToDate" class="date-input" value="${toDate}" onchange="applyKpiCustomDateRange()" />
-        
       </div>
 
       <div class="chart-canvas-box" style="justify-content:flex-start;">
@@ -2784,13 +2818,6 @@ function applyKpiCustomDateRange() {
   if ((current.state.fromDate || current.state.toDate) && current.state.mode === "overview") {
     current.state.mode = "date";
   }
-  renderKpiLineChart(current.state);
-}
-
-function resetKpiCustomDateRange() {
-  const current = viewStack[viewStack.length - 1];
-  current.state.fromDate = "";
-  current.state.toDate = "";
   renderKpiLineChart(current.state);
 }
 
@@ -2958,6 +2985,1023 @@ function renderKpiStatsTable(state) {
 }
 
 /* =========================================================================
+   TAB NHÂN LỰC/KẾ HOẠCH (THEO SHEET HƯỚNG DẪN & SHEET DỮ LIỆU)
+   ========================================================================= */
+function parseNhanLucKeHoachWorkbook(workbook) {
+  const sheetName = workbook.SheetNames.find(n =>
+    n.toLowerCase().includes("dữ liệu") || n.toLowerCase().includes("du lieu")
+  ) || workbook.SheetNames[0];
+
+  const ws = workbook.Sheets[sheetName];
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
+  const merges = Array.isArray(ws["!merges"]) ? ws["!merges"] : [];
+
+  // Bung dữ liệu các ô gộp theo cột/hàng
+  for (const m of merges) {
+    const startVal = rows[m.s.r]?.[m.s.c];
+    if (startVal === null || startVal === undefined || startVal === "") continue;
+    for (let rr = m.s.r; rr <= m.e.r; rr++) {
+      if (!rows[rr]) rows[rr] = [];
+      for (let cc = m.s.c; cc <= m.e.c; cc++) {
+        if (rows[rr][cc] === null || rows[rr][cc] === undefined || rows[rr][cc] === "") {
+          rows[rr][cc] = startVal;
+        }
+      }
+    }
+  }
+
+  const findRowByLabel = (keywords, startRow = 0) => {
+    const kws = keywords.map(k => k.toLowerCase());
+    for (let r = startRow; r < rows.length; r++) {
+      const a = String(rows[r]?.[0] || "").trim().toLowerCase();
+      const b = String(rows[r]?.[1] || "").trim().toLowerCase();
+      if (kws.some(k => a.includes(k) || b === k)) return r;
+    }
+    return -1;
+  };
+
+  const rTime = findRowByLabel(["time"], 0);
+  const rTotalSub = findRowByLabel(["tổng nhân lực sub"], 0);
+  const rBpSx = findRowByLabel(["nhân lực bp sx"], 0);
+  const rRateBpSx = findRowByLabel(["rate bp sx"], 0);
+  const rSalePerSon = findRowByLabel(["sale per son"], 0);
+  const rSumSt = findRowByLabel(["sum st đạt"], 0);
+
+  const rDeptHeader = findRowByLabel(["bộ phận"], 15);
+  let rSxOp = -1, rSxRate = -1, rEqmOp = -1, rEqmRate = -1, rQcOp = -1, rQcRate = -1, rMmOp = -1, rMmRate = -1, rSmOp = -1, rSmRate = -1;
+  const startDept = rDeptHeader >= 0 ? rDeptHeader + 1 : 23;
+  for (let r = startDept; r < Math.min(rows.length, startDept + 16); r++) {
+    const a = String(rows[r]?.[0] || "").trim().toUpperCase();
+    const b = String(rows[r]?.[1] || "").trim().toLowerCase();
+    if (a === "SX") { rSxOp = r; rSxRate = r + 1; }
+    else if (a === "EQM") { rEqmOp = r; rEqmRate = r + 1; }
+    else if (a === "QC") { rQcOp = r; rQcRate = r + 1; }
+    else if (a === "MM") { rMmOp = r; rMmRate = r + 1; }
+    else if (a === "SM") { rSmOp = r; rSmRate = r + 1; }
+    else if (!a && b === "rate") {
+      if (rSxOp >= 0 && rSxRate < 0) rSxRate = r;
+    }
+  }
+
+  // Phần Hoàn thành Kế hoạch (hàng 39..48)
+  const rPlanHeader = findRowByLabel(["hoàn thành kế hoạch"], 30);
+  let rCaAPlan = -1, rCaAAct = -1, rCaARate = -1;
+  let rCaBPlan = -1, rCaBAct = -1, rCaBRate = -1;
+  let rTotPlan = -1, rTotAct = -1, rTotRate = -1;
+  let curPlanGroup = "";
+
+  for (let r = Math.max(0, rPlanHeader); r < rows.length; r++) {
+    const a = String(rows[r]?.[0] || "").trim().toUpperCase();
+    const b = String(rows[r]?.[1] || "").trim().toLowerCase();
+    if (a === "CA A") curPlanGroup = "A";
+    else if (a === "CA B") curPlanGroup = "B";
+    else if (a === "TOTAL") curPlanGroup = "TOTAL";
+
+    if (curPlanGroup === "A") {
+      if (b.includes("kế hoạch")) rCaAPlan = r;
+      else if (b.includes("thực tế")) rCaAAct = r;
+      else if (b === "rate") rCaARate = r;
+    } else if (curPlanGroup === "B") {
+      if (b.includes("kế hoạch")) rCaBPlan = r;
+      else if (b.includes("thực tế")) rCaBAct = r;
+      else if (b === "rate") rCaBRate = r;
+    } else if (curPlanGroup === "TOTAL") {
+      if (b.includes("kế hoạch")) rTotPlan = r;
+      else if (b.includes("thực tế")) rTotAct = r;
+      else if (b === "rate") rTotRate = r;
+    }
+  }
+
+  const maxCols = Math.max(...rows.map(r => r.length));
+  const records = [];
+
+  for (let c = 2; c < maxCols; c++) {
+    const rawTime = rTime >= 0 ? rows[rTime]?.[c] : null;
+    const rawPlanTime = rPlanHeader >= 0 ? rows[rPlanHeader]?.[c] : null;
+    const timeCand = rawTime !== null && rawTime !== undefined && String(rawTime).trim() !== ""
+      ? rawTime
+      : rawPlanTime;
+
+    if (timeCand === null || timeCand === undefined || String(timeCand).trim() === "") continue;
+
+    let label = "";
+    let colType = "day";
+    let isoDate = "";
+    let year = 2026, month = 1, week = 1;
+
+    const parseDateObj = (dObj) => {
+      year = dObj.getFullYear();
+      month = dObj.getMonth() + 1;
+      const day = dObj.getDate();
+      isoDate = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const utc = new Date(Date.UTC(year, month - 1, day));
+      const dayNum = utc.getUTCDay() || 7;
+      utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+      const yStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+      week = Math.ceil((((utc - yStart) / 86400000) + 1) / 7);
+      label = `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      colType = "day";
+    };
+
+    if (typeof timeCand === "number" && timeCand > 20000) {
+      const utcDays = Math.floor(timeCand - 25569);
+      parseDateObj(new Date(utcDays * 86400 * 1000));
+    } else if (timeCand instanceof Date && !isNaN(timeCand)) {
+      parseDateObj(timeCand);
+    } else {
+      const s = String(timeCand).trim();
+      if (/^t(\d{1,2})$/i.test(s)) {
+        month = parseInt(s.replace(/\D/g, ""), 10);
+        label = s.toUpperCase();
+        colType = "month";
+      } else if (/^w(\d{1,2})$/i.test(s)) {
+        week = parseInt(s.replace(/\D/g, ""), 10);
+        label = s.toUpperCase();
+        colType = "week";
+      } else if (/^\d{4}$/.test(s)) {
+        year = parseInt(s, 10);
+        label = `Năm ${year}`;
+        colType = "year";
+      } else if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+        const parts = s.slice(0, 10).split("-");
+        parseDateObj(new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+      } else {
+        label = s;
+        colType = "other";
+      }
+    }
+
+    const totalSub = rTotalSub >= 0 ? safeNum(rows[rTotalSub]?.[c]) : 0;
+    const bpSx = rBpSx >= 0 ? safeNum(rows[rBpSx]?.[c]) : 0;
+    let rateBpSx = rRateBpSx >= 0 ? safeNum(rows[rRateBpSx]?.[c]) : 0;
+    if (rateBpSx > 1.5) rateBpSx = rateBpSx / 100;
+    if (!rateBpSx && totalSub > 0 && bpSx > 0) rateBpSx = bpSx / totalSub;
+
+    const salePerSon = rSalePerSon >= 0 ? safeNum(rows[rSalePerSon]?.[c]) : 0;
+    const sumSt = rSumSt >= 0 ? safeNum(rows[rSumSt]?.[c]) : 0;
+
+    const sxOp = rSxOp >= 0 ? safeNum(rows[rSxOp]?.[c]) : 0;
+    const eqmOp = rEqmOp >= 0 ? safeNum(rows[rEqmOp]?.[c]) : 0;
+    const qcOp = rQcOp >= 0 ? safeNum(rows[rQcOp]?.[c]) : 0;
+    const mmOp = rMmOp >= 0 ? safeNum(rows[rMmOp]?.[c]) : 0;
+    const smOp = rSmOp >= 0 ? safeNum(rows[rSmOp]?.[c]) : 0;
+
+    let sxRate = rSxRate >= 0 ? safeNum(rows[rSxRate]?.[c]) : 0;
+    let eqmRate = rEqmRate >= 0 ? safeNum(rows[rEqmRate]?.[c]) : 0;
+    let qcRate = rQcRate >= 0 ? safeNum(rows[rQcRate]?.[c]) : 0;
+    let mmRate = rMmRate >= 0 ? safeNum(rows[rMmRate]?.[c]) : 0;
+    let smRate = rSmRate >= 0 ? safeNum(rows[rSmRate]?.[c]) : 0;
+    if (sxRate > 1.5) sxRate /= 100;
+    if (eqmRate > 1.5) eqmRate /= 100;
+    if (qcRate > 1.5) qcRate /= 100;
+    if (mmRate > 1.5) mmRate /= 100;
+    if (smRate > 1.5) smRate /= 100;
+
+    const deptSumOp = sxOp + eqmOp + qcOp + mmOp + smOp;
+    const denomOp = totalSub > 0 ? totalSub : deptSumOp;
+    if (!sxRate && denomOp > 0) sxRate = sxOp / denomOp;
+    if (!qcRate && denomOp > 0) qcRate = qcOp / denomOp;
+    if (!eqmRate && denomOp > 0) eqmRate = eqmOp / denomOp;
+    if (!mmRate && denomOp > 0) mmRate = mmOp / denomOp;
+    if (!smRate && denomOp > 0) smRate = smOp / denomOp;
+
+    const supportGroupOp = eqmOp + smOp + mmOp;
+    const supportGroupRate = eqmRate + smRate + mmRate;
+
+    const normPlanRate = (rawRate, pVal, aVal) => {
+      let rt = safeNum(rawRate);
+      if (rt > 2) rt = rt / 100;
+      if (!rt && safeNum(pVal) > 0 && safeNum(aVal) >= 0) {
+        rt = safeNum(aVal) / safeNum(pVal);
+      }
+      return rt;
+    };
+
+    const caAPlan = rCaAPlan >= 0 ? safeNum(rows[rCaAPlan]?.[c]) : 0;
+    const caAAct = rCaAAct >= 0 ? safeNum(rows[rCaAAct]?.[c]) : 0;
+    const caARate = normPlanRate(rCaARate >= 0 ? rows[rCaARate]?.[c] : 0, caAPlan, caAAct);
+
+    const caBPlan = rCaBPlan >= 0 ? safeNum(rows[rCaBPlan]?.[c]) : 0;
+    const caBAct = rCaBAct >= 0 ? safeNum(rows[rCaBAct]?.[c]) : 0;
+    const caBRate = normPlanRate(rCaBRate >= 0 ? rows[rCaBRate]?.[c] : 0, caBPlan, caBAct);
+
+    const totPlan = rTotPlan >= 0 ? safeNum(rows[rTotPlan]?.[c]) : (caAPlan + caBPlan);
+    const totAct = rTotAct >= 0 ? safeNum(rows[rTotAct]?.[c]) : (caAAct + caBAct);
+    const totRate = normPlanRate(rTotRate >= 0 ? rows[rTotRate]?.[c] : 0, totPlan, totAct);
+
+    const hasAnyData =
+      totalSub > 0 || bpSx > 0 || salePerSon > 0 || sumSt > 0 ||
+      deptSumOp > 0 || caAPlan > 0 || caAAct > 0 || caBPlan > 0 || caBAct > 0 || totPlan > 0 || totAct > 0;
+
+    if (hasAnyData) {
+      records.push({
+        colIndex: c,
+        colType,
+        year,
+        month,
+        week,
+        date: isoDate,
+        label,
+        totalSub,
+        bpSx,
+        rateBpSx,
+        salePerSon,
+        sumSt,
+        sxOp,
+        qcOp,
+        eqmOp,
+        mmOp,
+        smOp,
+        supportGroupOp,
+        sxRate,
+        qcRate,
+        eqmRate,
+        mmRate,
+        smRate,
+        supportGroupRate,
+        caAPlan,
+        caAAct,
+        caARate,
+        caBPlan,
+        caBAct,
+        caBRate,
+        totPlan,
+        totAct,
+        totRate
+      });
+    }
+  }
+
+  return {
+    version: 1,
+    sheetName,
+    records
+  };
+}
+
+function getHrOverview7(records, filterFn = null) {
+  const list = Array.isArray(records) ? records : [];
+  const valid = filterFn ? list.filter(filterFn) : list;
+  const yrs = valid.filter(r => r.colType === "year");
+  const mths = valid.filter(r => r.colType === "month");
+  const wks = valid.filter(r => r.colType === "week");
+  const days = valid.filter(r => r.colType === "day");
+
+  const combined = [
+    ...yrs.slice(-1),
+    ...mths.slice(-3),
+    ...wks.slice(-3)
+  ];
+
+  if (combined.length >= 7) return combined.slice(-7);
+  if (combined.length > 0) {
+    const need = 7 - combined.length;
+    return [...days.slice(-need), ...combined];
+  }
+  return valid.slice(-7);
+}
+
+function getHrSeriesByMode(records, mode, fromDate, toDate, filterFn = null) {
+  const list = Array.isArray(records) ? records : [];
+  const valid = filterFn ? list.filter(filterFn) : list;
+
+  if (mode === "overview") {
+    return getHrOverview7(valid);
+  }
+  if (mode === "year") {
+    return valid.filter(r => r.colType === "year").slice(-7);
+  }
+  if (mode === "month") {
+    return valid.filter(r => r.colType === "month").slice(-7);
+  }
+  if (mode === "week") {
+    return valid.filter(r => r.colType === "week").slice(-7);
+  }
+  let days = valid.filter(r => r.colType === "day");
+  if (fromDate) days = days.filter(r => r.date && r.date >= fromDate);
+  if (toDate) days = days.filter(r => r.date && r.date <= toDate);
+  if (!fromDate && !toDate && days.length > 7) {
+    days = days.slice(-7);
+  }
+  return days;
+}
+
+function renderTabNhanLucKeHoach(state = {}) {
+  const subTab = state.subTab || "tong_quan";
+  const mode = state.mode || "overview";
+  const fromDate = state.fromDate || "";
+  const toDate = state.toDate || "";
+  const drillView = state.drillView || "default"; // "default" | "qty" | "table"
+  const drillFocus = state.drillFocus || "all";   // "all" | "labor" | "st" | "sales" | "group" | "prod" | "plan"
+  const selectedIdx = state.selectedIdx ?? null;
+
+  const subTabsHtml = `
+    <div class="sub-tabs-bar">
+      <button type="button" class="sub-tab-btn ${subTab === 'tong_quan' ? 'active' : ''}" onclick="updateHrView({ subTab: 'tong_quan', drillView: 'default', drillFocus: 'all', selectedIdx: null })">
+        TỔNG QUAN
+      </button>
+      <button type="button" class="sub-tab-btn ${subTab === 'phan_bo' ? 'active' : ''}" onclick="updateHrView({ subTab: 'phan_bo', drillView: 'default', drillFocus: 'all', selectedIdx: null })">
+        PHÂN BỔ NHÓM NHÂN LỰC
+      </button>
+      <button type="button" class="sub-tab-btn ${subTab === 'nhan_luc_sx' ? 'active' : ''}" onclick="updateHrView({ subTab: 'nhan_luc_sx', drillView: 'default', drillFocus: 'all', selectedIdx: null })">
+        NHÂN LỰC SẢN XUẤT
+      </button>
+      <button type="button" class="sub-tab-btn ${subTab === 'ke_hoach' ? 'active' : ''}" onclick="updateHrView({ subTab: 'ke_hoach', drillView: 'default', drillFocus: 'all', selectedIdx: null })">
+        KẾ HOẠCH
+      </button>
+    </div>
+  `;
+
+  if (!NHAN_LUC_DB || !Array.isArray(NHAN_LUC_DB.records) || NHAN_LUC_DB.records.length === 0) {
+    document.getElementById("appMain").innerHTML = `
+      <div class="view-container">
+        <div class="view-header">
+          <div class="view-title">NHÂN LỰC/KẾ HOẠCH</div>
+          <button class="btn btn-ok" onclick="switchTab('tab1')">OK</button>
+        </div>
+        ${subTabsHtml}
+        <div class="fullscreen-banner" style="min-height:280px; flex-direction:column; gap:12px; padding:24px; text-align:center;">
+          <div style="font-size:20px; font-weight:800; color:#1e3a8a;">CHƯA CÓ DỮ LIỆU TỶ LỆ NHÂN LỰC BPSX VÀ SALE PER SON</div>
+          <div style="font-size:14px; color:#475569;">
+            Vui lòng vào tab <b>NHẬP DỮ LIỆU</b> và tải file Excel <b>Tỷ lệ nhân lực BPSX và sale per son</b> lên hệ thống để hiển thị biểu đồ và bảng dữ liệu từ sheet <b>Dữ liệu</b>.
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  let series = [];
+  if (subTab === "ke_hoach") {
+    series = getHrSeriesByMode(
+      NHAN_LUC_DB.records,
+      mode,
+      fromDate,
+      toDate,
+      r => safeNum(r.totRate) > 0 || safeNum(r.caARate) > 0 || safeNum(r.caBRate) > 0 || safeNum(r.totPlan) > 0 || safeNum(r.totAct) > 0
+    );
+  } else {
+    series = getHrSeriesByMode(
+      NHAN_LUC_DB.records,
+      mode,
+      fromDate,
+      toDate,
+      r => safeNum(r.totalSub) > 0 || safeNum(r.salePerSon) > 0 || safeNum(r.sumSt) > 0 || safeNum(r.sxOp) > 0
+    );
+  }
+
+  const filterBarHtml = `
+    <div class="filter-bar">
+      <span class="fw-bold" style="font-size:13px;">Chế độ xem:</span>
+      <button class="mode-btn ${mode === 'overview' ? 'active' : ''}" onclick="updateHrView({ mode: 'overview', selectedIdx: null })">TỔNG QUAN</button>
+      <button class="mode-btn ${mode === 'year' ? 'active' : ''}" onclick="updateHrView({ mode: 'year', selectedIdx: null })">NĂM</button>
+      <button class="mode-btn ${mode === 'month' ? 'active' : ''}" onclick="updateHrView({ mode: 'month', selectedIdx: null })">THÁNG</button>
+      <button class="mode-btn ${mode === 'week' ? 'active' : ''}" onclick="updateHrView({ mode: 'week', selectedIdx: null })">TUẦN</button>
+      <button class="mode-btn ${mode === 'date' ? 'active' : ''}" onclick="updateHrView({ mode: 'date', selectedIdx: null })">NGÀY</button>
+      <span style="margin-left:12px;font-size:13px;font-weight:700;">Từ ngày:</span>
+      <input type="date" id="hrFromDate" class="date-input" value="${fromDate}" onchange="applyHrCustomDateRange()" />
+      <span style="font-size:13px;font-weight:700;">Đến ngày:</span>
+      <input type="date" id="hrToDate" class="date-input" value="${toDate}" onchange="applyHrCustomDateRange()" />
+    </div>
+  `;
+
+  let bodyContentHtml = "";
+
+  if (drillView === "table") {
+    bodyContentHtml = renderHrDetailTableHtml(subTab, drillFocus, series, selectedIdx);
+  } else if (subTab === "tong_quan") {
+    bodyContentHtml = renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx);
+  } else if (subTab === "phan_bo") {
+    bodyContentHtml = renderHrPhanBoChartHtml(series, drillView, selectedIdx);
+  } else if (subTab === "nhan_luc_sx") {
+    bodyContentHtml = renderHrNhanLucSxChartHtml(series, selectedIdx);
+  } else if (subTab === "ke_hoach") {
+    bodyContentHtml = renderHrKeHoachChartHtml(series, selectedIdx);
+  }
+
+  document.getElementById("appMain").innerHTML = `
+    <div class="view-container">
+      <div class="view-header">
+        <div class="view-title">NHÂN LỰC/KẾ HOẠCH</div>
+        <button class="btn btn-ok" onclick="switchTab('tab1')">OK</button>
+      </div>
+      ${subTabsHtml}
+      ${filterBarHtml}
+      ${bodyContentHtml}
+    </div>
+  `;
+}
+
+function updateHrView(patch) {
+  const current = viewStack[viewStack.length - 1];
+  Object.assign(current.state, patch);
+  renderTabNhanLucKeHoach(current.state);
+}
+
+function applyHrCustomDateRange() {
+  const current = viewStack[viewStack.length - 1];
+  current.state.fromDate = document.getElementById("hrFromDate").value;
+  current.state.toDate = document.getElementById("hrToDate").value;
+  if ((current.state.fromDate || current.state.toDate) && current.state.mode === "overview") {
+    current.state.mode = "date";
+  }
+  renderTabNhanLucKeHoach(current.state);
+}
+
+/* --- 1. TỔNG QUAN (3 trục tung cho Tổng nhân lực Sub, SUM ST đạt, Sale per son) --- */
+function renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx) {
+  const labels = series.map(d => d.label);
+  const depts = [
+    { key: "sx", label: "SX", rateField: "sxRate", opField: "sxOp", color: "#84cc16" },
+    { key: "qc", label: "QC", rateField: "qcRate", opField: "qcOp", color: "#f59e0b" },
+    { key: "eqm", label: "EQM", rateField: "eqmRate", opField: "eqmOp", color: "#0284c7" },
+    { key: "sm", label: "SM", rateField: "smRate", opField: "smOp", color: "#8b5cf6" },
+    { key: "mm", label: "MM", rateField: "mmRate", opField: "mmOp", color: "#ec4899" }
+  ];
+
+  // Khi click vào Nhân lực -> Biểu đồ 5 bộ phận theo %; click tiếp -> Biểu đồ dạng số lượng; click tiếp -> Bảng chi tiết
+  if (drillFocus === "labor") {
+    const isQty = drillView === "qty";
+    const svgW = 920, svgH = 390, padL = 65, padR = 35, padT = 28, padB = 45;
+    const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+
+    const maxQty = Math.max(100, ...series.map(r => {
+      const s = safeNum(r.sxOp) + safeNum(r.qcOp) + safeNum(r.eqmOp) + safeNum(r.smOp) + safeNum(r.mmOp);
+      return Math.max(s, safeNum(r.totalSub));
+    })) * 1.12;
+
+    const maxScale = isQty ? maxQty : 100;
+    const colW = labels.length > 0 ? Math.min(84, (plotW / labels.length) * 0.56) : 50;
+    const getX = (i) => padL + ((i + 0.5) / Math.max(1, labels.length)) * plotW;
+
+    let gridSvg = "";
+    for (let g = 0; g <= 4; g++) {
+      const yPos = padT + (g / 4) * plotH;
+      const v = maxScale - (g / 4) * maxScale;
+      const tickText = isQty ? Math.round(v).toLocaleString("en-US") : `${Math.round(v)}%`;
+      gridSvg += `<line x1="${padL}" y1="${yPos}" x2="${svgW - padR}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="4,4" />`;
+      gridSvg += `<text x="${padL - 8}" y="${yPos + 4}" text-anchor="end" font-size="11" fill="#475569">${tickText}</text>`;
+    }
+
+    let stacksSvg = "";
+    series.forEach((r, i) => {
+      const cx = getX(i);
+      const xLeft = cx - colW / 2;
+      let curY = padT + plotH;
+
+      depts.forEach(dp => {
+        const rawVal = isQty ? safeNum(r[dp.opField]) : safeNum(r[dp.rateField]) * 100;
+        const h = Math.max(0, (rawVal / maxScale) * plotH);
+        const yTop = curY - h;
+        if (h > 2) {
+          stacksSvg += `<rect x="${xLeft}" y="${yTop}" width="${colW}" height="${h}" fill="${dp.color}" stroke="#ffffff" stroke-width="1" />`;
+          if (h >= 14) {
+            const lblTxt = isQty ? Math.round(rawVal).toLocaleString("en-US") : `${rawVal.toFixed(1)}%`;
+            stacksSvg += `<text x="${cx}" y="${yTop + h / 2 + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${lblTxt}</text>`;
+          }
+        }
+        curY = yTop;
+      });
+    });
+
+    const xAxisSvg = labels.map((lbl, i) =>
+      `<text x="${getX(i)}" y="${svgH - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${lbl}</text>`
+    ).join("");
+
+    const legendHtml = depts.map(d => `
+      <span class="line-legend-item">
+        <span class="line-swatch" style="background:${d.color};"></span>
+        <span>${d.label}</span>
+      </span>
+    `).join("");
+
+    return `
+      <div class="drill-action-bar">
+        <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'default', drillFocus: 'all', selectedIdx: null })">← Về biểu đồ 3 trục tung</button>
+        <button type="button" class="drill-chip-btn ${!isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'default', drillFocus: 'labor' })">Biểu đồ % (5 bộ phận)</button>
+        <button type="button" class="drill-chip-btn ${isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'qty', drillFocus: 'labor' })">Biểu đồ Số lượng (OP)</button>
+        <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'table', drillFocus: 'labor' })">Xem bảng dữ liệu chi tiết →</button>
+      </div>
+      <div class="chart-canvas-box" style="justify-content:flex-start;">
+        <div class="line-legend">
+          ${legendHtml}
+          <span style="margin-left:auto; color:#1d3587; font-size:12px;">
+            ${isQty ? "Chế độ: Số lượng nhân lực (Click biểu đồ để mở bảng chi tiết)" : "Chế độ: Tỷ lệ % 5 bộ phận (Click biểu đồ để chuyển sang Số lượng)"}
+          </span>
+        </div>
+        <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:410px; cursor:pointer;"
+             onclick="updateHrView({ drillView: '${isQty ? "table" : "qty"}', drillFocus: 'labor' })">
+          ${gridSvg}
+          <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
+          ${stacksSvg}
+          ${xAxisSvg}
+        </svg>
+      </div>
+    `;
+  }
+
+  // Biểu đồ mặc định TỔNG QUAN: 3 trục tung độc lập (Y1: Tổng nhân lực Sub, Y2: SUM ST đạt, Y3: Sale per son)
+  const laborArr = series.map(r => safeNum(r.totalSub));
+  const stArr = series.map(r => safeNum(r.sumSt));
+  const spArr = series.map(r => safeNum(r.salePerSon));
+
+  const maxY1 = Math.max(100, ...laborArr) * 1.15;
+  const maxY2 = Math.max(100, ...stArr) * 1.15;
+  const maxY3 = Math.max(10, ...spArr) * 1.2;
+
+  const svgW = 960, svgH = 400, padL = 75, padR = 140, padT = 30, padB = 45;
+  const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+  const colW = labels.length > 0 ? Math.min(42, (plotW / labels.length) * 0.28) : 24;
+
+  const getGroupX = (i) => padL + ((i + 0.5) / Math.max(1, labels.length)) * plotW;
+  const y1Pos = (v) => padT + plotH - (v / maxY1) * plotH;
+  const y2Pos = (v) => padT + plotH - (v / maxY2) * plotH;
+  const y3Pos = (v) => padT + plotH - (v / maxY3) * plotH;
+
+  let gridAndAxesSvg = "";
+  for (let g = 0; g <= 4; g++) {
+    const ratio = 1 - g / 4;
+    const py = padT + (g / 4) * plotH;
+    const v1 = Math.round(maxY1 * ratio).toLocaleString("en-US");
+    const v2 = Math.round(maxY2 * ratio).toLocaleString("en-US");
+    const v3 = (maxY3 * ratio).toFixed(1);
+
+    gridAndAxesSvg += `<line x1="${padL}" y1="${py}" x2="${svgW - padR}" y2="${py}" stroke="#e2e8f0" stroke-dasharray="4,4" />`;
+    gridAndAxesSvg += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#1d4ed8">${v1}</text>`;
+    gridAndAxesSvg += `<text x="${svgW - padR + 8}" y="${py + 4}" text-anchor="start" font-size="11" font-weight="700" fill="#15803d">${v2}</text>`;
+    gridAndAxesSvg += `<text x="${svgW - padR + 74}" y="${py + 4}" text-anchor="start" font-size="11" font-weight="700" fill="#dc2626">${v3}</text>`;
+  }
+
+  // Đường phân cách 3 trục tung
+  gridAndAxesSvg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#1d4ed8" stroke-width="2" />`;
+  gridAndAxesSvg += `<line x1="${svgW - padR}" y1="${padT}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#15803d" stroke-width="2" />`;
+  gridAndAxesSvg += `<line x1="${svgW - padR + 68}" y1="${padT}" x2="${svgW - padR + 68}" y2="${padT + plotH}" stroke="#dc2626" stroke-width="2" />`;
+  gridAndAxesSvg += `<line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#64748b" stroke-width="2" />`;
+
+  gridAndAxesSvg += `<text x="${padL}" y="${padT - 10}" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">Y1: Nhân lực</text>`;
+  gridAndAxesSvg += `<text x="${svgW - padR}" y="${padT - 10}" text-anchor="middle" font-size="11" font-weight="800" fill="#15803d">Y2: SUM ST</text>`;
+  gridAndAxesSvg += `<text x="${svgW - padR + 68}" y="${padT - 10}" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">Y3: Sale/person</text>`;
+
+  let barsSvg = "";
+  const spCoords = [];
+
+  series.forEach((r, i) => {
+    const gx = getGroupX(i);
+    const lVal = safeNum(r.totalSub);
+    const sVal = safeNum(r.sumSt);
+    const pVal = safeNum(r.salePerSon);
+
+    if (lVal > 0) {
+      const bh1 = Math.max(4, (lVal / maxY1) * plotH);
+      const bx1 = gx - colW - 2;
+      const by1 = padT + plotH - bh1;
+      barsSvg += `
+        <g style="cursor:pointer;" onclick="updateHrView({ drillView: 'default', drillFocus: 'labor', selectedIdx: ${i} })">
+          <rect x="${bx1}" y="${by1}" width="${colW}" height="${bh1}" fill="#2563eb" rx="3" />
+          <text x="${bx1 + colW / 2}" y="${by1 - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">${Math.round(lVal).toLocaleString("en-US")}</text>
+        </g>
+      `;
+    }
+
+    if (sVal > 0) {
+      const bh2 = Math.max(4, (sVal / maxY2) * plotH);
+      const bx2 = gx + 2;
+      const by2 = padT + plotH - bh2;
+      barsSvg += `
+        <g style="cursor:pointer;" onclick="updateHrView({ drillView: 'table', drillFocus: 'st', selectedIdx: ${i} })">
+          <rect x="${bx2}" y="${by2}" width="${colW}" height="${bh2}" fill="#16a34a" rx="3" />
+          <text x="${bx2 + colW / 2}" y="${by2 - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">${Math.round(sVal).toLocaleString("en-US")}</text>
+        </g>
+      `;
+    }
+
+    if (pVal > 0) {
+      const py3 = y3Pos(pVal);
+      spCoords.push(`${gx},${py3}`);
+      barsSvg += `
+        <g style="cursor:pointer;" onclick="updateHrView({ drillView: 'table', drillFocus: 'sales', selectedIdx: ${i} })">
+          <circle cx="${gx}" cy="${py3}" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5" />
+          <text x="${gx}" y="${py3 - 9}" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">${pVal.toFixed(1)}</text>
+        </g>
+      `;
+    }
+  });
+
+  const spLineSvg = spCoords.length > 1
+    ? `<polyline fill="none" stroke="#dc2626" stroke-width="2.5" points="${spCoords.join(" ")}" />`
+    : "";
+
+  const xAxisSvg = labels.map((lbl, i) =>
+    `<text x="${getGroupX(i)}" y="${svgH - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${lbl}</text>`
+  ).join("");
+
+  return `
+    <div class="drill-action-bar">
+      <span style="font-size:12px; font-weight:800; color:#334155;">Click nhanh:</span>
+      <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'default', drillFocus: 'labor' })">Nhân lực (5 bộ phận % → SL → Bảng)</button>
+      <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'table', drillFocus: 'st' })">Bảng SUM ST đạt</button>
+      <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'table', drillFocus: 'sales' })">Bảng Sale per son ($)</button>
+    </div>
+    <div class="chart-canvas-box" style="justify-content:flex-start;">
+      <div class="line-legend">
+        <span class="line-legend-item"><span class="line-swatch" style="background:#2563eb;"></span><span>Tổng nhân lực Sub (Trục Y1)</span></span>
+        <span class="line-legend-item"><span class="line-swatch" style="background:#16a34a;"></span><span>SUM ST đạt (Trục Y2)</span></span>
+        <span class="line-legend-item"><span class="line-swatch" style="background:#dc2626;"></span><span>Sale per son ($) (Trục Y3)</span></span>
+      </div>
+      <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:420px;">
+        ${gridAndAxesSvg}
+        ${barsSvg}
+        ${spLineSvg}
+        ${xAxisSvg}
+      </svg>
+    </div>
+  `;
+}
+
+/* --- 2. PHÂN BỔ NHÓM NHÂN LỰC (SX, QC, EQM+SM+MM và Sale per son) --- */
+function renderHrPhanBoChartHtml(series, drillView, selectedIdx) {
+  const isQty = drillView === "qty";
+  const labels = series.map(d => d.label);
+  const svgW = 920, svgH = 395, padL = 65, padR = 65, padT = 28, padB = 45;
+  const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+  const colW = labels.length > 0 ? Math.min(82, (plotW / labels.length) * 0.56) : 50;
+
+  const getX = (i) => padL + ((i + 0.5) / Math.max(1, labels.length)) * plotW;
+
+  const maxQty = Math.max(100, ...series.map(r => {
+    const s = safeNum(r.sxOp) + safeNum(r.qcOp) + safeNum(r.supportGroupOp);
+    return Math.max(s, safeNum(r.totalSub));
+  })) * 1.12;
+
+  const maxPct = Math.max(60, ...series.map(r => {
+    const s = (safeNum(r.sxRate) + safeNum(r.qcRate) + safeNum(r.supportGroupRate)) * 100;
+    return Math.max(s, 55);
+  })) * 1.08;
+
+  const maxLeft = isQty ? maxQty : maxPct;
+  const maxSp = Math.max(10, ...series.map(r => safeNum(r.salePerSon))) * 1.2;
+
+  let gridSvg = "";
+  for (let g = 0; g <= 4; g++) {
+    const ratio = 1 - g / 4;
+    const py = padT + (g / 4) * plotH;
+    const vL = maxLeft * ratio;
+    const vR = maxSp * ratio;
+    const leftTxt = isQty ? Math.round(vL).toLocaleString("en-US") : `${Math.round(vL)}%`;
+    gridSvg += `<line x1="${padL}" y1="${py}" x2="${svgW - padR}" y2="${py}" stroke="#e2e8f0" stroke-dasharray="4,4" />`;
+    gridSvg += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="#334155">${leftTxt}</text>`;
+    gridSvg += `<text x="${svgW - padR + 8}" y="${py + 4}" text-anchor="start" font-size="11" font-weight="700" fill="#7e22ce">${vR.toFixed(1)}</text>`;
+  }
+
+  let stackSvg = "";
+  const spPts = [];
+
+  series.forEach((r, i) => {
+    const cx = getX(i);
+    const xLeft = cx - colW / 2;
+    let curY = padT + plotH;
+
+    const parts = [
+      { label: "EQM,SM,MM", val: isQty ? safeNum(r.supportGroupOp) : safeNum(r.supportGroupRate) * 100, color: "#0ea5e9" },
+      { label: "QC", val: isQty ? safeNum(r.qcOp) : safeNum(r.qcRate) * 100, color: "#f59e0b" },
+      { label: "SX", val: isQty ? safeNum(r.sxOp) : safeNum(r.sxRate) * 100, color: "#84cc16" }
+    ];
+
+    parts.forEach(pt => {
+      const h = Math.max(0, (pt.val / maxLeft) * plotH);
+      const yTop = curY - h;
+      if (h > 2) {
+        stackSvg += `<rect x="${xLeft}" y="${yTop}" width="${colW}" height="${h}" fill="${pt.color}" stroke="#ffffff" stroke-width="1" />`;
+        if (h >= 14) {
+          const tStr = isQty ? Math.round(pt.val).toLocaleString("en-US") : `${pt.val.toFixed(1)}%`;
+          stackSvg += `<text x="${cx}" y="${yTop + h / 2 + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${tStr}</text>`;
+        }
+      }
+      curY = yTop;
+    });
+
+    const spVal = safeNum(r.salePerSon);
+    if (spVal > 0) {
+      const sy = padT + plotH - (spVal / maxSp) * plotH;
+      spPts.push(`${cx},${sy}`);
+      stackSvg += `<circle cx="${cx}" cy="${sy}" r="4.5" fill="#7e22ce" stroke="#ffffff" stroke-width="1.2" />`;
+    }
+  });
+
+  const spLineSvg = spPts.length > 1
+    ? `<polyline fill="none" stroke="#7e22ce" stroke-width="2.5" points="${spPts.join(" ")}" />`
+    : "";
+
+  const xAxisSvg = labels.map((lbl, i) =>
+    `<text x="${getX(i)}" y="${svgH - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${lbl}</text>`
+  ).join("");
+
+  return `
+    <div class="drill-action-bar">
+      <button type="button" class="drill-chip-btn ${!isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'default', drillFocus: 'group' })">Biểu đồ % + Sale per son</button>
+      <button type="button" class="drill-chip-btn ${isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'qty', drillFocus: 'group' })">Biểu đồ Số lượng (OP)</button>
+      <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'table', drillFocus: 'group' })">Xem bảng tổng hợp chi tiết →</button>
+    </div>
+    <div class="chart-canvas-box" style="justify-content:flex-start;">
+      <div class="line-legend">
+        <span class="line-legend-item"><span class="line-swatch" style="background:#84cc16;"></span><span>SX</span></span>
+        <span class="line-legend-item"><span class="line-swatch" style="background:#f59e0b;"></span><span>QC</span></span>
+        <span class="line-legend-item"><span class="line-swatch" style="background:#0ea5e9;"></span><span>EQM, SM, MM</span></span>
+        <span class="line-legend-item"><span class="line-swatch" style="background:#7e22ce;"></span><span>Sale per son ($)</span></span>
+        <span style="margin-left:auto; color:#64748b; font-size:12px;">
+          (Click vào biểu đồ để chuyển: % → Số lượng → Bảng tổng hợp)
+        </span>
+      </div>
+      <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:410px; cursor:pointer;"
+           onclick="updateHrView({ drillView: '${isQty ? "table" : "qty"}', drillFocus: 'group' })">
+        ${gridSvg}
+        <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
+        <line x1="${svgW - padR}" y1="${padT}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#7e22ce" stroke-width="2" />
+        ${stackSvg}
+        ${spLineSvg}
+        ${xAxisSvg}
+      </svg>
+    </div>
+  `;
+}
+
+/* --- 3. NHÂN LỰC SẢN XUẤT (Sale per son, Rate BP SX đường, SUM ST cột, đường chuẩn 57%) --- */
+function renderHrNhanLucSxChartHtml(series, selectedIdx) {
+  const labels = series.map(d => d.label);
+  const svgW = 940, svgH = 395, padL = 72, padR = 72, padT = 30, padB = 45;
+  const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+  const barW = labels.length > 0 ? Math.min(44, (plotW / labels.length) * 0.34) : 28;
+
+  const getX = (i) => padL + ((i + 0.5) / Math.max(1, labels.length)) * plotW;
+
+  const maxSt = Math.max(100, ...series.map(r => safeNum(r.sumSt))) * 1.15;
+  const maxRatePct = Math.max(70, ...series.map(r => safeNum(r.rateBpSx) * 100)) * 1.12;
+  const maxSp = Math.max(10, ...series.map(r => safeNum(r.salePerSon))) * 1.2;
+
+  let gridSvg = "";
+  for (let g = 0; g <= 4; g++) {
+    const ratio = 1 - g / 4;
+    const py = padT + (g / 4) * plotH;
+    const vSt = Math.round(maxSt * ratio).toLocaleString("en-US");
+    const vRate = `${Math.round(maxRatePct * ratio)}%`;
+    gridSvg += `<line x1="${padL}" y1="${py}" x2="${svgW - padR}" y2="${py}" stroke="#e2e8f0" stroke-dasharray="4,4" />`;
+    gridSvg += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="#0284c7">${vSt}</text>`;
+    gridSvg += `<text x="${svgW - padR + 8}" y="${py + 4}" text-anchor="start" font-size="11" fill="#ea580c">${vRate}</text>`;
+  }
+
+  // Đường mặc định 57% tiêu chuẩn tỷ lệ bộ phận SX
+  const y57 = padT + plotH - (57 / maxRatePct) * plotH;
+  const std57Svg = `
+    <line x1="${padL}" y1="${y57}" x2="${svgW - padR}" y2="${y57}" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,4" />
+    <text x="${padL + 6}" y="${y57 - 6}" font-size="11" font-weight="800" fill="#dc2626">Tiêu chuẩn BP SX: 57%</text>
+  `;
+
+  let barsSvg = "";
+  const ratePts = [];
+  const spPts = [];
+
+  series.forEach((r, i) => {
+    const cx = getX(i);
+    const stVal = safeNum(r.sumSt);
+    if (stVal > 0) {
+      const bh = Math.max(4, (stVal / maxSt) * plotH);
+      const bx = cx - barW / 2;
+      const by = padT + plotH - bh;
+      barsSvg += `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" fill="rgba(2, 132, 199, 0.35)" stroke="#0284c7" stroke-width="1.5" rx="3" />`;
+    }
+
+    const rtPct = safeNum(r.rateBpSx) * 100;
+    if (rtPct > 0) {
+      const ry = padT + plotH - (rtPct / maxRatePct) * plotH;
+      ratePts.push(`${cx},${ry}`);
+      barsSvg += `
+        <circle cx="${cx}" cy="${ry}" r="5" fill="#ea580c" stroke="#ffffff" stroke-width="1.5" />
+        <text x="${cx}" y="${ry - 8}" text-anchor="middle" font-size="10" font-weight="800" fill="#ea580c">${rtPct.toFixed(1)}%</text>
+      `;
+    }
+
+    const spVal = safeNum(r.salePerSon);
+    if (spVal > 0) {
+      const sy = padT + plotH - (spVal / maxSp) * plotH;
+      spPts.push(`${cx},${sy}`);
+      barsSvg += `
+        <circle cx="${cx}" cy="${sy}" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5" />
+        <text x="${cx}" y="${sy + 15}" text-anchor="middle" font-size="10" font-weight="800" fill="#15803d">${spVal.toFixed(1)}</text>
+      `;
+    }
+  });
+
+  const rateLineSvg = ratePts.length > 1
+    ? `<polyline fill="none" stroke="#ea580c" stroke-width="2.8" points="${ratePts.join(" ")}" />`
+    : "";
+  const spLineSvg = spPts.length > 1
+    ? `<polyline fill="none" stroke="#16a34a" stroke-width="2.8" points="${spPts.join(" ")}" />`
+    : "";
+
+  const xAxisSvg = labels.map((lbl, i) =>
+    `<text x="${getX(i)}" y="${svgH - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${lbl}</text>`
+  ).join("");
+
+  return `
+    <div class="drill-action-bar">
+      <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'table', drillFocus: 'prod' })">Click biểu đồ để mở bảng tổng hợp chi tiết →</button>
+    </div>
+    <div class="chart-canvas-box" style="justify-content:flex-start;">
+      <div class="line-legend">
+        <span class="line-legend-item"><span class="line-swatch" style="background:#0284c7;"></span><span>SUM ST đạt (Cột)</span></span>
+        <span class="line-legend-item"><span class="line-swatch" style="background:#ea580c;"></span><span>Tỷ lệ nhân lực BP SX (Đường)</span></span>
+        <span class="line-legend-item"><span class="line-swatch" style="background:#16a34a;"></span><span>Sale per son ($) (Đường)</span></span>
+        <span class="line-legend-item"><span class="line-swatch" style="background:#dc2626;"></span><span>Chuẩn BP SX 57%</span></span>
+      </div>
+      <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:410px; cursor:pointer;"
+           onclick="updateHrView({ drillView: 'table', drillFocus: 'prod' })">
+        ${gridSvg}
+        ${std57Svg}
+        <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#0284c7" stroke-width="2" />
+        <line x1="${svgW - padR}" y1="${padT}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#ea580c" stroke-width="2" />
+        ${barsSvg}
+        ${rateLineSvg}
+        ${spLineSvg}
+        ${xAxisSvg}
+      </svg>
+    </div>
+  `;
+}
+
+/* --- 4. KẾ HOẠCH (Đường CA A, CA B; Cột TOTAL rate hoàn thành kế hoạch) --- */
+function renderHrKeHoachChartHtml(series, selectedIdx) {
+  const labels = series.map(d => d.label);
+  const svgW = 920, svgH = 395, padL = 65, padR = 35, padT = 30, padB = 45;
+  const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+  const barW = labels.length > 0 ? Math.min(54, (plotW / labels.length) * 0.42) : 34;
+
+  const getX = (i) => padL + ((i + 0.5) / Math.max(1, labels.length)) * plotW;
+
+  const maxPct = Math.max(115, ...series.map(r =>
+    Math.max(safeNum(r.totRate) * 100, safeNum(r.caARate) * 100, safeNum(r.caBRate) * 100)
+  )) * 1.08;
+
+  let gridSvg = "";
+  for (let g = 0; g <= 4; g++) {
+    const ratio = 1 - g / 4;
+    const py = padT + (g / 4) * plotH;
+    const vPct = `${Math.round(maxPct * ratio)}%`;
+    gridSvg += `<line x1="${padL}" y1="${py}" x2="${svgW - padR}" y2="${py}" stroke="#e2e8f0" stroke-dasharray="4,4" />`;
+    gridSvg += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="#334155">${vPct}</text>`;
+  }
+
+  let barsSvg = "";
+  const caAPts = [];
+  const caBPts = [];
+
+  series.forEach((r, i) => {
+    const cx = getX(i);
+    const totPct = safeNum(r.totRate) * 100;
+    const aPct = safeNum(r.caARate) * 100;
+    const bPct = safeNum(r.caBRate) * 100;
+
+    if (totPct > 0) {
+      const bh = Math.max(4, (totPct / maxPct) * plotH);
+      const bx = cx - barW / 2;
+      const by = padT + plotH - bh;
+      barsSvg += `
+        <rect x="${bx}" y="${by}" width="${barW}" height="${bh}" fill="rgba(37, 99, 235, 0.35)" stroke="#1d4ed8" stroke-width="1.5" rx="4" />
+        <text x="${cx}" y="${by + 15}" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">${totPct.toFixed(1)}%</text>
+      `;
+    }
+
+    if (aPct > 0) {
+      const ay = padT + plotH - (aPct / maxPct) * plotH;
+      caAPts.push(`${cx},${ay}`);
+      barsSvg += `
+        <circle cx="${cx}" cy="${ay}" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5" />
+        <text x="${cx}" y="${ay - 8}" text-anchor="middle" font-size="10" font-weight="800" fill="#15803d">${aPct.toFixed(1)}%</text>
+      `;
+    }
+
+    if (bPct > 0) {
+      const byLine = padT + plotH - (bPct / maxPct) * plotH;
+      caBPts.push(`${cx},${byLine}`);
+      barsSvg += `
+        <circle cx="${cx}" cy="${byLine}" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5" />
+        <text x="${cx}" y="${byLine + 14}" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">${bPct.toFixed(1)}%</text>
+      `;
+    }
+  });
+
+  const lineASvg = caAPts.length > 1
+    ? `<polyline fill="none" stroke="#16a34a" stroke-width="2.8" points="${caAPts.join(" ")}" />`
+    : "";
+  const lineBSvg = caBPts.length > 1
+    ? `<polyline fill="none" stroke="#dc2626" stroke-width="2.8" points="${caBPts.join(" ")}" />`
+    : "";
+
+  const xAxisSvg = labels.map((lbl, i) =>
+    `<text x="${getX(i)}" y="${svgH - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${lbl}</text>`
+  ).join("");
+
+  return `
+    <div class="drill-action-bar">
+      <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'table', drillFocus: 'plan' })">Click biểu đồ để xem bảng tổng hợp Kế hoạch →</button>
+    </div>
+    <div class="chart-canvas-box" style="justify-content:flex-start;">
+      <div class="line-legend">
+        <span class="line-legend-item"><span class="line-swatch" style="background:#2563eb;"></span><span>TOTAL Rate hoàn thành kế hoạch (Cột)</span></span>
+        <span class="line-legend-item"><span class="line-swatch" style="background:#16a34a;"></span><span>CA A Rate (Đường)</span></span>
+        <span class="line-legend-item"><span class="line-swatch" style="background:#dc2626;"></span><span>CA B Rate (Đường)</span></span>
+      </div>
+      <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:410px; cursor:pointer;"
+           onclick="updateHrView({ drillView: 'table', drillFocus: 'plan' })">
+        ${gridSvg}
+        <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
+        ${barsSvg}
+        ${lineASvg}
+        ${lineBSvg}
+        ${xAxisSvg}
+      </svg>
+    </div>
+  `;
+}
+
+/* --- BẢNG CHI TIẾT TỪ SHEET DỮ LIỆU --- */
+function renderHrDetailTableHtml(subTab, drillFocus, series, selectedIdx) {
+  const headerCols = series.map((r, i) =>
+    `<th style="${i === selectedIdx ? "background:#0284c7;" : ""}">${r.label}</th>`
+  ).join("");
+
+  const mkRow = (title, fn) => {
+    const cells = series.map((r, i) =>
+      `<td style="${i === selectedIdx ? "background:#eff6ff; font-weight:700;" : ""}">${fn(r)}</td>`
+    ).join("");
+    return `<tr><td class="fw-bold text-left">${title}</td>${cells}</tr>`;
+  };
+
+  let rowsHtml = "";
+  let titleText = "BẢNG TỔNG HỢP DỮ LIỆU - SHEET DỮ LIỆU";
+
+  if (subTab === "ke_hoach") {
+    titleText = "BẢNG TỔNG HỢP HOÀN THÀNH KẾ HOẠCH (CA A / CA B / TOTAL)";
+    rowsHtml = [
+      mkRow("CA A - Kế hoạch", r => formatDec(r.caAPlan, 0)),
+      mkRow("CA A - Thực tế", r => formatDec(r.caAAct, 0)),
+      mkRow("CA A - RATE", r => formatPct(r.caARate)),
+      mkRow("CA B - Kế hoạch", r => formatDec(r.caBPlan, 0)),
+      mkRow("CA B - Thực tế", r => formatDec(r.caBAct, 0)),
+      mkRow("CA B - RATE", r => formatPct(r.caBRate)),
+      mkRow("TOTAL - Kế hoạch", r => formatDec(r.totPlan, 0)),
+      mkRow("TOTAL - Thực tế", r => formatDec(r.totAct, 0)),
+      mkRow("TOTAL - RATE", r => formatPct(r.totRate))
+    ].join("");
+  } else {
+    if (drillFocus === "st") titleText = "BẢNG TỔNG HỢP SUM ST ĐẠT - SHEET DỮ LIỆU";
+    else if (drillFocus === "sales") titleText = "BẢNG TỔNG HỢP SALE PER SON ($) - SHEET DỮ LIỆU";
+    else if (drillFocus === "labor") titleText = "BẢNG CHI TIẾT NHÂN LỰC 5 BỘ PHẬN - SHEET DỮ LIỆU";
+    else if (drillFocus === "group") titleText = "BẢNG PHÂN BỔ NHÓM NHÂN LỰC & SALE PER SON - SHEET DỮ LIỆU";
+    else if (drillFocus === "prod") titleText = "BẢNG NHÂN LỰC SẢN XUẤT, RATE BP SX & SUM ST - SHEET DỮ LIỆU";
+
+    rowsHtml = [
+      mkRow("Tổng nhân lực Sub", r => formatDec(r.totalSub, 1)),
+      mkRow("Nhân lực BP SX", r => formatDec(r.bpSx, 1)),
+      mkRow("Rate BP SX", r => formatPct(r.rateBpSx)),
+      mkRow("Sale per son ($)", r => formatDec(r.salePerSon, 2)),
+      mkRow("SUM ST đạt", r => formatDec(r.sumSt, 0)),
+      mkRow("SX (OP)", r => formatDec(r.sxOp, 1)),
+      mkRow("SX (Rate)", r => formatPct(r.sxRate)),
+      mkRow("QC (OP)", r => formatDec(r.qcOp, 1)),
+      mkRow("QC (Rate)", r => formatPct(r.qcRate)),
+      mkRow("EQM (OP)", r => formatDec(r.eqmOp, 1)),
+      mkRow("MM (OP)", r => formatDec(r.mmOp, 1)),
+      mkRow("SM (OP)", r => formatDec(r.smOp, 1)),
+      mkRow("Nhóm EQM + SM + MM (OP)", r => formatDec(r.supportGroupOp, 1))
+    ].join("");
+  }
+
+  return `
+    <div class="drill-action-bar">
+      <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'default', drillFocus: 'all' })">← Quay lại biểu đồ</button>
+    </div>
+    <div style="font-weight:800; font-size:15px; color:#1e3a8a; margin-bottom:8px;">${titleText}</div>
+    <div class="table-wrap">
+      <table class="po-detail-table">
+        <thead>
+          <tr>
+            <th>Chỉ tiêu</th>
+            ${headerCols}
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* =========================================================================
    BỘ ĐỌC EXCEL & GIAO DIỆN TAB OTHER -> TIÊU CHUẨN QLSX
    ========================================================================= */
 function findSheetByKeywords(workbook, keywords) {
@@ -3029,7 +4073,6 @@ function resolveSheetFormula(rawVal, rIdx, cIdx, grid) {
 function parseTieuChuanQlsxWorkbook(workbook) {
   const result = { so_do: null, tieu_chuan: null, hien_tai: null };
 
-  // 1. Sheet Sơ đồ vận hành QLSX
   const soDoName = findSheetByKeywords(workbook, ["sơ đồ", "so do"]);
   if (soDoName) {
     const rows = XLSX.utils.sheet_to_json(workbook.Sheets[soDoName], { header: 1, defval: null });
@@ -3066,7 +4109,6 @@ function parseTieuChuanQlsxWorkbook(workbook) {
     };
   }
 
-  // 2. Sheet Tiêu chuẩn
   const tcName = findSheetByKeywords(workbook, ["tiêu chuẩn", "tieu chuan"]);
   if (tcName) {
     const rows = XLSX.utils.sheet_to_json(workbook.Sheets[tcName], { header: 1, defval: null });
@@ -3101,7 +4143,6 @@ function parseTieuChuanQlsxWorkbook(workbook) {
       const c5Lower = c5.toLowerCase();
       const c6Lower = c6.toLowerCase();
 
-      // Bỏ qua các dòng tiêu đề bảng và sub-header của bảng
       if (
         c0Lower.startsWith("khu vực") ||
         c0Lower.startsWith("line và nhân lực") ||
@@ -3127,34 +4168,15 @@ function parseTieuChuanQlsxWorkbook(workbook) {
         const capaShift = resolveSheetFormula(row[6], r, 6, rows);
         const note2 = row[7] !== null && row[7] !== undefined ? String(row[7]).trim() : "";
 
-        // Chỉ nhận dòng dữ liệu thực sự (có ít nhất Process hoặc Line/OP/Capa hợp lệ)
         const hasValidData = Boolean(proc || lineM || opM || capaHour !== "" || capaShift !== "");
         if (!hasValidData) continue;
 
         if (section === "tt") {
           if (c0) lastAreaTT = c0;
-          toTruong.push({
-            area: c0 || lastAreaTT,
-            process: proc,
-            line: lineM,
-            op: opM,
-            note1,
-            capaHour,
-            capaShift,
-            note2
-          });
+          toTruong.push({ area: c0 || lastAreaTT, process: proc, line: lineM, op: opM, note1, capaHour, capaShift, note2 });
         } else {
           if (c0) lastAreaTC = c0;
-          truongCa.push({
-            area: c0 || lastAreaTC,
-            process: proc,
-            line: lineM,
-            op: opM,
-            note1,
-            capaHour,
-            capaShift,
-            note2
-          });
+          truongCa.push({ area: c0 || lastAreaTC, process: proc, line: lineM, op: opM, note1, capaHour, capaShift, note2 });
         }
       } else if (section === "line") {
         const model = c1;
@@ -3179,14 +4201,12 @@ function parseTieuChuanQlsxWorkbook(workbook) {
     result.tieu_chuan = { toTruong, truongCa, lineStd };
   }
 
-  // 3. Sheet Hiện tại
   const htName = findSheetByKeywords(workbook, ["hiện tại", "hien tai"]);
   if (htName) {
     const wsHT = workbook.Sheets[htName];
     const rows = XLSX.utils.sheet_to_json(wsHT, { header: 1, defval: null });
     const merges = Array.isArray(wsHT["!merges"]) ? wsHT["!merges"] : [];
 
-    // Bung giá trị của các vùng gộp không phải phần header (hàng 0..3)
     for (const m of merges) {
       if (m.s.r < 4) continue;
       const startVal = rows[m.s.r]?.[m.s.c];
@@ -3301,11 +4321,6 @@ function parseTieuChuanQlsxWorkbook(workbook) {
     }
 
     result.hien_tai = { items, totalRow, mdVal, subVal, mergedCurDiff };
-  }
-
-  function c1LowerCheck(val) {
-    const s = String(val || "").trim().toLowerCase();
-    return s === "process" || s === "model" || s === "tiêu chuẩn 1 tổ trưởng quản lý" || s === "tiêu chuẩn 1 trưởng ca / chủ nhiệm quản lý";
   }
 
   return result;
@@ -3557,7 +4572,6 @@ function renderTabOther(state = {}) {
     const ht = qlsx.hien_tai || { items: [] };
     const items = ht.items || [];
     const mc = ht.mergedCurDiff || {};
-
     const pickVal = (a, b) => (a !== "" && a !== null && a !== undefined ? a : (b !== "" && b !== null && b !== undefined ? b : ""));
 
     const rowsHtml = items.map(r => `
@@ -3619,19 +4633,6 @@ function renderTabOther(state = {}) {
       </tr>
     ` : "";
 
-    const extraSubHtml = (ht.mdVal !== null && ht.mdVal !== undefined && ht.mdVal !== "") || (ht.subVal !== null && ht.subVal !== undefined && ht.subVal !== "") ? `
-      <tr style="background:#f8fafc; font-weight:700;">
-        <td colspan="23" class="text-left"></td>
-        <td>${ht.mdVal !== null && ht.mdVal !== undefined && ht.mdVal !== "" ? "MD" : ""}</td>
-        <td>${fmtCell(ht.mdVal, 0)}</td>
-      </tr>
-      <tr style="background:#f8fafc; font-weight:700;">
-        <td colspan="23" class="text-left"></td>
-        <td>${ht.subVal !== null && ht.subVal !== undefined && ht.subVal !== "" ? "Sub" : ""}</td>
-        <td>${fmtCell(ht.subVal, 0)}</td>
-      </tr>
-    ` : "";
-
     innerHtml = `
       <div class="table-wrap">
         <table class="po-detail-table">
@@ -3659,7 +4660,6 @@ function renderTabOther(state = {}) {
           <tbody>
             ${rowsHtml}
             ${totalHtml}
-            ${extraSubHtml}
           </tbody>
         </table>
       </div>
@@ -3706,7 +4706,7 @@ function updateOtherView(patch) {
 }
 
 /* =========================================================================
-   TAB 3: NHẬP DỮ LIỆU & IMPORT EXCEL TỔNG / TỪNG MỤC / KPI
+   TAB 3: NHẬP DỮ LIỆU & IMPORT EXCEL TỔNG / TỪNG MỤC / KPI / NHÂN LỰC
    ========================================================================= */
 function renderTab3Input() {
   if (isViewOnlyMode()) {
@@ -3733,12 +4733,15 @@ function renderTab3Input() {
             <span style="font-size:13px; font-weight:700; color:#1d3587;">Tải file Dữ liệu gốc KPI:</span>
             <input type="file" id="kpiExcelInput" accept=".xlsx, .xls" style="font-size:12px;" ${canAnyExcel ? "" : "disabled"} onchange="handleKpiExcelUpload(event)" />
           </div>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:4px 10px; border-radius:6px; display:flex; align-items:center; gap:8px;">
+            <span style="font-size:13px; font-weight:700; color:#1d3587;">Tải file Nhân lực & Sale per son:</span>
+            <input type="file" id="hrExcelInput" accept=".xlsx, .xls" style="font-size:12px;" ${canAnyExcel ? "" : "disabled"} onchange="handleNhanLucExcelUpload(event)" />
+          </div>
           <button class="btn btn-edit" ${canEditOld ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="handleEditClick()">Sửa</button>
           <button class="btn btn-save" ${(canManual || canEditOld) ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="handleSaveInput()">Lưu</button>
           <button class="btn btn-cancel" onclick="handleCancelInput()">Hủy</button>
         </div>
       </div>
-      
 
       <div class="filter-bar">
         <label class="fw-bold" for="inputDate">Chọn ngày nhập dữ liệu:</label>
@@ -3809,6 +4812,15 @@ function renderTab3Input() {
               </td>
             </tr>
             <tr>
+              <td class="fw-bold text-left">Nhân lực / Kế hoạch (BPSX & Sale per son)</td>
+              <td>Dữ liệu (Tổng nhân lực, ST, Sale per son, Kế hoạch)</td>
+              <td colspan="2" style="color:#64748b; font-size:13px; font-weight:600;">Nạp từ file Excel Tỷ lệ nhân lực BPSX và sale per son</td>
+              <td>
+                <input type="file" id="file_nhan_luc_kh" accept=".xlsx, .xls" style="display:none;" onchange="handleNhanLucExcelUpload(event)" />
+                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_nhan_luc_kh').click()">Chọn file Nhân lực/Kế hoạch</button>
+              </td>
+            </tr>
+            <tr>
               <td class="fw-bold text-left">Tiêu chuẩn QLSX (Tab OTHER)</td>
               <td>Sơ đồ vận hành QLSX / Tiêu chuẩn / Hiện tại</td>
               <td colspan="2" style="color:#64748b; font-size:13px; font-weight:600;">Chỉ nhập từ file Excel (Không nhập tay)</td>
@@ -3854,6 +4866,45 @@ function loadExistingValuesForDate() {
   });
 }
 
+function handleNhanLucExcelUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!hasPerm("canImportNewExcel") && !hasPerm("canEditOldData")) {
+    showInputToast("Tài khoản của bạn chưa được cấp quyền nhập dữ liệu Excel.", "error");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: "array", cellDates: true });
+      const parsedHr = parseNhanLucKeHoachWorkbook(workbook);
+      if (!parsedHr.records || parsedHr.records.length === 0) {
+        throw new Error("Không tìm thấy dữ liệu hợp lệ trong sheet Dữ liệu.");
+      }
+
+      await syncToServer("excel", DB, KPI_DB, parsedHr);
+      NHAN_LUC_DB = parsedHr;
+      localStorage.setItem(NHAN_LUC_STORAGE_KEY, JSON.stringify(NHAN_LUC_DB));
+
+      appendDataHistoryLog(
+        "THÊM DỮ LIỆU",
+        `Import Excel [Nhân lực / Kế hoạch] từ file ${file.name}`,
+        `Sheet: ${parsedHr.sheetName} (${parsedHr.records.length} mốc)`
+      );
+
+      showInputToast(`Đã cập nhật dữ liệu Nhân lực/Kế hoạch từ file ${file.name} (${parsedHr.records.length} mốc)!`, "success");
+      switchTab("tab_hr_plan");
+    } catch (err) {
+      showInputToast("Lỗi khi đọc/lưu file Nhân lực & Sale per son: " + err.message, "error");
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
 function handleTieuChuanQlsxUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -3870,7 +4921,7 @@ function handleTieuChuanQlsxUpload(event) {
       const nextDb = JSON.parse(JSON.stringify(DB));
       nextDb.tieu_chuan_qlsx = parseTieuChuanQlsxWorkbook(workbook);
 
-      await syncToServer("excel", nextDb, KPI_DB);
+      await syncToServer("excel", nextDb, KPI_DB, NHAN_LUC_DB);
       DB = nextDb;
       localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
 
@@ -3915,122 +4966,20 @@ function handleKpiExcelUpload(event) {
         targets: KPI_DB?.targets || { sub_week: 28, total_week: 30, next_week_target: "30" }
       };
 
-      await syncToServer("excel", DB, nextKpi);
+      await syncToServer("excel", DB, nextKpi, NHAN_LUC_DB);
       KPI_DB = nextKpi;
       localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
 
       appendDataHistoryLog(
         "THÊM DỮ LIỆU",
-        `Import Excel [KPI] từ file ${file.name}`,
+        `Import Excel [KPI Sales Person] từ file ${file.name}`,
         `Sheet: ${targetSheetName}`
       );
 
-      showInputToast(`Đã lưu dữ liệu KPI lên server từ file ${file.name} (sheet: ${targetSheetName})!`, "success");
+      showInputToast(`Đã lưu dữ liệu KPI (${targetSheetName}) lên server từ file ${file.name}!`, "success");
       switchTab("tab2");
     } catch (err) {
-      showInputToast(err.message, "error");
-    } finally {
-      event.target.value = "";
-    }
-  };
-  reader.readAsArrayBuffer(file);
-}
-
-function handleEditClick() {
-  if (!hasPerm("canEditOldData")) {
-    showInputToast("Tài khoản của bạn chưa được cấp quyền sửa dữ liệu cũ.", "error");
-    return;
-  }
-  isEditOldUnlocked = true;
-  ["plan_ontime", "ok_ontime", "plan_ckd_pcell", "ok_ckd_pcell", "plan_ml_svc", "ok_ml_svc", "target_sub_sp", "val_sub_sp", "target_total_sp", "val_total_sp"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = false;
-  });
-  document.getElementById("editNotice").textContent = "Đang bật chế độ Sửa dữ liệu cũ theo ngày đã chọn.";
-  loadExistingValuesForDate();
-}
-
-function handleCancelInput() {
-  ["plan_ontime", "ok_ontime", "plan_ckd_pcell", "ok_ckd_pcell", "plan_ml_svc", "ok_ml_svc", "target_sub_sp", "val_sub_sp", "target_total_sp", "val_total_sp"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.value = "";
-  });
-  const fb = document.getElementById("saveFeedback");
-  if (fb) fb.style.display = "none";
-}
-
-function normalizePoRows(sheet) {
-  const rows = XLSX.utils.sheet_to_json(sheet);
-  return rows.map(row => {
-    const rawDate = row["Plan Date"] || row["Plan date"] || row["plan date"];
-    let isoDate = "";
-    if (typeof rawDate === "number") {
-      const d = new Date(Math.floor(rawDate - 25569) * 86400 * 1000);
-      isoDate = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
-    } else if (rawDate) {
-      const s = String(rawDate).trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) isoDate = s.slice(0, 10);
-      else {
-        const d = new Date(s);
-        if (!isNaN(d)) {
-          isoDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-        }
-      }
-    }
-    return { ...row, _normPlanDate: isoDate };
-  });
-}
-
-function handleMasterExcelUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  if (!hasPerm("canImportNewExcel") && !hasPerm("canEditOldData")) {
-    showInputToast("Tài khoản của bạn chưa được cấp quyền nhập dữ liệu Excel.", "error");
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    try {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: "array" });
-      const nextDb = JSON.parse(JSON.stringify(DB));
-
-      let updatedCount = 0;
-      workbook.SheetNames.forEach(sheetName => {
-        const sheet = workbook.Sheets[sheetName];
-        const lowerName = sheetName.toLowerCase().trim();
-
-        if (lowerName.startsWith("po") || lowerName.includes("po ")) {
-          const poRows = normalizePoRows(sheet);
-          if (lowerName.includes("ontime")) { nextDb.po_ontime = poRows; updatedCount++; }
-          else if (lowerName.includes("ckd") || lowerName.includes("pcell")) { nextDb.po_ckd_pcell = poRows; updatedCount++; }
-          else if (lowerName.includes("svc")) { nextDb.po_svc = poRows; updatedCount++; }
-          return;
-        }
-
-        const parsedJson = parseHorizontalSheet(sheet);
-        if (parsedJson.length > 0) {
-          if (lowerName.includes("ontime")) { nextDb.ontime = parsedJson; updatedCount++; }
-          else if (lowerName.includes("ckd") || lowerName.includes("pcell")) { nextDb.ckd_pcell = parsedJson; updatedCount++; }
-          else if (lowerName.includes("ml svc") || lowerName.includes("ml_svc")) { nextDb.ml_svc = parsedJson; updatedCount++; }
-        }
-      });
-
-      await syncToServer("excel", nextDb, KPI_DB);
-      DB = nextDb;
-      localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
-
-      appendDataHistoryLog(
-        "THÊM DỮ LIỆU",
-        `Import Excel Tổng từ file ${file.name}`,
-        `Số sheet khớp: ${updatedCount}`
-      );
-
-      showInputToast(`Đã lưu dữ liệu tổng lên server từ file ${file.name} (${updatedCount} sheet khớp)!`, "success");
-      switchTab("tab1");
-    } catch (err) {
-      showInputToast(err.message, "error");
+      showInputToast("Lỗi khi đọc/lưu file Excel KPI: " + err.message, "error");
     } finally {
       event.target.value = "";
     }
@@ -4051,48 +5000,28 @@ function handleCategoryExcelUpload(catKey, event) {
     try {
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: "array" });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-      const parsedJson = parseHorizontalSheet(sheet);
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = parseHorizontalSheet(firstSheet);
 
-      if (parsedJson.length > 0) {
-        let baseDb = DB;
-        if (isServerMode) {
-          try {
-            const latestResp = await fetch("/api/data", { headers: getAuthHeaders() });
-            if (latestResp.ok) {
-              const latestPayload = await latestResp.json();
-              if (latestPayload?.db) baseDb = latestPayload.db;
-            }
-          } catch (_) {}
-        }
-
-        const nextDb = JSON.parse(JSON.stringify(baseDb));
-        const existingArr = Array.isArray(nextDb[catKey]) ? [...nextDb[catKey]] : [];
-        for (const rec of parsedJson) {
-          if (!rec || !rec.date) continue;
-          const idx = existingArr.findIndex(r => r && r.date === rec.date);
-          if (idx >= 0) existingArr[idx] = { ...existingArr[idx], ...rec };
-          else existingArr.push(rec);
-        }
-        nextDb[catKey] = existingArr;
-
-        await syncToServer("excel", nextDb, KPI_DB);
+      if (rows.length > 0) {
+        const nextDb = JSON.parse(JSON.stringify(DB));
+        nextDb[catKey] = rows;
+        await syncToServer("excel", nextDb, KPI_DB, NHAN_LUC_DB);
         DB = nextDb;
         localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
 
         appendDataHistoryLog(
           "THÊM DỮ LIỆU",
-          `Import Excel mục [${catKey}] từ file ${file.name}`,
-          `Số ngày đọc được: ${parsedJson.length}`
+          `Import Excel hạng mục [${catKey}] từ file ${file.name}`,
+          `Số bản ghi: ${rows.length}`
         );
 
-        showInputToast(`Đã lưu lên server dữ liệu mục [${catKey}] từ file ${file.name} (${parsedJson.length} ngày)!`, "success");
-        switchTab("tab1");
+        showInputToast(`Đã lưu dữ liệu ${catKey} (${rows.length} bản ghi) lên server từ file ${file.name}!`, "success");
       } else {
-        throw new Error("Sheet Excel trống hoặc không có dữ liệu hợp lệ.");
+        showInputToast("File Excel không có dữ liệu hợp lệ.", "error");
       }
     } catch (err) {
-      showInputToast(err.message, "error");
+      showInputToast("Lỗi khi đọc/lưu file Excel: " + err.message, "error");
     } finally {
       event.target.value = "";
     }
@@ -4100,336 +5029,462 @@ function handleCategoryExcelUpload(catKey, event) {
   reader.readAsArrayBuffer(file);
 }
 
-async function handleSaveInput() {
-  if (!hasPerm("canManualInput") && !hasPerm("canEditOldData")) {
-    showInputToast("Tài khoản của bạn chưa được cấp quyền nhập dữ liệu manual.", "error");
+function handleMasterExcelUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!hasPerm("canImportNewExcel") && !hasPerm("canEditOldData")) {
+    showInputToast("Tài khoản của bạn chưa được cấp quyền nhập dữ liệu Excel.", "error");
     return;
   }
 
-  const dateVal = document.getElementById("inputDate").value;
-  if (!dateVal) {
-    showInputToast("Vui lòng chọn ngày trước khi lưu!", "error");
-    return;
-  }
-
-  let baseDb = DB;
-  let baseKpi = KPI_DB || loadKpiFromStorageOrFallback();
-
-  if (isServerMode) {
+  const reader = new FileReader();
+  reader.onload = async function(e) {
     try {
-      const latestResp = await fetch("/api/data", { headers: getAuthHeaders() });
-      if (latestResp.ok) {
-        const latestPayload = await latestResp.json();
-        if (latestPayload?.db) baseDb = latestPayload.db;
-        if (latestPayload?.kpi) baseKpi = latestPayload.kpi;
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+      const sheetNames = workbook.SheetNames;
+      const nextDb = JSON.parse(JSON.stringify(DB));
+      let nextKpi = KPI_DB ? JSON.parse(JSON.stringify(KPI_DB)) : loadKpiFromStorageOrFallback();
+      let nextHr = NHAN_LUC_DB ? JSON.parse(JSON.stringify(NHAN_LUC_DB)) : null;
+
+      let updatedCount = 0;
+
+      const findSheet = (keywords) => {
+        const lowerKw = keywords.map(k => k.toLowerCase());
+        return sheetNames.find(name => {
+          const n = name.toLowerCase();
+          return lowerKw.some(k => n.includes(k));
+        });
+      };
+
+      const sOntime = findSheet(["ontime.ranking", "ontime"]);
+      if (sOntime) {
+        nextDb.ontime = parseHorizontalSheet(workbook.Sheets[sOntime]);
+        updatedCount++;
       }
-    } catch (_) {
-      // Nếu lỗi mạng tạm thời vẫn dùng bản hiện tại làm nền
-    }
-  }
 
-  const nextDb = JSON.parse(JSON.stringify(baseDb));
-  const nextKpi = JSON.parse(JSON.stringify(baseKpi));
-  if (!nextKpi.sections) nextKpi.sections = {};
-  if (!nextKpi.targets) nextKpi.targets = { sub_week: 28, total_week: 30, next_week_target: "30" };
+      const sCkd = findSheet(["ckd", "pcell"]);
+      if (sCkd) {
+        nextDb.ckd_pcell = parseHorizontalSheet(workbook.Sheets[sCkd]);
+        updatedCount++;
+      }
 
-  const entries = {
-    ontime: {
-      plan: document.getElementById("plan_ontime").value,
-      ok: document.getElementById("ok_ontime").value
-    },
-    ckd_pcell: {
-      plan: document.getElementById("plan_ckd_pcell").value,
-      ok: document.getElementById("ok_ckd_pcell").value
-    },
-    ml_svc: {
-      plan: document.getElementById("plan_ml_svc").value,
-      ok: document.getElementById("ok_ml_svc").value
+      const sSvc = findSheet(["ml svc", "svc.ranking", "svc"]);
+      if (sSvc) {
+        nextDb.ml_svc = parseHorizontalSheet(workbook.Sheets[sSvc]);
+        updatedCount++;
+      }
+
+      const parsePoList = (sheet) => {
+        const raw = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+        return raw.map(r => {
+          const pDateRaw = r["Plan Date"] ?? r["Plan date"] ?? r["plan date"] ?? "";
+          let normDate = "";
+          if (typeof pDateRaw === "number" && pDateRaw > 20000) {
+            const dt = new Date(Math.floor(pDateRaw - 25569) * 86400 * 1000);
+            normDate = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+          } else if (pDateRaw instanceof Date && !isNaN(pDateRaw)) {
+            normDate = `${pDateRaw.getFullYear()}-${String(pDateRaw.getMonth() + 1).padStart(2, "0")}-${String(pDateRaw.getDate()).padStart(2, "0")}`;
+          } else if (String(pDateRaw).trim()) {
+            const parsed = new Date(String(pDateRaw).trim());
+            if (!isNaN(parsed)) {
+              normDate = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+            } else {
+              normDate = String(pDateRaw).trim().slice(0, 10);
+            }
+          }
+          return { ...r, _normPlanDate: normDate };
+        });
+      };
+
+      const sPoOntime = findSheet(["po ontime", "ontime po"]);
+      if (sPoOntime) {
+        nextDb.po_ontime = parsePoList(workbook.Sheets[sPoOntime]);
+        updatedCount++;
+      }
+
+      const sPoCkd = findSheet(["po ckd", "ckd po", "pcell po"]);
+      if (sPoCkd) {
+        nextDb.po_ckd_pcell = parsePoList(workbook.Sheets[sPoCkd]);
+        updatedCount++;
+      }
+
+      const sPoSvc = findSheet(["po svc", "svc po"]);
+      if (sPoSvc) {
+        nextDb.po_svc = parsePoList(workbook.Sheets[sPoSvc]);
+        updatedCount++;
+      }
+
+      const sKpi = findSheet(["sale person theo item"]);
+      if (sKpi) {
+        nextKpi = {
+          version: 1,
+          sections: parseKpiSheet(workbook.Sheets[sKpi]),
+          targets: nextKpi?.targets || { sub_week: 28, total_week: 30, next_week_target: "30" }
+        };
+        updatedCount++;
+      }
+
+      const sHrData = findSheet(["dữ liệu", "du lieu"]);
+      if (sHrData && (findSheet(["tỷ lệ nhân lực", "sale per son"]) || sheetNames.some(n => n.toLowerCase().includes("hướng dẫn")))) {
+        const hrParsed = parseNhanLucKeHoachWorkbook(workbook);
+        if (hrParsed.records && hrParsed.records.length > 0) {
+          nextHr = hrParsed;
+          updatedCount++;
+        }
+      }
+
+      if (findSheet(["sơ đồ", "tiêu chuẩn", "hiện tại"])) {
+        nextDb.tieu_chuan_qlsx = parseTieuChuanQlsxWorkbook(workbook);
+        updatedCount++;
+      }
+
+      if (updatedCount > 0) {
+        await syncToServer("excel", nextDb, nextKpi, nextHr);
+        DB = nextDb;
+        KPI_DB = nextKpi;
+        if (nextHr) {
+          NHAN_LUC_DB = nextHr;
+          localStorage.setItem(NHAN_LUC_STORAGE_KEY, JSON.stringify(NHAN_LUC_DB));
+        }
+        localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
+        localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
+
+        appendDataHistoryLog(
+          "THÊM DỮ LIỆU",
+          `Import file Excel Tổng [${file.name}]`,
+          `Cập nhật ${updatedCount} hạng mục/sheet`
+        );
+
+        showInputToast(`Đã lưu thành công lên server ${updatedCount} hạng mục/sheet từ file ${file.name}!`, "success");
+      } else {
+        showInputToast("Không tìm thấy sheet phù hợp trong file Excel.", "error");
+      }
+    } catch (err) {
+      showInputToast("Lỗi khi đọc/lưu file Excel Tổng: " + err.message, "error");
+    } finally {
+      event.target.value = "";
     }
   };
+  reader.readAsArrayBuffer(file);
+}
 
-  const dt = new Date(dateVal);
-  const yr = dt.getFullYear();
-  const mo = dt.getMonth() + 1;
-  const wk = Math.ceil((((dt - new Date(yr, 0, 1)) / 86400000) + new Date(yr, 0, 1).getDay() + 1) / 7);
+function handleEditClick() {
+  if (!hasPerm("canEditOldData")) {
+    showInputToast("Bạn không có quyền Sửa dữ liệu cũ.", "error");
+    return;
+  }
+  isEditOldUnlocked = true;
+  document.getElementById("editNotice").textContent = "Đang bật chế độ SỬA dữ liệu cũ (chọn ngày để tải dữ liệu).";
+  loadExistingValuesForDate();
+}
 
-  Object.entries(entries).forEach(([key, val]) => {
-    if (val.plan !== "" && val.ok !== "") {
-      const p = Number(val.plan);
-      const o = Number(val.ok);
-      if (!Array.isArray(nextDb[key])) nextDb[key] = [];
-      const idx = nextDb[key].findIndex(r => r.date === dateVal);
-      const prevRec = idx >= 0 ? nextDb[key][idx] : {};
-      const rec = {
-        ...prevRec,
-        year: yr,
-        month: mo,
-        week: wk,
-        date: dateVal,
-        dow: dt.toLocaleDateString("en-US", { weekday: "short" }),
-        plan: p,
-        ok: o,
-        ng: p - o,
-        rate: p > 0 ? o / p : null,
-        status: "ON"
-      };
-      if (idx >= 0) nextDb[key][idx] = rec;
-      else nextDb[key].push(rec);
+async function handleSaveInput() {
+  const canManual = hasPerm("canManualInput");
+  const canEditOld = hasPerm("canEditOldData");
+  if (!canManual && !canEditOld) {
+    showInputToast("Tài khoản của bạn không có quyền Lưu dữ liệu.", "error");
+    return;
+  }
+
+  const dateVal = document.getElementById("inputDate")?.value;
+  if (!dateVal) {
+    showInputToast("Vui lòng chọn ngày nhập dữ liệu.", "error");
+    return;
+  }
+
+  const dt = new Date(dateVal + "T00:00:00");
+  const year = dt.getFullYear();
+  const month = dt.getMonth() + 1;
+  const week = Math.ceil((((dt - new Date(dt.getFullYear(), 0, 1)) / 86400000) + new Date(dt.getFullYear(), 0, 1).getDay() + 1) / 7);
+  const dowNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const dow = dowNames[dt.getDay()];
+
+  const nextDb = JSON.parse(JSON.stringify(DB));
+  const nextKpi = KPI_DB ? JSON.parse(JSON.stringify(KPI_DB)) : loadKpiFromStorageOrFallback();
+
+  let hasAnyEntry = false;
+  ["ontime", "ckd_pcell", "ml_svc"].forEach(catKey => {
+    const pRaw = document.getElementById(`plan_${catKey}`)?.value;
+    const oRaw = document.getElementById(`ok_${catKey}`)?.value;
+    if (pRaw !== "" && oRaw !== "") {
+      hasAnyEntry = true;
+      const plan = Number(pRaw);
+      const ok = Number(oRaw);
+      const ng = Math.max(0, plan - ok);
+      const rate = plan > 0 ? ok / plan : 1;
+      const status = ng === 0 ? "ON" : "OFF";
+
+      const list = nextDb[catKey] || [];
+      const existingIdx = list.findIndex(r => r.date === dateVal);
+      const record = { year, month, week, date: dateVal, dow, plan, ok, ng, rate, status };
+
+      if (existingIdx >= 0) list[existingIdx] = record;
+      else list.push(record);
+      nextDb[catKey] = list;
     }
   });
 
-  const tSub = document.getElementById("target_sub_sp")?.value;
-  const vSub = document.getElementById("val_sub_sp")?.value;
-  const tTot = document.getElementById("target_total_sp")?.value;
-  const vTot = document.getElementById("val_total_sp")?.value;
-  let kpiChanged = false;
+  const targetSubSp = document.getElementById("target_sub_sp")?.value;
+  const valSubSp = document.getElementById("val_sub_sp")?.value;
+  const targetTotSp = document.getElementById("target_total_sp")?.value;
+  const valTotSp = document.getElementById("val_total_sp")?.value;
 
-  if (tSub !== undefined && tSub !== "") { nextKpi.targets.sub_week = Number(tSub); kpiChanged = true; }
-  if (tTot !== undefined && tTot !== "") { nextKpi.targets.total_week = Number(tTot); kpiChanged = true; }
+  if (targetSubSp !== "") {
+    hasAnyEntry = true;
+    nextKpi.targets.sub_week = Number(targetSubSp);
+  }
+  if (targetTotSp !== "") {
+    hasAnyEntry = true;
+    nextKpi.targets.total_week = Number(targetTotSp);
+  }
 
-  const upsertKpiDay = (secKey, spVal) => {
-    if (!Array.isArray(nextKpi.sections[secKey])) nextKpi.sections[secKey] = [];
-    const arr = nextKpi.sections[secKey];
-    const idx = arr.findIndex(r => r.colType === "day" && r.date === dateVal);
-    const prevItem = idx >= 0 ? arr[idx] : {};
-    const item = {
-      labor: 0,
-      qty: 0,
-      st: 0,
-      sales: 0,
-      ...prevItem,
-      colType: "day",
-      year: yr,
-      month: mo,
-      week: wk,
-      date: dateVal,
-      label: dateVal.slice(5),
-      salesPerson: Number(spVal)
-    };
-    if (idx >= 0) arr[idx] = item;
-    else arr.push(item);
-  };
+  const labelDay = dateVal.slice(5);
+  if (valSubSp !== "" && !isNaN(Number(valSubSp))) {
+    hasAnyEntry = true;
+    const spNum = Number(valSubSp);
+    const subList = nextKpi.sections.SUB || [];
+    const idx = subList.findIndex(x => x.colType === "day" && x.date === dateVal);
+    const rec = { colType: "day", year, month, week, date: dateVal, label: labelDay, salesPerson: spNum, labor: 0, qty: 0, st: 0, sales: 0 };
+    if (idx >= 0) subList[idx] = rec; else subList.push(rec);
+    nextKpi.sections.SUB = subList;
+  }
 
-  if (vSub !== undefined && vSub !== "") { upsertKpiDay("SUB", vSub); kpiChanged = true; }
-  if (vTot !== undefined && vTot !== "") { upsertKpiDay("G_TOTAL", vTot); kpiChanged = true; }
+  if (valTotSp !== "" && !isNaN(Number(valTotSp))) {
+    hasAnyEntry = true;
+    const spNum = Number(valTotSp);
+    const gtList = nextKpi.sections.G_TOTAL || [];
+    const idx = gtList.findIndex(x => x.colType === "day" && x.date === dateVal);
+    const rec = { colType: "day", year, month, week, date: dateVal, label: labelDay, salesPerson: spNum, labor: 0, qty: 0, st: 0, sales: 0 };
+    if (idx >= 0) gtList[idx] = rec; else gtList.push(rec);
+    nextKpi.sections.G_TOTAL = gtList;
+  }
+
+  if (!hasAnyEntry) {
+    showInputToast("Vui lòng nhập ít nhất một cặp Plan/OK hoặc giá trị KPI trước khi Lưu.", "error");
+    return;
+  }
 
   try {
-    await syncToServer("manual", nextDb, nextKpi);
+    await syncToServer(isEditOldUnlocked ? "edit" : "manual", nextDb, nextKpi, NHAN_LUC_DB);
     DB = nextDb;
     KPI_DB = nextKpi;
     localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
-    if (kpiChanged) localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
-
-    const changedKeys = [];
-    Object.entries(entries).forEach(([k, v]) => {
-      if (v.plan !== "" && v.ok !== "") {
-        const existed = (baseDb[k] || []).some(r => r.date === dateVal);
-        changedKeys.push(`${k} (${existed ? "cập nhật" : "thêm mới"}: Plan ${v.plan}, OK ${v.ok})`);
-      }
-    });
-    if (vSub !== undefined && vSub !== "") changedKeys.push(`KPI SUB (${vSub})`);
-    if (vTot !== undefined && vTot !== "") changedKeys.push(`KPI G.TOTAL (${vTot})`);
-    const hasOverwrite = changedKeys.some(x => x.includes("cập nhật"));
+    localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
 
     appendDataHistoryLog(
-      hasOverwrite ? "CẬP NHẬT DỮ LIỆU" : "NHẬP DỮ LIỆU",
-      `Ngày ${dateVal}: ${changedKeys.join(", ")}`,
-      "Nguồn: Nhập dữ liệu manual"
+      isEditOldUnlocked ? "SỬA DỮ LIỆU" : "NHẬP TAY",
+      `Lưu dữ liệu ngày ${dateVal}`,
+      `Tuần W${week}/${year}`
     );
 
-    showInputToast("Đã lưu dữ liệu lên server thành công!", "success");
-    switchTab(kpiChanged ? "tab2" : "tab1");
+    showInputToast(`Đã lưu dữ liệu ngày ${dateVal} thành công!`, "success");
   } catch (err) {
-    showInputToast(err.message, "error");
+    showInputToast("Lỗi khi lưu dữ liệu: " + err.message, "error");
   }
 }
 
+function handleCancelInput() {
+  ["ontime", "ckd_pcell", "ml_svc"].forEach(k => {
+    const pEl = document.getElementById(`plan_${k}`);
+    const oEl = document.getElementById(`ok_${k}`);
+    if (pEl) pEl.value = "";
+    if (oEl) oEl.value = "";
+  });
+  ["target_sub_sp", "val_sub_sp", "target_total_sp", "val_total_sp"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  const fb = document.getElementById("saveFeedback");
+  if (fb) fb.style.display = "none";
+}
+
+/* =========================================================================
+   TAB QUẢN TRỊ ADMIN (PHÊ DUYỆT USER & PHÂN QUYỀN)
+   ========================================================================= */
 async function renderTabAdmin() {
-  if (!CURRENT_USER || !CURRENT_USER.isSuperAdmin) return;
+  if (!CURRENT_USER || !CURRENT_USER.isSuperAdmin) {
+    switchTab("tab1");
+    return;
+  }
 
   document.getElementById("appMain").innerHTML = `
     <div class="view-container">
       <div class="view-header">
-        <div class="view-title">QUẢN TRỊ TÀI KHOẢN & PHÂN QUYỀN (ADMIN TỐI THƯỢNG)</div>
-        <button class="btn btn-ok" onclick="renderTabAdmin()">Làm mới</button>
+        <div class="view-title">QUẢN TRỊ TÀI KHOẢN & PHÂN QUYỀN (ADMIN)</div>
+        <button class="btn btn-ok" onclick="switchTab('tab1')">OK</button>
       </div>
-      <div id="adminContentArea" style="color:#475569; font-weight:700;">Đang tải danh sách tài khoản...</div>
+      <div id="adminUsersContainer" style="color:#475569; font-weight:700;">Đang tải danh sách tài khoản...</div>
     </div>
   `;
 
   try {
-    const resp = await fetch("/api/auth/users", { headers: getAuthHeaders() });
+    const resp = await fetch("/api/admin/users", { headers: getAuthHeaders() });
     const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error || "Không tải được danh sách tài khoản.");
+    if (!resp.ok) {
+      document.getElementById("adminUsersContainer").innerHTML =
+        `<div style="color:#b91c1c; font-weight:700;">${data.error || "Không thể tải danh sách tài khoản."}</div>`;
+      return;
+    }
 
-    const pending = data.pendingRequests || [];
+    const pending = data.pending || [];
     const users = data.users || [];
-    const logs = data.auditLogs || [];
 
     const pendingHtml = pending.length === 0
-      ? `<tr><td colspan="8" style="color:#64748b; padding:14px;">Không có yêu cầu tạo tài khoản nào đang chờ duyệt.</td></tr>`
-      : pending.map(p => `
-          <tr>
-            <td class="fw-bold">${p.fullName}</td>
-            <td>${p.empCode}</td>
-            <td>${p.department}</td>
-            <td>${p.memberRole}</td>
-            <td>${p.area}</td>
-            <td class="fw-bold val-blue">${p.username}</td>
-            <td class="text-left" style="font-size:12px;">
-              <label style="display:block;"><input type="checkbox" id="p_q1_${p.id}" /> Quyền 1: Nhập manual</label>
-              <label style="display:block;"><input type="checkbox" id="p_q2_${p.id}" /> Quyền 2: Nhập Excel mới</label>
-              <label style="display:block;"><input type="checkbox" id="p_q3_${p.id}" /> Quyền 3: Sửa dữ liệu cũ</label>
-            </td>
-            <td>
-              <button class="btn btn-save" style="padding:5px 10px; font-size:12px;" onclick="reviewPendingUser('${p.id}', 'approve')">Phê duyệt</button>
-              <button class="btn btn-cancel" style="padding:5px 10px; font-size:12px;" onclick="reviewPendingUser('${p.id}', 'reject')">Từ chối</button>
-            </td>
-          </tr>
-        `).join("");
-
-    const usersHtml = users.map(u => {
-      const isMe = u.isSuperAdmin;
-      return `
-        <tr>
-          <td class="fw-bold text-left">${u.fullName} ${isMe ? "<span style='color:#d97706;'>(Admin tối thượng)</span>" : ""}</td>
-          <td>${u.empCode}</td>
-          <td>${u.department} / ${u.memberRole} / ${u.area}</td>
-          <td class="fw-bold">${u.username}</td>
-          <td><input type="checkbox" id="u_q1_${u.id}" ${u.permissions.canManualInput ? "checked" : ""} ${isMe ? "disabled" : ""} /></td>
-          <td><input type="checkbox" id="u_q2_${u.id}" ${u.permissions.canImportNewExcel ? "checked" : ""} ${isMe ? "disabled" : ""} /></td>
-          <td><input type="checkbox" id="u_q3_${u.id}" ${u.permissions.canEditOldData ? "checked" : ""} ${isMe ? "disabled" : ""} /></td>
-          <td>
-            ${isMe ? "-" : `<button class="btn btn-ok" style="padding:5px 10px; font-size:12px;" onclick="saveUserPermissions('${u.id}')">Lưu quyền</button>`}
-          </td>
-        </tr>
+      ? `<div style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; color:#64748b;">Không có tài khoản nào đang chờ phê duyệt.</div>`
+      : `
+        <div class="table-wrap">
+          <table class="po-detail-table">
+            <thead>
+              <tr>
+                <th>Họ tên</th>
+                <th>Mã NV</th>
+                <th>Username</th>
+                <th>Bộ phận</th>
+                <th>Thành viên</th>
+                <th>Khu vực</th>
+                <th>Ngày đăng ký</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${pending.map(u => `
+                <tr>
+                  <td class="fw-bold">${u.fullName}</td>
+                  <td>${u.empCode}</td>
+                  <td class="fw-bold">${u.username}</td>
+                  <td>${u.department}</td>
+                  <td>${u.memberRole}</td>
+                  <td>${u.area}</td>
+                  <td>${(u.createdAt || "").slice(0, 10)}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-save" style="padding:5px 10px; font-size:12px;" onclick="approvePendingUser('${u.id}')">Phê duyệt</button>
+                    <button class="btn btn-cancel" style="padding:5px 10px; font-size:12px;" onclick="rejectPendingUser('${u.id}')">Từ chối</button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
       `;
-    }).join("");
 
-    const logsHtml = logs.slice(0, 15).map(l => `
-      <tr>
-        <td>${new Date(l.time).toLocaleString("vi-VN")}</td>
-        <td class="fw-bold">${l.actor}</td>
-        <td>${l.action}</td>
-        <td class="text-left">${l.detail}</td>
-      </tr>
-    `).join("");
-
-    document.getElementById("adminContentArea").innerHTML = `
-      <div style="font-size:16px; font-weight:800; color:#1e3a8a; margin:10px 0 8px 0;">1. Yêu cầu tạo tài khoản chờ phê duyệt (${pending.length})</div>
-      <div class="table-wrap" style="margin-bottom:20px;">
-        <table class="po-detail-table">
-          <thead>
-            <tr>
-              <th>Họ và tên</th><th>Mã NV</th><th>Bộ phận</th><th>Thành viên</th>
-              <th>Khu vực</th><th>Tên đăng nhập</th><th>Cấp quyền khi duyệt</th><th>Thao tác</th>
-            </tr>
-          </thead>
-          <tbody>${pendingHtml}</tbody>
-        </table>
-      </div>
-
-      <div style="font-size:16px; font-weight:800; color:#1e3a8a; margin:10px 0 8px 0;">2. Danh sách tài khoản đang hoạt động (${users.length})</div>
-      <div class="table-wrap" style="margin-bottom:20px;">
-        <table class="po-detail-table">
-          <thead>
-            <tr>
-              <th>Họ và tên</th><th>Mã NV</th><th>Bộ phận / Vai trò / Khu vực</th><th>Tên đăng nhập</th>
-              <th>Quyền 1 (Manual)</th><th>Quyền 2 (Excel mới)</th><th>Quyền 3 (Sửa dữ liệu cũ)</th><th>Cập nhật</th>
-            </tr>
-          </thead>
-          <tbody>${usersHtml}</tbody>
-        </table>
-      </div>
-
-      <div style="font-size:16px; font-weight:800; color:#1e3a8a; margin:10px 0 8px 0;">3. Nhật ký hoạt động gần đây</div>
+    const usersHtml = `
       <div class="table-wrap">
         <table class="po-detail-table">
           <thead>
-            <tr><th>Thời gian</th><th>Tài khoản</th><th>Hành động</th><th>Chi tiết</th></tr>
+            <tr>
+              <th>Họ tên</th>
+              <th>Mã NV</th>
+              <th>Username</th>
+              <th>Bộ phận / Khu vực</th>
+              <th>Nhập tay</th>
+              <th>Import Excel mới</th>
+              <th>Sửa dữ liệu cũ</th>
+              <th>Lưu</th>
+            </tr>
           </thead>
-          <tbody>${logsHtml || `<tr><td colspan="4">Chưa có nhật ký</td></tr>`}</tbody>
+          <tbody>
+            ${users.map(u => {
+              const p = u.permissions || {};
+              const dis = u.isSuperAdmin ? "disabled" : "";
+              return `
+                <tr>
+                  <td class="fw-bold text-left">${u.fullName} ${u.isSuperAdmin ? "👑" : ""}</td>
+                  <td>${u.empCode}</td>
+                  <td class="fw-bold">${u.username}</td>
+                  <td>${u.department} - ${u.area}</td>
+                  <td><input type="checkbox" id="perm_man_${u.id}" ${p.canManualInput ? "checked" : ""} ${dis} /></td>
+                  <td><input type="checkbox" id="perm_imp_${u.id}" ${p.canImportNewExcel ? "checked" : ""} ${dis} /></td>
+                  <td><input type="checkbox" id="perm_edt_${u.id}" ${p.canEditOldData ? "checked" : ""} ${dis} /></td>
+                  <td>
+                    ${u.isSuperAdmin
+                      ? `<span style="font-size:12px; color:#92400e; font-weight:700;">Toàn quyền</span>`
+                      : `<button class="btn btn-ok" style="padding:5px 12px; font-size:12px; min-width:auto;" onclick="saveUserPermissions('${u.id}')">Lưu quyền</button>`
+                    }
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
         </table>
       </div>
     `;
+
+    document.getElementById("adminUsersContainer").innerHTML = `
+      <div style="margin-bottom:22px;">
+        <div style="font-size:16px; font-weight:800; color:#b45309; margin-bottom:8px;">⏳ Tài khoản chờ phê duyệt (${pending.length})</div>
+        ${pendingHtml}
+      </div>
+      <div>
+        <div style="font-size:16px; font-weight:800; color:#1e3a8a; margin-bottom:8px;">👥 Danh sách tài khoản & Phân quyền (${users.length})</div>
+        ${usersHtml}
+      </div>
+    `;
   } catch (err) {
-    document.getElementById("adminContentArea").innerHTML = `<div style="color:#dc2626;">${err.message}</div>`;
+    document.getElementById("adminUsersContainer").innerHTML =
+      `<div style="color:#b91c1c; font-weight:700;">Lỗi kết nối server: ${err.message}</div>`;
   }
 }
 
-async function reviewPendingUser(requestId, action) {
+async function approvePendingUser(id) {
+  const resp = await fetch(`/api/admin/users/${encodeURIComponent(id)}/approve`, {
+    method: "POST",
+    headers: getAuthHeaders()
+  });
+  if (resp.ok) renderTabAdmin();
+}
+
+async function rejectPendingUser(id) {
+  const resp = await fetch(`/api/admin/users/${encodeURIComponent(id)}/reject`, {
+    method: "POST",
+    headers: getAuthHeaders()
+  });
+  if (resp.ok) renderTabAdmin();
+}
+
+async function saveUserPermissions(id) {
   const permissions = {
-    canManualInput: Boolean(document.getElementById(`p_q1_${requestId}`)?.checked),
-    canImportNewExcel: Boolean(document.getElementById(`p_q2_${requestId}`)?.checked),
-    canEditOldData: Boolean(document.getElementById(`p_q3_${requestId}`)?.checked)
+    canManualInput: Boolean(document.getElementById(`perm_man_${id}`)?.checked),
+    canImportNewExcel: Boolean(document.getElementById(`perm_imp_${id}`)?.checked),
+    canEditOldData: Boolean(document.getElementById(`perm_edt_${id}`)?.checked)
   };
-  try {
-    const resp = await fetch("/api/auth/approve", {
-      method: "POST",
-      headers: getAuthHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ requestId, action, permissions })
-    });
-    const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error || "Thao tác thất bại");
-    renderTabAdmin();
-  } catch (err) {
-    alert(err.message);
-  }
+  const resp = await fetch(`/api/admin/users/${encodeURIComponent(id)}/permissions`, {
+    method: "PUT",
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ permissions })
+  });
+  if (resp.ok) renderTabAdmin();
 }
 
-async function saveUserPermissions(userId) {
-  const permissions = {
-    canManualInput: Boolean(document.getElementById(`u_q1_${userId}`)?.checked),
-    canImportNewExcel: Boolean(document.getElementById(`u_q2_${userId}`)?.checked),
-    canEditOldData: Boolean(document.getElementById(`u_q3_${userId}`)?.checked)
-  };
-  try {
-    const resp = await fetch("/api/auth/permissions", {
-      method: "POST",
-      headers: getAuthHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ userId, permissions })
-    });
-    const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error || "Lưu quyền thất bại");
-    alert(`Đã cập nhật quyền thành công cho ${data.user.username}!`);
-    renderTabAdmin();
-  } catch (err) {
-    alert(err.message);
-  }
-}
-
+/* =========================================================================
+   MENU BÁNH RĂNG (ĐỔI MK / QUÊN MK / QUYỀN TÀI KHOẢN / LỊCH SỬ)
+   ========================================================================= */
 const DATA_HISTORY_STORAGE_KEY = "SR_SUB_DATA_HISTORY_LOG";
 
-function readLocalDataHistory() {
+function appendDataHistoryLog(actionType, detail, extra = "") {
   try {
     const raw = localStorage.getItem(DATA_HISTORY_STORAGE_KEY);
-    const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr : [];
-  } catch (_) {
-    return [];
-  }
+    const list = raw ? JSON.parse(raw) : [];
+    const actor = CURRENT_USER
+      ? `${CURRENT_USER.fullName || CURRENT_USER.username} (${CURRENT_USER.username})`
+      : "Chế độ View";
+    list.unshift({
+      time: new Date().toLocaleString("vi-VN"),
+      actor,
+      actionType,
+      detail,
+      extra
+    });
+    localStorage.setItem(DATA_HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 200)));
+  } catch (_) {}
 }
 
-function appendDataHistoryLog(actionType, summaryText, detailText = "") {
-  const entry = {
-    id: "hist_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    time: new Date().toISOString(),
-    actor: CURRENT_USER ? `${CURRENT_USER.fullName} (${CURRENT_USER.username})` : "Chế độ View",
-    actionType, // "NHẬP DỮ LIỆU" | "THÊM DỮ LIỆU" | "CẬP NHẬT DỮ LIỆU" | "XÓA DỮ LIỆU"
-    summary: summaryText,
-    detail: detailText
-  };
-
-  const current = readLocalDataHistory();
-  current.unshift(entry);
-  localStorage.setItem(DATA_HISTORY_STORAGE_KEY, JSON.stringify(current.slice(0, 300)));
-
-  if (isServerMode && CURRENT_USER) {
-    fetch("/api/history", {
-      method: "POST",
-      headers: getAuthHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(entry)
-    }).catch(() => {});
+function getDataHistoryLogs() {
+  try {
+    const raw = localStorage.getItem(DATA_HISTORY_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (_) {
+    return [];
   }
 }
 
@@ -4440,648 +5495,344 @@ function toggleGearMenu(event) {
   dd.classList.toggle("open");
 }
 
-document.addEventListener("click", (e) => {
-  const wrap = document.getElementById("gearMenuWrap");
+function closeGearMenu() {
   const dd = document.getElementById("gearDropdown");
-  if (dd && wrap && !wrap.contains(e.target)) {
-    dd.classList.remove("open");
+  if (dd) dd.classList.remove("open");
+}
+
+document.addEventListener("click", function(e) {
+  const wrap = document.getElementById("gearMenuWrap");
+  if (wrap && !wrap.contains(e.target)) {
+    closeGearMenu();
   }
 });
+
+function openUtilityModal(title, bodyHtml, maxWidth = "780px") {
+  const backdrop = document.getElementById("utilityModalBackdrop");
+  const box = document.getElementById("utilityModalBox");
+  const titleEl = document.getElementById("utilityModalTitle");
+  const bodyEl = document.getElementById("utilityModalBody");
+  if (!backdrop || !bodyEl) return;
+  if (box) box.style.maxWidth = maxWidth;
+  if (titleEl) titleEl.textContent = title;
+  bodyEl.innerHTML = bodyHtml;
+  backdrop.style.display = "flex";
+}
 
 function closeUtilityModal() {
   const backdrop = document.getElementById("utilityModalBackdrop");
   if (backdrop) backdrop.style.display = "none";
 }
 
-async function openGearAction(actionKey) {
-  const dd = document.getElementById("gearDropdown");
-  if (dd) dd.classList.remove("open");
+function openGearAction(action) {
+  closeGearMenu();
 
-  if (actionKey === "change_password") {
+  if (action === "change_password") {
     if (!CURRENT_USER) {
-      openAuthModal("login");
+      openUtilityModal(
+        "🔑 ĐỔI MẬT KHẨU",
+        `<div style="padding:12px; background:#fef3c7; color:#92400e; border-radius:8px; font-weight:700;">
+          Vui lòng đăng nhập tài khoản User trước khi đổi mật khẩu.
+        </div>`
+      );
       return;
     }
     openAuthModal("change_password");
     return;
   }
 
-  const backdrop = document.getElementById("utilityModalBackdrop");
-  const titleEl = document.getElementById("utilityModalTitle");
-  const bodyEl = document.getElementById("utilityModalBody");
-  if (!backdrop || !titleEl || !bodyEl) return;
-
-  if (actionKey === "forgot_password") {
-    titleEl.textContent = "QUÊN MẬT KHẨU";
-    bodyEl.innerHTML = `
-      <p style="font-size:13px; color:#475569; margin-bottom:12px;">
-        Nhập <b>Tên đăng nhập</b> và <b>Mã nhân viên</b> để gửi yêu cầu hỗ trợ đặt lại mật khẩu tới Admin tối thượng (<b>mr.cuong</b>).
-      </p>
-      <form onsubmit="submitForgotPasswordRequest(event)">
-        <div class="auth-form-grid">
-          <div class="auth-field">
-            <label for="fpUsername">Tên đăng nhập *</label>
-            <input type="text" id="fpUsername" required placeholder="VD: support1" />
+  if (action === "forgot_password") {
+    openUtilityModal(
+      "❓ QUÊN MẬT KHẨU",
+      `
+        <div style="text-align:left; line-height:1.65; color:#1e293b; font-size:14px;">
+          <p style="margin-bottom:10px;">
+            Nếu bạn quên mật khẩu tài khoản hệ thống <b>SX Sub - SR Tech Vina</b>, vui lòng liên hệ quản trị viên hệ thống (<b>Admin</b>) để được cấp lại hoặc đặt lại mật khẩu.
+          </p>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:14px;">
+            <div>• <b>Người tạo hệ thống:</b> Mr.Cường SX SUB</div>
+            <div>• <b>Tài khoản quản trị:</b> Admin hệ thống SX SUB</div>
+            <div>• <b>Thông tin cần cung cấp:</b> Họ và tên, Mã nhân viên, Tên đăng nhập.</div>
           </div>
-          <div class="auth-field">
-            <label for="fpEmpCode">Mã nhân viên *</label>
-            <input type="text" id="fpEmpCode" required placeholder="VD: SUP001" />
-          </div>
-          <div class="auth-field full">
-            <label for="fpNote">Ghi chú thêm</label>
-            <input type="text" id="fpNote" placeholder="VD: Quên mật khẩu ca sáng..." />
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn btn-ok" onclick="closeUtilityModal(); openAuthModal('login');">Quay lại đăng nhập</button>
           </div>
         </div>
-        <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
-          <button type="button" class="btn btn-cancel" onclick="closeUtilityModal()">Đóng</button>
-          <button type="submit" class="btn btn-ok">Gửi yêu cầu</button>
-        </div>
-        <div id="fpFeedback" class="auth-alert"></div>
-      </form>
-    `;
-    backdrop.style.display = "flex";
+      `,
+      "540px"
+    );
     return;
   }
 
-  if (actionKey === "account_permissions") {
-    titleEl.textContent = "QUYỀN CỦA TÀI KHOẢN";
+  if (action === "account_permissions") {
     if (!CURRENT_USER) {
-      bodyEl.innerHTML = `
-        <div style="padding:14px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:8px; color:#115e59; font-weight:700;">
-          Bạn đang ở chế độ <b>View (Chỉ xem)</b>: Chỉ được xem báo cáo, biểu đồ và tiêu chuẩn; không có quyền nhập, sửa hoặc xóa dữ liệu.
-        </div>
-        <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
-          <button type="button" class="btn btn-ok" onclick="closeUtilityModal(); openAuthModal('login');">Đăng nhập User</button>
-        </div>
-      `;
-    } else {
-      const p = CURRENT_USER.permissions || {};
-      const isAdmin = Boolean(CURRENT_USER.isSuperAdmin);
-      const q1 = isAdmin || Boolean(p.canManualInput);
-      const q2 = isAdmin || Boolean(p.canImportNewExcel);
-      const q3 = isAdmin || Boolean(p.canEditOldData);
-
-      bodyEl.innerHTML = `
-        <div style="margin-bottom:12px; font-size:14px; line-height:1.6;">
-          <div><b>Họ và tên:</b> ${CURRENT_USER.fullName} (${CURRENT_USER.username})</div>
-          <div><b>Mã nhân viên:</b> ${CURRENT_USER.empCode || "-"} | <b>Bộ phận:</b> ${CURRENT_USER.department || "-"} | <b>Khu vực:</b> ${CURRENT_USER.area || "-"}</div>
-          <div><b>Vai trò hệ thống:</b> ${isAdmin ? "Admin tối thượng" : "Người dùng (User)"}</div>
-        </div>
-        <div class="table-wrap">
-          <table class="po-detail-table">
-            <thead>
-              <tr>
-                <th>Quyền hạn</th>
-                <th>Mô tả</th>
-                <th>Trạng thái</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="fw-bold text-left">Quyền 1: Nhập dữ liệu manual</td>
-                <td class="text-left">Nhập/thêm dữ liệu Ranking & KPI trực tiếp theo ngày</td>
-                <td class="fw-bold ${q1 ? "val-green" : "val-red"}">${q1 ? "✔ Đã cấp" : "✖ Chưa cấp"}</td>
-              </tr>
-              <tr>
-                <td class="fw-bold text-left">Quyền 2: Nhập Excel nội dung mới</td>
-                <td class="text-left">Tải file Excel tổng / từng mục / KPI / Tiêu chuẩn QLSX</td>
-                <td class="fw-bold ${q2 ? "val-green" : "val-red"}">${q2 ? "✔ Đã cấp" : "✖ Chưa cấp"}</td>
-              </tr>
-              <tr>
-                <td class="fw-bold text-left">Quyền 3: Sửa dữ liệu cũ</td>
-                <td class="text-left">Chỉnh sửa hoặc ghi đè dữ liệu đã tồn tại trước đó</td>
-                <td class="fw-bold ${q3 ? "val-green" : "val-red"}">${q3 ? "✔ Đã cấp" : "✖ Chưa cấp"}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      `;
+      openUtilityModal(
+        "🛡️ QUYỀN CỦA TÀI KHOẢN",
+        `
+          <div style="text-align:left; font-size:14px; line-height:1.6;">
+            <div style="margin-bottom:10px; font-weight:800; color:#0f766e;">Chế độ hiện tại: View (Chỉ xem)</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              <span style="padding:4px 10px; border-radius:6px; background:#f1f5f9; color:#64748b; font-weight:700;">✕ Nhập tay: Không</span>
+              <span style="padding:4px 10px; border-radius:6px; background:#f1f5f9; color:#64748b; font-weight:700;">✕ Import Excel mới: Không</span>
+              <span style="padding:4px 10px; border-radius:6px; background:#f1f5f9; color:#64748b; font-weight:700;">✕ Sửa dữ liệu cũ: Không</span>
+            </div>
+            <button type="button" class="btn btn-ok" onclick="closeUtilityModal(); openAuthModal('login');">Đăng nhập tài khoản User</button>
+          </div>
+        `,
+        "560px"
+      );
+      return;
     }
-    backdrop.style.display = "flex";
+
+    const p = CURRENT_USER.permissions || {};
+    const isAdmin = Boolean(CURRENT_USER.isSuperAdmin);
+    const tag = (ok, label) => ok
+      ? `<span style="padding:5px 10px; border-radius:6px; background:#dcfce7; color:#15803d; font-weight:700; font-size:12px;">✓ ${label}: Được cấp</span>`
+      : `<span style="padding:5px 10px; border-radius:6px; background:#f1f5f9; color:#64748b; font-weight:700; font-size:12px;">✕ ${label}: Chưa cấp</span>`;
+
+    openUtilityModal(
+      "🛡️ QUYỀN CỦA TÀI KHOẢN",
+      `
+        <div style="text-align:left; font-size:14px; line-height:1.65;">
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px;">
+            <div><b>Họ và tên:</b> ${CURRENT_USER.fullName || "-"}</div>
+            <div><b>Tên đăng nhập:</b> ${CURRENT_USER.username || "-"}</div>
+            <div><b>Mã nhân viên:</b> ${CURRENT_USER.empCode || "-"}</div>
+            <div><b>Bộ phận / Thành viên / Khu vực:</b> ${CURRENT_USER.department || "-"} / ${CURRENT_USER.memberRole || "-"} / ${CURRENT_USER.area || "-"}</div>
+            <div><b>Vai trò:</b> ${isAdmin ? "👑 Admin (Toàn quyền)" : "👤 User"}</div>
+          </div>
+          <div style="font-weight:800; margin-bottom:8px; color:#1e3a8a;">Chi tiết quyền thao tác dữ liệu:</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${tag(isAdmin || p.canManualInput, "Nhập tay")}
+            ${tag(isAdmin || p.canImportNewExcel, "Import Excel mới")}
+            ${tag(isAdmin || p.canEditOldData, "Sửa dữ liệu cũ")}
+          </div>
+        </div>
+      `,
+      "600px"
+    );
     return;
   }
 
-  if (actionKey === "history") {
-    titleEl.textContent = "LỊCH SỬ CẬP NHẬT DỮ LIỆU";
-    const canClearHistory = Boolean(CURRENT_USER && CURRENT_USER.isSuperAdmin);
-    let logs = readLocalDataHistory();
-    if (isServerMode) {
-      try {
-        const resp = await fetch("/api/history", { headers: getAuthHeaders() });
-        if (resp.ok) {
-          const data = await resp.json();
-          if (Array.isArray(data.logs)) logs = data.logs;
-        }
-      } catch (_) {}
-    }
-
-    const rowsHtml = logs.length === 0
-      ? `<tr><td colspan="5" style="padding:18px; color:#64748b;">Chưa có lịch sử nhập, thêm, cập nhật hoặc xóa dữ liệu nào.</td></tr>`
-      : logs.map(item => `
+  if (action === "history") {
+    const localLogs = getDataHistoryLogs();
+    const rowsHtml = localLogs.length === 0
+      ? `<tr><td colspan="4" style="padding:16px; color:#64748b;">Chưa có lịch sử thêm/sửa dữ liệu nào được ghi nhận.</td></tr>`
+      : localLogs.map(item => `
           <tr>
-            <td style="white-space:nowrap;">${new Date(item.time).toLocaleString("vi-VN")}</td>
-            <td class="fw-bold">${item.actor || "-"}</td>
-            <td class="fw-bold val-blue">${item.actionType || "UPDATE"}</td>
-            <td class="text-left fw-bold">${item.summary || ""}</td>
-            <td class="text-left">${item.detail || ""}</td>
+            <td style="white-space:nowrap; font-size:12px;">${item.time || ""}</td>
+            <td class="fw-bold" style="font-size:12px;">${item.actor || ""}</td>
+            <td style="font-size:12px;"><span style="padding:2px 8px; border-radius:999px; background:#eff6ff; color:#1d4ed8; font-weight:700;">${item.actionType || ""}</span></td>
+            <td class="text-left" style="font-size:12px;">${item.detail || ""} ${item.extra ? `<span style="color:#64748b;">(${item.extra})</span>` : ""}</td>
           </tr>
         `).join("");
 
-    const adminToolbarHtml = canClearHistory
-      ? `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
-          <span style="font-size:12px; color:#15803d; font-weight:700;">👑 Quyền Admin tối thượng: Có thể xóa lịch sử (hệ thống vẫn lưu vết xóa trong Nhật ký Admin).</span>
-          <button type="button" class="btn btn-cancel" style="background:#dc2626; padding:6px 12px; font-size:12px;" onclick="clearAllDataHistory()">🗑 Xóa lịch sử</button>
-        </div>
+    openUtilityModal(
+      "📜 LỊCH SỬ THÊM / SỬA DỮ LIỆU",
       `
-      : `
-        <div style="margin-bottom:10px; font-size:12px; color:#64748b; font-weight:700;">
-          🔒 Chỉ Admin tối thượng mới có quyền xóa lịch sử cập nhật dữ liệu.
+        <div style="text-align:left;">
+          <div style="font-size:13px; color:#475569; margin-bottom:10px;">
+            Theo dõi các thao tác thêm mới, import Excel và chỉnh sửa dữ liệu trên hệ thống.
+          </div>
+          <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
+            <table class="po-detail-table">
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Người thực hiện</th>
+                  <th>Loại thao tác</th>
+                  <th>Nội dung thay đổi</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
         </div>
-      `;
-
-    bodyEl.innerHTML = `
-      ${adminToolbarHtml}
-      <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
-        <table class="po-detail-table">
-          <thead>
-            <tr>
-              <th>Thời gian</th>
-              <th>Người thao tác</th>
-              <th>Loại thao tác</th>
-              <th>Tóm tắt</th>
-              <th>Chi tiết</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </div>
-    `;
-    backdrop.style.display = "flex";
+      `,
+      "820px"
+    );
   }
 }
 
-async function clearAllDataHistory() {
-  if (!CURRENT_USER || !CURRENT_USER.isSuperAdmin) {
-    alert("Chỉ Admin tối thượng mới có quyền xóa lịch sử!");
-    return;
-  }
-  const okConfirm = confirm("Bạn có chắc muốn xóa toàn bộ lịch sử cập nhật dữ liệu không? (Hệ thống vẫn lưu vết hành động xóa trong Nhật ký Admin)");
-  if (!okConfirm) return;
-
-  try {
-    if (isServerMode) {
-      const resp = await fetch("/api/history", {
-        method: "DELETE",
-        headers: getAuthHeaders()
-      });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) throw new Error(data.error || "Không xóa được lịch sử trên server.");
-    }
-    localStorage.removeItem(DATA_HISTORY_STORAGE_KEY);
-    openGearAction("history");
-  } catch (err) {
-    alert("Lỗi xóa lịch sử: " + err.message);
-  }
-}
-
-async function submitForgotPasswordRequest(e) {
-  e.preventDefault();
-  const fb = document.getElementById("fpFeedback");
-  const username = document.getElementById("fpUsername").value.trim();
-  const empCode = document.getElementById("fpEmpCode").value.trim();
-  const note = document.getElementById("fpNote").value.trim();
-
-  try {
-    const resp = await fetch("/api/auth/forgot-password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, empCode, note })
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(data.error || "Không gửi được yêu cầu.");
-    if (fb) {
-      fb.style.display = "block";
-      fb.style.background = "#dcfce7";
-      fb.style.color = "#15803d";
-      fb.textContent = data.message || "Đã gửi yêu cầu đặt lại mật khẩu tới Admin!";
-    }
-    e.target.reset();
-  } catch (err) {
-    if (fb) {
-      fb.style.display = "block";
-      fb.style.background = "#fee2e2";
-      fb.style.color = "#b91c1c";
-      fb.textContent = err.message;
-    }
-  }
-}
-initApp();
-</script>
-
-<style>
-  .i18n-tab-bar {
-   margin-left: auto;   /* Đẩy cụm VI / KO sát sang mép phải của thanh tab */
-   align-self: center;  /* Luôn nằm chính giữa chiều dọc thanh tab ở mọi màn hình */
-   display: inline-flex;
-   align-items: center;
-   gap: 4px;
-  }
-
-  .i18n-lang-tab {
-    padding: 4px 10px;
-    font-size: 12px;
-    font-weight: 700;
-    border-radius: 4px;
-    border: 1px solid #cbd5e1;
-    background: #f8fafc;
-    color: #334155;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .i18n-lang-tab:hover {
-    border-color: #64748b;
-    background: #f1f5f9;
-  }
-
-  .i18n-lang-tab.is-active {
-    background: #1d4ed8;
-    border-color: #1d4ed8;
-    color: #ffffff;
-    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
-  }
-</style>
-<script>
+/* =========================================================================
+   HỖ TRỢ ĐA NGÔN NGỮ (VI / KO)
+   ========================================================================= */
 (function () {
-  const STORAGE_KEY = "sr_sub_ui_lang";
+  const STORAGE_KEY = "SR_SUB_UI_LANG";
+  let currentLang = localStorage.getItem(STORAGE_KEY) || "vi";
+  if (currentLang !== "vi" && currentLang !== "ko") currentLang = "vi";
 
-  // 1. Từ điển Việt -> Hàn chuẩn thuật ngữ nhà máy (bổ sung thêm cụm từ của app tại đây)
-  const DICT_VI_TO_KO = {
-    "Ngôn ngữ": "언어",
-    "Ngôn ngữ:": "언어:",
-    "HỆ THỐNG QUẢN LÝ SẢN XUẤT SUB - SR TECH VINA": "SUB 생산 관리 시스템 - SR TECH VINA",
+  const EXACT_KO = {
+    "HỆ THỐNG QUẢN LÝ SẢN XUẤT SUB - SR TECH VINA": "SUB 생산관리 시스템 - SR TECH VINA",
     "RANKING SX SUB": "SUB 생산 랭킹",
     "KPI SX SUB": "SUB 생산 KPI",
-    "OTHER": "기타 (OTHER)",
-    "OTHER - TIÊU CHUẨN QLSX": "기타 - 생산관리 표준",
-    "Tiêu chuẩn QLSX": "생산관리 표준",
-    "Sơ đồ vận hành QLSX": "생산관리 운영 조직도",
-    "Tiêu chuẩn quản lý": "관리 표준",
-    "Hiện tại": "현황",
-    "Tổ trưởng": "조장",
-    "Trưởng ca / Chủ nhiệm": "반장 / 주임",
-    "Tiêu chuẩn Line": "라인 표준",
+    "NHÂN LỰC/KẾ HOẠCH": "인력/계획",
+    "TỔNG QUAN": "종합",
+    "PHÂN BỔ NHÓM NHÂN LỰC": "인력 그룹 배분",
+    "NHÂN LỰC SẢN XUẤT": "생산 인력",
+    "KẾ HOẠCH": "계획",
+    "OTHER": "기타",
     "NHẬP DỮ LIỆU": "데이터 입력",
-    "NHẬP DỮ LIỆU SẢN XUẤT": "생산 데이터 입력",
-    "Quyền 1: Nhập dữ liệu manual": "권한 1: 수동 데이터 입력",
-    "Quyền 2: Nhập Excel nội dung mới": "권한 2: 신규 Excel 등록",
-    "Quyền 3: Sửa dữ liệu cũ": "권한 3: 기존 데이터 수정",
-    "Quyền 1: Nhập manual": "권한 1: 수동 입력",
-    "Quyền 2: Nhập Excel mới": "권한 2: 신규 Excel",
-    "Quyền 3: Sửa dữ liệu cũ": "권한 3: 기존 데이터 수정",
-    "Nhập dữ liệu manual": "수동 데이터 입력",
-    "Nhập Excel nội dung mới": "신규 Excel 등록",
-    "Sửa dữ liệu cũ": "기존 데이터 수정",
-    "Tùy chọn hệ thống": "시스템 옵션",
-    "Quên mật khẩu": "비밀번호 찾기",
-    "Quyền của tài khoản": "계정 권한",
-    "Lịch sử": "이력",
-    "LỊCH SỬ CẬP NHẬT DỮ LIỆU": "데이터 업데이트 이력",
-    "Người thao tác": "작업자",
-    "Loại thao tác": "작업 유형",
-    "Tóm tắt": "요약",
-    "Chi tiết": "상세",
-    "Chỉ Admin tối thượng mới có quyền xóa lịch sử cập nhật dữ liệu.": "최고 관리자만 데이터 업데이트 이력을 삭제할 수 있습니다.",
-    "Xóa lịch sử": "이력 삭제",
-
-    // Biểu đồ & bộ lọc
-    "Chế độ xem:": "보기 모드:",
-    "Chế độ xem": "보기 모드",
-    "TỔNG QUAN": "전체 개요",
-    "Tổng quan": "전체 개요",
-    "THEO NĂM": "연도별",
-    "THEO THÁNG": "월별",
-    "THEO TUẦN": "주별",
-    "THEO NGÀY": "일별",
-    "Từ ngày:": "시작일:",
-    "Đến ngày:": "종료일:",
-    "Từ ngày": "시작일",
-    "Đến ngày": "종료일",
-    "BIỂU ĐỒ ĐƯỜNG": "선 그래프",
-    "Biểu đồ đường": "선 그래프",
-    "Click vào biểu đồ để xem bảng thống kê chi tiết": "상세 통계표를 보려면 그래프를 클릭하세요",
-    "Click để xem bảng tổng hợp chi tiết": "상세 요약표를 보려면 클릭하세요",
-    "CHỈ SỐ": "지표",
-    "Chỉ số": "지표",
-    "CHI TIẾT TỔNG HỢP": "종합 상세",
-    "Chi tiết tổng hợp": "종합 상세",
-    "Mốc thời gian": "기간",
-    "TRẠNG THÁI CHỈ SỐ": "지표 상태",
-    "CHỈ SỐ OK": "정상 지표",
-
-    // Sơ đồ tổ chức & mô tả cải tiến
-    "TRƯỚC": "개선 전",
-    "SAU": "개선 후",
-    "Trước": "개선 전",
-    "Sau": "개선 후",
-    "TRƯỞNG PHÒNG SX": "생산부장",
-    "Trưởng phòng SX": "생산부장",
-    "Trưởng phòng": "생산부장",
-    "Phó phòng ca A": "A조 차장",
-    "Phó phòng ca B": "B조 차장",
-    "Phó phòng": "차장",
-    "Chủ Nhiệm": "주임",
-    "Chủ nhiệm": "주임",
-    "Trưởng Ca": "반장",
-    "Trưởng ca": "반장",
-    "Cắt giảm 1 bậc (Chủ nhiệm + Trưởng ca)": "1단계 축소 (주임 + 반장)",
-    "Cắt giảm 1 bậc": "1단계 축소",
-    "Cấp quản lý (Trước)": "관리 직급 (개선 전)",
-    "Số lượng (Trước)": "인원 (개선 전)",
-    "Cấp quản lý (Sau cải tiến)": "관리 직급 (개선 후)",
-    "Số lượng (Sau cải tiến)": "인원 (개선 후)",
-    "Mô tả sau cải tiến:": "개선 후 설명:",
-    "Cải tiến mô hình quản lý sản xuất bằng cách": "중간 관리 단계를 축소하여 생산 관리 모델을 개선하고,",
-    "bỏ đi 01 bậc quản lý trung gian": "중간 관리 1단계를 축소합니다",
-    "— gộp hai cấp": "— 기존",
-    "và": "및",
-    "trước đây thành một cấp thống nhất": "직급을 하나의 통합 직급으로 합쳐",
-    "dưới Phó phòng ca A/B, giúp rút ngắn luồng điều hành, phản hồi nhanh tại": "A/B조 차장 산하에 배치함으로써 운영 흐름을 단축하고 현장에서 빠르게 대응하며",
-    "và tinh gọn cơ cấu nhân sự quản lý.": "관리 인력 구조를 효율화합니다.",
-    "và tinh gọn cơ cấu nhân sự quản lý": "관리 인력 구조를 효율화합니다",
-    "Chào mừng bạn đến với SX Sub - SR Tech Vina": "SX Sub - SR Tech Vina에 오신 것을 환영합니다",
-    "Hệ thống theo dõi Ranking, KPI và Tiêu chuẩn Quản lý Sản xuất": "생산 랭킹, KPI 및 생산관리 표준 모니터링 시스템",
-    "Đăng nhập tài khoản để nhập/cập nhật dữ liệu sản xuất hoặc đăng ký tài khoản mới": "생산 데이터를 입력/업데이트하려면 로그인하거나 새 계정을 등록하세요",
-    "Chế độ chỉ xem báo cáo, biểu đồ và tiêu chuẩn (không tải lên hoặc tải dữ liệu về)": "보고서, 그래프 및 표준만 조회하는 모드 (업로드 및 다운로드 불가)",
-    "TÀI KHOẢN USER": "사용자 계정",
-    "ĐỔI MẬT KHẨU TÀI KHOẢN": "계정 비밀번호 변경",
-    "Đăng nhập": "로그인",
-    "Tạo tài khoản": "계정 생성",
-    "Gửi đăng ký": "가입 신청",
-    "Đổi MK": "비밀번호 변경",
-    "Đăng xuất": "로그아웃",
-    "Đăng nhập User": "사용자 로그인",
-    "Chế độ View (Chỉ xem)": "조회 모드 (보기 전용)",
-    "QUẢN TRỊ ADMIN": "관리자 페이지",
-    
-    // Tiêu chuẩn quản lý & Hiện tại
-    "Lựa chọn tiêu chuẩn": "표준 선택",
-    "TIÊU CHUẨN QUẢN LÝ CỦA TỔ TRƯỞNG": "조장 관리 표준",
-    "TIÊU CHUẨN QUẢN LÝ CỦA TRƯỞNG CA / CHỦ NHIỆM": "반장 / 주임 관리 표준",
-    "Tiêu chuẩn 1 Tổ trưởng Quản lý": "조장 1명당 관리 기준",
-    "Tiêu chuẩn 1 Trưởng ca / Chủ nhiệm Quản lý": "반장 / 주임 1명당 관리 기준",
-    "Tiêu chuẩn nhân lực và capa line vận hành": "운영 라인 인력 및 CAPA 표준",
-    "Line và Nhân Lực": "라인 및 인력",
-    "Line quản lý": "관리 라인",
-    "OP quản lý": "관리 OP",
-    "Capa/giờ": "시간당 CAPA",
-    "Capa/ca": "교대당 CAPA",
-    "Capa/Ca": "교대당 CAPA",
-    "Khu vực , Item": "구역, 품목",
-    "Khu vực": "구역",
-    "Nhân lực": "인력",
-    "Số lượng": "수량",
-    "Ca ngày": "주간",
-    "Ca Đêm": "야간",
-    "Ca đêm": "야간",
-    "Total cần": "필요 합계",
-    "Ghi chú hiện trạng:": "현황 비고:",
-    "Dữ liệu được tổng hợp trực tiếp từ sheet": "데이터는 시트에서 직접 집계되었습니다:",
-    "theo từng Khu vực/Item, Model, Process và các nhóm Ca ngày, Ca đêm, Total cần, Hiện tại, Chênh lệch và ST.": "구역/품목, 모델, 공정 및 주간, 야간, 필요 합계, 현황, 차이, ST 항목별로 집계됩니다.",
-    "Chỉ nhập từ file Excel (Không nhập tay)": "Excel 파일로만 입력 (수기 입력 불가)",
-    "Đang tải dữ liệu...": "데이터 로딩 중...",
-    "CHƯA CÓ DỮ LIỆU TIÊU CHUẨN QLSX": "생산관리 표준 데이터가 없습니다",
-    "Vui lòng vào tab": "다음 탭으로 이동해 주세요:",
-    "và tải file Excel": "그리고 Excel 파일을 업로드하세요:",
-
-    // Các từ/cụm phổ biến còn lại
+    "QUẢN TRỊ ADMIN": "관리자",
     "Hạng mục": "항목",
     "Mục tiêu": "목표",
-    "Kết quả": "실적",
-    "Hiệu suất": "효율",
-    "Tỷ lệ đạt": "달성률",
-    "Tỷ lệ lỗi": "불량률",
-    "Sản lượng": "생산량",
-    "Kế hoạch": "계획",
-    "Thực tế": "실적",
-    "Chênh lệch": "차이",
-    "Tổng cộng": "합계",
-    "Tổng": "합계",
-    "Ngày": "일별",
-    "Tuần": "주별",
-    "Tháng": "월별",
-    "Năm": "연도",
-    "Chọn ngày": "날짜 선택",
-    "Chọn tháng": "월 선택",
-    "Chọn tuần": "주 선택",
-    "Chuyền": "라인",
-    "Công đoạn": "공정",
-    "Nhân viên": "작업자",
-    "Xếp hạng": "순위",
-    "Trạng thái": "상태",
-    "Đạt": "달성",
-    "Không đạt": "미달성",
-    "Sớm ra mắt": "곧 출시 예정",
-    "Tải file Excel Tổng": "전체 Excel 파일 업로드",
-    "Tải file Dữ liệu gốc KPI": "KPI 원본 데이터 파일 업로드",
-    "Chọn ngày nhập dữ liệu": "데이터 입력일 선택",
-    "Sheet lưu trữ trong Excel": "Excel 저장 시트",
-    "Tải Excel riêng cho": "별도 Excel 업로드:",
-    "Chọn file": "파일 선택",
-    "Xuất Excel": "Excel 내보내기",
-    "Nhập Excel": "Excel 가져오기",
-    "Tải mẫu": "양식 다운로드",
+    "Tỷ lệ Đạt (Tuần)": "주간 달성률",
+    "Tỷ lệ Đạt (Năm)": "연간 달성률",
+    "Chế độ xem:": "보기 모드:",
+    "NĂM": "연간",
+    "THÁNG": "월간",
+    "TUẦN": "주간",
+    "NGÀY": "일간",
+    "Từ ngày:": "시작일:",
+    "Đến ngày:": "종료일:",
+    "Mốc thời gian": "기간",
+    "Sơ đồ vận hành QLSX": "생산관리 운영 조직도",
+    "Tiêu chuẩn quản lý": "관리 기준",
+    "Hiện tại": "현황",
+    "Tiêu chuẩn QLSX": "생산관리 기준",
+    "Tổ trưởng": "반장",
+    "Trưởng ca / Chủ nhiệm": "조장 / 주임",
+    "Tiêu chuẩn Line": "라인 기준",
     "Sửa": "수정",
-    "Xóa": "삭제",
     "Lưu": "저장",
     "Hủy": "취소",
-    "Cập nhật": "업데이트",
-    "Tìm kiếm": "검색",
-    "Lọc": "필터",
-    "Tất cả": "전체",
-    "Nhập Plan": "Plan 입력",
-    "Nhập OK": "OK 입력",
-    "Nhập NG": "NG 입력",
-    "Ghi chú": "비고"
+    "Chọn ngày nhập dữ liệu:": "데이터 입력일 선택:"
   };
 
-  // Sắp xếp khóa dài trước để ưu tiên khớp cụm từ dài
-  const SORTED_KEYS = Object.keys(DICT_VI_TO_KO).sort((a, b) => b.length - a.length);
+  const KO_EXACT_REVERSE = {};
+  Object.keys(EXACT_KO).forEach((viStr) => {
+    KO_EXACT_REVERSE[EXACT_KO[viStr]] = viStr;
+  });
 
-  const originalTextMap = new WeakMap();
-  const originalAttrMap = new WeakMap();
+  const DYNAMIC_KO_PATTERNS = [
+    { re: /^Kết quả W(\d+)$/i, toKo: (m) => `W${m[1]} 실적`, toVi: (m) => `Kết quả W${m[1]}` },
+    { re: /^Tỷ lệ Đạt W(\d+)$/i, toKo: (m) => `W${m[1]} 달성률`, toVi: (m) => `Tỷ lệ Đạt W${m[1]}` },
+    { re: /^MỤC TIÊU W(\d+)$/i, toKo: (m) => `W${m[1]} 목표`, toVi: (m) => `MỤC TIÊU W${m[1]}` },
+    { re: /^Tỷ lệ Mục tiêu W(\d+)$/i, toKo: (m) => `W${m[1]} 목표 대비율`, toVi: (m) => `Tỷ lệ Mục tiêu W${m[1]}` },
+    { re: /^Kết quả năm (\d+)$/i, toKo: (m) => `${m[1]}년 실적`, toVi: (m) => `Kết quả năm ${m[1]}` },
+    { re: /^Năm (\d+)$/i, toKo: (m) => `${m[1]}년`, toVi: (m) => `Năm ${m[1]}` },
+    { re: /^T(\d{1,2})\/(\d{4})$/i, toKo: (m) => `${m[2]}년 ${Number(m[1])}월`, toVi: (m) => `T${m[1]}/${m[2]}` },
+    { re: /^CHI TIẾT TỔNG HỢP - (.+)$/i, toKo: (m) => `종합 상세 - ${m[1]}`, toVi: (m) => `CHI TIẾT TỔNG HỢP - ${m[1]}` },
+    { re: /^BIỂU ĐỒ ĐƯỜNG (.+) - (.+)$/i, toKo: (m) => `${m[1]} 추이 그래프 - ${m[2]}`, toVi: (m) => `BIỂU ĐỒ ĐƯỜNG ${m[1]} - ${m[2]}` },
+    { re: /^Server Online \| (.+)$/i, toKo: (m) => `서버 온라인 | ${m[1]}`, toVi: (m) => `Server Online | ${m[1]}` },
+    { re: /^Online \| (.+)$/i, toKo: (m) => `온라인 | ${m[1]}`, toVi: (m) => `Online | ${m[1]}` },
+    { re: /^Đang tải dữ liệu\.\.\.$/i, toKo: () => "데이터 불러오는 중...", toVi: () => "Đang tải dữ liệu..." }
+  ];
 
-  let currentLang = localStorage.getItem(STORAGE_KEY) || "vi";
-  let isMutating = false;
-  let observerTimer = null;
+  const textNodeViMap = new WeakMap();
+  const attrViMap = new WeakMap();
 
-  function escapeRegExp(str) {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
+  function translateString(str, targetLang) {
+    if (typeof str !== "string") return str;
+    const leading = str.match(/^\s*/)[0];
+    const trailing = str.match(/\s*$/)[0];
+    const core = str.trim();
+    if (!core) return str;
 
-  function translateTextSync(rawText) {
-    if (!rawText || !rawText.trim()) return rawText;
-
-    const leading = (rawText.match(/^\s*/) || [""])[0];
-    const trailing = (rawText.match(/\s*$/) || [""])[0];
-    const core = rawText.trim();
-
-    // Khớp chính xác toàn bộ chuỗi
-    if (DICT_VI_TO_KO[core]) {
-      return leading + DICT_VI_TO_KO[core] + trailing;
-    }
-
-    // Khớp không phân biệt hoa thường
-    const lowerCore = core.toLowerCase();
-    for (const k of SORTED_KEYS) {
-      if (k.toLowerCase() === lowerCore) {
-        return leading + DICT_VI_TO_KO[k] + trailing;
+    if (targetLang === "ko") {
+      if (EXACT_KO[core]) return leading + EXACT_KO[core] + trailing;
+      for (const item of DYNAMIC_KO_PATTERNS) {
+        const match = core.match(item.re);
+        if (match) return leading + item.toKo(match) + trailing;
       }
-    }
-
-    // Thay thế cụm từ con nếu có chứa tiếng Việt
-    if (/[À-ỹ]/.test(core)) {
-      let replaced = core;
-      for (const k of SORTED_KEYS) {
-        if (!/[À-ỹ]/.test(k)) continue;
-        const regex = new RegExp(escapeRegExp(k), "gi");
-        replaced = replaced.replace(regex, DICT_VI_TO_KO[k]);
+      return str;
+    } else {
+      if (KO_EXACT_REVERSE[core]) return leading + KO_EXACT_REVERSE[core] + trailing;
+      for (const item of DYNAMIC_KO_PATTERNS) {
+        const match = core.match(item.re);
+        if (match) return leading + item.toVi(match) + trailing;
       }
-      return leading + replaced + trailing;
+      return str;
     }
-
-    return rawText;
   }
 
   function shouldSkipNode(node) {
-    const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
-    if (!el) return true;
-    return Boolean(
-      el.closest("#i18nSwitcherBox") ||
-      el.closest("script, style, noscript, textarea, select, code, pre, [data-no-i18n], [data-input-template]") ||
-      el.isContentEditable
-    );
+    if (!node || !node.parentElement) return true;
+    const tag = node.parentElement.tagName;
+    if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "TEXTAREA") return true;
+    if (node.parentElement.closest("#i18nSwitcherBox")) return true;
+    return false;
   }
 
-  function processTextNode(node, lang) {
-    if (shouldSkipNode(node)) return;
-
-    if (!originalTextMap.has(node)) {
-      originalTextMap.set(node, node.nodeValue);
+  function applyLanguageToDOM(targetLang) {
+    document.documentElement.lang = targetLang === "ko" ? "ko" : "vi";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (shouldSkipNode(node)) continue;
+      if (!textNodeViMap.has(node)) {
+        textNodeViMap.set(node, node.nodeValue);
+      }
+      const baseVi = textNodeViMap.get(node);
+      const nextVal = targetLang === "ko" ? translateString(baseVi, "ko") : baseVi;
+      if (node.nodeValue !== nextVal) {
+        node.nodeValue = nextVal;
+      }
     }
-    const viOriginal = originalTextMap.get(node);
 
-    const targetValue = lang === "vi" ? viOriginal : translateTextSync(viOriginal);
-    if (node.nodeValue !== targetValue) {
-      node.nodeValue = targetValue;
-    }
-  }
-
-  function processAttributes(el, lang) {
-    if (shouldSkipNode(el)) return;
     const attrs = ["placeholder", "title", "aria-label"];
-
-    if (!originalAttrMap.has(el)) {
-      const saved = {};
-      attrs.forEach((a) => {
-        if (el.hasAttribute(a)) saved[a] = el.getAttribute(a);
-      });
-      originalAttrMap.set(el, saved);
-    }
-
-    const saved = originalAttrMap.get(el);
-    for (const a of attrs) {
-      if (!(a in saved)) continue;
-      const viVal = saved[a];
-      const targetVal = lang === "vi" ? viVal : translateTextSync(viVal);
-      if (el.getAttribute(a) !== targetVal) {
-        el.setAttribute(a, targetVal);
-      }
-    }
-  }
-
-  function applyLanguageToRoot(root, lang) {
-    if (!root) return;
-    isMutating = true;
-    try {
-      if (root.nodeType === Node.TEXT_NODE) {
-        processTextNode(root, lang);
-        return;
-      }
-      if (root.nodeType === Node.ELEMENT_NODE) {
-        processAttributes(root, lang);
-      }
-
-      const walker = document.createTreeWalker(
-        root,
-        NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
-        null
-      );
-
-      let current;
-      while ((current = walker.nextNode())) {
-        if (current.nodeType === Node.TEXT_NODE) {
-          processTextNode(current, lang);
-        } else if (current.nodeType === Node.ELEMENT_NODE) {
-          processAttributes(current, lang);
+    document.querySelectorAll("*").forEach((el) => {
+      if (el.closest && el.closest("#i18nSwitcherBox")) return;
+      attrs.forEach((attr) => {
+        if (!el.hasAttribute(attr)) return;
+        let mapForEl = attrViMap.get(el);
+        if (!mapForEl) {
+          mapForEl = {};
+          attrViMap.set(el, mapForEl);
         }
-      }
-    } finally {
-      isMutating = false;
-    }
-  }
+        if (!(attr in mapForEl)) {
+          mapForEl[attr] = el.getAttribute(attr);
+        }
+        const baseViAttr = mapForEl[attr];
+        const nextAttr = targetLang === "ko" ? translateString(baseViAttr, "ko") : baseViAttr;
+        if (el.getAttribute(attr) !== nextAttr) {
+          el.setAttribute(attr, nextAttr);
+        }
+      });
+    });
 
-  function updateSwitcherUI(lang) {
-    const isKo = lang === "ko";
-    const tabVi = document.getElementById("i18nTabVi");
-    const tabKo = document.getElementById("i18nTabKo");
-
-    if (tabVi) {
-      tabVi.classList.toggle("is-active", !isKo);
-      tabVi.setAttribute("aria-selected", String(!isKo));
+    const btnVi = document.getElementById("i18nTabVi");
+    const btnKo = document.getElementById("i18nTabKo");
+    if (btnVi && btnKo) {
+      const isKo = targetLang === "ko";
+      btnVi.classList.toggle("is-active", !isKo);
+      btnKo.classList.toggle("is-active", isKo);
+      btnVi.setAttribute("aria-selected", String(!isKo));
+      btnKo.setAttribute("aria-selected", String(isKo));
     }
-    if (tabKo) {
-      tabKo.classList.toggle("is-active", isKo);
-      tabKo.setAttribute("aria-selected", String(isKo));
-    }
-
-    document.documentElement.setAttribute("lang", lang);
   }
 
   function setLanguage(lang) {
-    window.switchLanguageGlobal = setLanguage;
-    if (lang !== "vi" && lang !== "ko") lang = "vi";
+    if (lang !== "vi" && lang !== "ko") return;
     currentLang = lang;
-    localStorage.setItem(STORAGE_KEY, currentLang);
-    updateSwitcherUI(currentLang);
-    applyLanguageToRoot(document.body, currentLang);
+    localStorage.setItem(STORAGE_KEY, lang);
+    applyLanguageToDOM(currentLang);
   }
 
+  window.switchLanguageGlobal = setLanguage;
+
+  let scheduled = false;
   const observer = new MutationObserver(() => {
-    if (isMutating || currentLang === "vi") return;
-    clearTimeout(observerTimer);
-    observerTimer = setTimeout(() => {
-      applyLanguageToRoot(document.body, currentLang);
-    }, 50);
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      applyLanguageToDOM(currentLang);
+    });
   });
 
   function initI18n() {
-    document.querySelectorAll("#i18nSwitcherBox .i18n-lang-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const targetLang = btn.getAttribute("data-lang");
-        if (targetLang && targetLang !== currentLang) {
-          setLanguage(targetLang);
-        }
-      });
-    });
+    const btnVi = document.getElementById("i18nTabVi");
+    const btnKo = document.getElementById("i18nTabKo");
+    if (btnVi) btnVi.addEventListener("click", () => setLanguage("vi"));
+    if (btnKo) btnKo.addEventListener("click", () => setLanguage("ko"));
 
+    applyLanguageToDOM(currentLang);
     observer.observe(document.body, {
       childList: true,
-      subtree: true
+      subtree: true,
+      characterData: true
     });
-
-    setLanguage(currentLang);
   }
 
   if (document.readyState === "loading") {
@@ -5090,7 +5841,8 @@ initApp();
     initI18n();
   }
 })();
-</script>
 
+initApp();
+</script>
 </body>
 </html>
