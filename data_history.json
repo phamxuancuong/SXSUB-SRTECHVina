@@ -1,5 +1,13 @@
 [
   {
+    "id": "hist_38c9b9473f3b",
+    "time": "2026-12-07T07:26:51.539Z",
+    "actor": "Mr. Cường (mr.cuong)",
+    "actionType": "THÊM DỮ LIỆU",
+    "summary": "Import Excel [KPI] từ file BÁO CÁO DOANH THU THEO ITEM 7122026.xlsx",
+    "detail": "Sheet: SALE PERSON THEO ITEM FILE OK"
+  },
+  {
     "id": "hist_446e2d2ab340",
     "time": "2026-12-07T07:24:05.470Z",
     "actor": "Mr. Cường (mr.cuong)",
