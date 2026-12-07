@@ -3407,6 +3407,18 @@
       "ng": 0,
       "rate": 1,
       "status": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": 49,
+      "date": "2026-12-04",
+      "dow": "Fri",
+      "plan": 10000,
+      "ok": 10000,
+      "ng": 0,
+      "rate": 1,
+      "status": "ON"
     }
   ],
   "ckd_pcell": [
