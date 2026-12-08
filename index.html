@@ -3417,8 +3417,7 @@ function renderTabNhanLucKeHoach(state = {}) {
     switchTab("tab1");
   }
 }
-
-  let bodyContentHtml = "";
+window.handleHrOkClick = handleHrOkClick;
 
   if (drillView === "table") {
     bodyContentHtml = renderHrDetailTableHtml(subTab, drillFocus, series, selectedIdx);
@@ -3465,11 +3464,12 @@ function applyHrCustomDateRange() {
 function renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx) {
   const labels = series.map(d => d.label);
   const depts = [
-    { key: "sx", label: "SX", rateField: "sxRate", opField: "sxOp", color: "#84cc16" },
-    { key: "qc", label: "QC", rateField: "qcRate", opField: "qcOp", color: "#f59e0b" },
+    
     { key: "eqm", label: "EQM", rateField: "eqmRate", opField: "eqmOp", color: "#0284c7" },
     { key: "sm", label: "SM", rateField: "smRate", opField: "smOp", color: "#8b5cf6" },
     { key: "mm", label: "MM", rateField: "mmRate", opField: "mmOp", color: "#ec4899" }
+    { key: "qc", label: "QC", rateField: "qcRate", opField: "qcOp", color: "#f59e0b" },
+    { key: "sx", label: "SX", rateField: "sxRate", opField: "sxOp", color: "#84cc16" },
   ];
 
   // Khi click vào Nhân lực -> Biểu đồ 5 bộ phận theo %; click tiếp -> Biểu đồ dạng số lượng; click tiếp -> Bảng chi tiết
@@ -3719,9 +3719,10 @@ function renderHrPhanBoChartHtml(series, drillView, selectedIdx) {
     const supPct100 = sum5Op > 0 ? (supOp / sum5Op) * 100 : safeNum(r.supportGroupRate) * 100;
 
     const parts = [
-      { label: "SX", val: isQty ? safeNum(r.sxOp) : sxPct100, color: "#84cc16" },
-      { label: "QC", val: isQty ? safeNum(r.qcOp) : qcPct100, color: "#f59e0b" },
+      
       { label: "EQM,SM,MM", val: isQty ? supOp : supPct100, color: "#0ea5e9" }
+      { label: "QC", val: isQty ? safeNum(r.qcOp) : qcPct100, color: "#f59e0b" },
+      { label: "SX", val: isQty ? safeNum(r.sxOp) : sxPct100, color: "#84cc16" },
     ];
 
     const activeParts = (isQty && sum5Op === 0 && safeNum(r.totalSub) > 0)
@@ -5686,22 +5687,52 @@ function openGearAction(action) {
   }
 
   if (action === "history") {
-    const localLogs = getDataHistoryLogs();
-    const rowsHtml = localLogs.length === 0
+    const canClearHistory = Boolean(CURRENT_USER && CURRENT_USER.isSuperAdmin);
+    let logs = getDataHistoryLogs();
+    if (isServerMode) {
+      try {
+        const resp = await fetch("/api/history", { headers: getAuthHeaders() });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (Array.isArray(data.logs)) logs = data.logs;
+        }
+      } catch (_) {}
+    }
+
+    const rowsHtml = logs.length === 0
       ? `<tr><td colspan="4" style="padding:16px; color:#64748b;">Chưa có lịch sử thêm/sửa dữ liệu nào được ghi nhận.</td></tr>`
-      : localLogs.map(item => `
-          <tr>
-            <td style="white-space:nowrap; font-size:12px;">${item.time || ""}</td>
-            <td class="fw-bold" style="font-size:12px;">${item.actor || ""}</td>
-            <td style="font-size:12px;"><span style="padding:2px 8px; border-radius:999px; background:#eff6ff; color:#1d4ed8; font-weight:700;">${item.actionType || ""}</span></td>
-            <td class="text-left" style="font-size:12px;">${item.detail || ""} ${item.extra ? `<span style="color:#64748b;">(${item.extra})</span>` : ""}</td>
-          </tr>
-        `).join("");
+      : logs.map(item => {
+          const timeText = item.time ? new Date(item.time).toLocaleString("vi-VN") : "";
+          const contentText = item.detail || item.summary || "";
+          const extraText = item.extra ? ` <span style="color:#64748b;">(${item.extra})</span>` : "";
+          return `
+            <tr>
+              <td style="white-space:nowrap; font-size:12px;">${timeText}</td>
+              <td class="fw-bold" style="font-size:12px;">${item.actor || ""}</td>
+              <td style="font-size:12px;"><span style="padding:2px 8px; border-radius:999px; background:#eff6ff; color:#1d4ed8; font-weight:700;">${item.actionType || ""}</span></td>
+              <td class="text-left" style="font-size:12px;">${contentText}${extraText}</td>
+            </tr>
+          `;
+        }).join("");
+
+    const adminToolbarHtml = canClearHistory
+      ? `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+          <span style="font-size:12px; color:#15803d; font-weight:700;">👑 Quyền Admin tối thượng: Có thể xóa lịch sử (hệ thống vẫn lưu vết xóa trong Nhật ký Admin).</span>
+          <button type="button" class="btn btn-cancel" style="background:#dc2626; padding:6px 12px; font-size:12px;" onclick="clearAllDataHistory()">🗑 Xóa lịch sử</button>
+        </div>
+      `
+      : `
+        <div style="margin-bottom:10px; font-size:12px; color:#64748b; font-weight:700;">
+          🔒 Chỉ Admin tối thượng mới có quyền xóa lịch sử cập nhật dữ liệu.
+        </div>
+      `;
 
     openUtilityModal(
       "📜 LỊCH SỬ THÊM / SỬA DỮ LIỆU",
       `
         <div style="text-align:left;">
+          ${adminToolbarHtml}
           <div style="font-size:13px; color:#475569; margin-bottom:10px;">
             Theo dõi các thao tác thêm mới, import Excel và chỉnh sửa dữ liệu trên hệ thống.
           </div>
@@ -5725,6 +5756,31 @@ function openGearAction(action) {
   }
 }
 
+async function clearAllDataHistory() {
+  if (!CURRENT_USER || !CURRENT_USER.isSuperAdmin) {
+    alert("Chỉ Admin tối thượng mới có quyền xóa lịch sử!");
+    return;
+  }
+  const okConfirm = confirm("Bạn có chắc muốn xóa toàn bộ lịch sử cập nhật dữ liệu không? (Hệ thống vẫn lưu vết hành động xóa trong Nhật ký Admin)");
+  if (!okConfirm) return;
+
+  try {
+    if (isServerMode) {
+      const resp = await fetch("/api/history", {
+        method: "DELETE",
+        headers: getAuthHeaders()
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || "Không xóa được lịch sử trên server.");
+    }
+    localStorage.removeItem(DATA_HISTORY_STORAGE_KEY);
+    openGearAction("history");
+  } catch (err) {
+    alert("Lỗi xóa lịch sử: " + err.message);
+  }
+}
+window.clearAllDataHistory = clearAllDataHistory;
+
 /* =========================================================================
    HỖ TRỢ ĐA NGÔN NGỮ (VI / KO)
    ========================================================================= */
@@ -5745,10 +5801,14 @@ function openGearAction(action) {
     "OTHER": "기타",
     "NHẬP DỮ LIỆU": "데이터 입력",
     "QUẢN TRỊ ADMIN": "관리자",
+    "QUẢN TRỊ TÀI KHOẢN & PHÂN QUYỀN (ADMIN)": "계정 및 권한 관리 (ADMIN)",
+    "Chỉ Admin tối thượng mới có quyền truy cập quản lý tài khoản.": "최고 관리자만 계정 관리에 접근할 수 있습니다.",
+    "Đăng xuất": "로그아웃",
     "Hạng mục": "항목",
     "Mục tiêu": "목표",
     "Tỷ lệ Đạt (Tuần)": "주간 달성률",
     "Tỷ lệ Đạt (Năm)": "연간 달성률",
+    "Sớm ra mắt": "곧 출시 예정",
     "Chế độ xem:": "보기 모드:",
     "NĂM": "연간",
     "THÁNG": "월간",
@@ -5757,13 +5817,61 @@ function openGearAction(action) {
     "Từ ngày:": "시작일:",
     "Đến ngày:": "종료일:",
     "Mốc thời gian": "기간",
+    "Click nhanh:": "빠른 보기:",
+    "← Về biểu đồ 3 trục tung": "← 3축 그래프로 돌아가기",
+    "Biểu đồ % (5 bộ phận)": "% 그래프 (5개 부서)",
+    "Biểu đồ Số lượng (OP)": "인원수 그래프 (OP)",
+    "Xem bảng dữ liệu chi tiết →": "상세 데이터표 보기 →",
+    "Nhân lực (5 bộ phận % → SL → Bảng)": "인력 (5개 부서 % → 인원수 → 표)",
+    "Bảng SUM ST đạt": "달성 SUM ST 표",
+    "Bảng Sale per son ($)": "인당 매출액 ($) 표",
+    "Tổng nhân lực Sub (Trục Y1)": "SUB 총 인원 (Y1축)",
+    "SUM ST đạt (Trục Y2)": "달성 SUM ST (Y2축)",
+    "Sale per son ($) (Trục Y3)": "인당 매출액 ($) (Y3축)",
+    "Y1: Nhân lực": "Y1: 인원",
+    "Y2: SUM ST": "Y2: SUM ST",
+    "Y3: Sale/person": "Y3: 인당 매출액",
+    "Biểu đồ % + Sale per son": "% 그래프 + 인당 매출액",
+    "Xem bảng tổng hợp chi tiết →": "상세 요약표 보기 →",
+    "EQM, SM, MM": "EQM, SM, MM",
+    "Sale per son ($)": "인당 매출액 ($)",
+    "(Click vào biểu đồ để chuyển: % → Số lượng → Bảng tổng hợp)": "(그래프 클릭 시 전환: % → 인원수 → 요약표)",
+    "Click biểu đồ để mở bảng tổng hợp chi tiết →": "상세 요약표를 열려면 그래프를 클릭하세요 →",
+    "SUM ST đạt (Cột)": "달성 SUM ST (막대)",
+    "Tỷ lệ nhân lực BP SX (Đường)": "생산부서 인력 비율 (선)",
+    "Sale per son ($) (Đường)": "인당 매출액 ($) (선)",
+    "Chuẩn BP SX 57%": "생산부서 기준 57%",
+    "Tiêu chuẩn BP SX: 57%": "생산부서 기준: 57%",
+    "Click biểu đồ để xem bảng tổng hợp Kế hoạch →": "계획 요약표를 보려면 그래프를 클릭하세요 →",
+    "TOTAL Rate hoàn thành kế hoạch (Cột)": "TOTAL 계획 달성률 (막대)",
+    "CA A Rate (Đường)": "A조 달성률 (선)",
+    "CA B Rate (Đường)": "B조 달성률 (선)",
     "Sơ đồ vận hành QLSX": "생산관리 운영 조직도",
-    "Tiêu chuẩn quản lý": "관리 기준",
+    "Tiêu chuẩn quản lý": "관리 표준",
     "Hiện tại": "현황",
     "Tiêu chuẩn QLSX": "생산관리 기준",
     "Tổ trưởng": "반장",
     "Trưởng ca / Chủ nhiệm": "조장 / 주임",
-    "Tiêu chuẩn Line": "라인 기준",
+    "Tiêu chuẩn Line": "라인 표준",
+    "TRƯỚC": "개선 전",
+    "SAU": "개선 후",
+    "TRƯỞNG PHÒNG SX": "생산부장",
+    "Phó phòng ca A": "A조 차장",
+    "Phó phòng ca B": "B조 차장",
+    "Chủ Nhiệm": "주임",
+    "Trưởng Ca": "반장",
+    "★ Trưởng ca / Chủ Nhiệm ★": "★ 반장 / 주임 ★",
+    "✂ Cắt giảm 1 bậc (Chủ nhiệm + Trưởng ca)": "✂ 1단계 축소 (주임 + 반장)",
+    "Mô tả sau cải tiến:": "개선 후 설명:",
+    "Cải tiến mô hình quản lý sản xuất bằng cách": "다음과 같이 생산 관리 모델을 개선합니다:",
+    "bỏ đi 01 bậc quản lý trung gian": "중간 관리 1단계를 축소하고",
+    "— gộp hai cấp": "— 기존",
+    "Chủ nhiệm": "주임",
+    "và": "및",
+    "Trưởng ca": "반장",
+    "trước đây thành một cấp thống nhất": "두 직급을 하나의 통합 직급으로 합쳐",
+    "dưới Phó phòng ca A/B, giúp rút ngắn luồng điều hành, phản hồi nhanh tại": "A/B조 차장 산하에 배치함으로써 지휘 체계를 단축하고",
+    "và tinh gọn cơ cấu nhân sự quản lý.": "현장에서 신속하게 대응하며 관리 인력 구조를 슬림화합니다.",
     "Sửa": "수정",
     "Lưu": "저장",
     "Hủy": "취소",
