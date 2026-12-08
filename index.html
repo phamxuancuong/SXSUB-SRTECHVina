@@ -3927,9 +3927,10 @@ function renderHrKeHoachChartHtml(series, selectedIdx) {
       const bh = Math.max(4, (totPct / maxPct) * plotH);
       const bx = cx - barW / 2;
       const by = padT + plotH - bh;
+      const barMidY = by + bh / 2 + 4;
       barsSvg += `
         <rect x="${bx}" y="${by}" width="${barW}" height="${bh}" fill="rgba(37, 99, 235, 0.35)" stroke="#1d4ed8" stroke-width="1.5" rx="4" />
-        <text x="${cx}" y="${by + 15}" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">${totPct.toFixed(1)}%</text>
+        <text x="${cx}" y="${barMidY}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">${totPct.toFixed(1)}%</text>
       `;
     }
 
@@ -3938,7 +3939,7 @@ function renderHrKeHoachChartHtml(series, selectedIdx) {
       caAPts.push(`${cx},${ay}`);
       barsSvg += `
         <circle cx="${cx}" cy="${ay}" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5" />
-        <text x="${cx}" y="${ay - 8}" text-anchor="middle" font-size="10" font-weight="800" fill="#15803d">${aPct.toFixed(1)}%</text>
+        <text x="${cx}" y="${ay - 12}" text-anchor="middle" font-size="10" font-weight="800" fill="#15803d" paint-order="stroke" stroke="#ffffff" stroke-width="3">${aPct.toFixed(1)}%</text>
       `;
     }
 
@@ -3947,7 +3948,7 @@ function renderHrKeHoachChartHtml(series, selectedIdx) {
       caBPts.push(`${cx},${byLine}`);
       barsSvg += `
         <circle cx="${cx}" cy="${byLine}" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5" />
-        <text x="${cx}" y="${byLine + 14}" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">${bPct.toFixed(1)}%</text>
+        <text x="${cx}" y="${byLine + 18}" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626" paint-order="stroke" stroke="#ffffff" stroke-width="3">${bPct.toFixed(1)}%</text>
       `;
     }
   });
@@ -5790,6 +5791,11 @@ window.clearAllDataHistory = clearAllDataHistory;
   const EXACT_KO = {
     "HỆ THỐNG QUẢN LÝ SẢN XUẤT SUB - SR TECH VINA": "SUB 생산관리 시스템 - SR TECH VINA",
     "RANKING SX SUB": "SUB 생산 랭킹",
+    "Chào mừng bạn đến với SX Sub - SR Tech Vina": "SX Sub - SR Tech Vina에 오신 것을 환영합니다",
+    "Hệ thống theo dõi Ranking, KPI và Tiêu chuẩn Quản lý Sản xuất": "생산 랭킹, KPI 및 생산관리 기준 모니터링 시스템",
+    "Đăng nhập tài khoản để nhập/cập nhật dữ liệu sản xuất hoặc đăng ký tài khoản mới": "생산 데이터를 입력/업데이트하거나 새 계정을 등록하려면 로그인하세요",
+    "Chế độ chỉ xem báo cáo, biểu đồ và tiêu chuẩn (không tải lên hoặc tải dữ liệu về)": "보고서, 그래프 및 기준을 조회만 하는 모드입니다(데이터 업로드 또는 다운로드 불가)",
+    "HỆ THỐNG QUẢN LÝ SẢN XUẤT SUB - SR TECH VINA": "SUB 생산관리 시스템 - SR TECH VINA",
     "KPI SX SUB": "SUB 생산 KPI",
     "NHÂN LỰC/KẾ HOẠCH": "인력/계획",
     "TỔNG QUAN": "종합",
