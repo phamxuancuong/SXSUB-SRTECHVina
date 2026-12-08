@@ -941,6 +941,159 @@
       color: #ffffff;
       box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
     }
+
+    /* HUB 3 LỰA CHỌN SAU ĐĂNG NHẬP / VIEW */
+    .hub-screen {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 36px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+    .hub-logo-img {
+      height: 210px;
+      max-width: 85vw;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.14));
+    }
+    .hub-sub-banner {
+      width: 100%;
+      max-width: 620px;
+      min-height: 92px;
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+      border: 2px solid #4ade80;
+      border-radius: 18px;
+      padding: 18px 28px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.15);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .hub-sub-banner:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(135deg, #bbf7d0 0%, #86efac 100%);
+      box-shadow: 0 16px 30px rgba(22, 163, 74, 0.24);
+    }
+    .hub-sub-title {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #14532d;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .hub-sub-intro {
+      margin-top: 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #166534;
+    }
+    .hub-cards-row {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(280px, 1fr));
+      gap: 30px;
+    }
+    @media (max-width: 768px) {
+      .hub-cards-row { grid-template-columns: 1fr; gap: 20px; }
+      .hub-sub-title { font-size: 26px; }
+      .hub-logo-img { height: 150px; }
+    }
+    .hub-card {
+      border-radius: 22px;
+      padding: 28px 24px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      min-height: 295px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .hub-card:hover { transform: translateY(-5px); }
+    .hub-card-data {
+      background: linear-gradient(160deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2.5px solid #3b82f6;
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.15);
+    }
+    .hub-card-data:hover { box-shadow: 0 20px 36px rgba(37, 99, 235, 0.25); }
+    .hub-card-ops {
+      background: linear-gradient(160deg, #fff7ed 0%, #ffedd5 100%);
+      border: 2.5px solid #f97316;
+      box-shadow: 0 14px 28px rgba(249, 115, 22, 0.15);
+    }
+    .hub-card-ops:hover { box-shadow: 0 20px 36px rgba(249, 115, 22, 0.25); }
+    .hub-icon-frame {
+      width: 150px;
+      height: 150px;
+      border-radius: 30px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+    }
+    .hub-card-label {
+      font-size: 27px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .hub-card-data .hub-card-label { color: #1e3a8a; }
+    .hub-card-ops .hub-card-label { color: #c2410c; }
+
+    .new-page-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 36px 32px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
+      text-align: center;
+      margin-top: 12px;
+    }
+    .new-page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .new-page-heading {
+      font-size: 22px;
+      font-weight: 900;
+      color: #14532d;
+      background: #dcfce7;
+      padding: 8px 18px;
+      border-radius: 10px;
+      border: 1.5px solid #4ade80;
+    }
+    .soon-title {
+      font-size: 40px;
+      font-weight: 900;
+      color: #0284c7;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .soon-desc {
+      font-size: 16px;
+      font-weight: 700;
+      color: #475569;
+    }
   </style>
 </head>
 <body>
@@ -1122,6 +1275,7 @@
 
   <!-- TOP NAVIGATION TABS -->
   <nav class="top-tabs">
+    <button class="tab-btn" id="btnBackToHubNav" onclick="renderHubScreen()">🏠 MÀN HÌNH CHÍNH</button>
     <button class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1')">RANKING SX SUB</button>
     <button class="tab-btn" data-tab="tab2" onclick="switchTab('tab2')">KPI SX SUB</button>
     <button class="tab-btn" data-tab="tab_hr_plan" onclick="switchTab('tab_hr_plan')">NHÂN LỰC/KẾ HOẠCH</button>
@@ -1214,7 +1368,7 @@ function selectWelcomeMode(mode) {
   if (mode === "view") {
     document.getElementById("welcomeOverlay").style.display = "none";
     updateAuthUIState();
-    switchTab("tab1");
+    renderHubScreen();
   } else {
     openAuthModal("login");
   }
@@ -1288,7 +1442,7 @@ async function submitLoginForm(e) {
     closeAuthModal();
     document.getElementById("welcomeOverlay").style.display = "none";
     updateAuthUIState();
-    switchTab("tab1");
+    renderHubScreen();
   } catch (err) {
     showAuthAlert("Không kết nối được server để đăng nhập: " + err.message);
   }
@@ -5791,6 +5945,25 @@ window.clearAllDataHistory = clearAllDataHistory;
   const EXACT_KO = {
     "HỆ THỐNG QUẢN LÝ SẢN XUẤT SUB - SR TECH VINA": "SUB 생산관리 시스템 - SR TECH VINA",
     "RANKING SX SUB": "SUB 생산 랭킹",
+    "HỆ THỐNG VẬN HÀNH - KẾ HOẠCH SẢN XUẤT": "운영 시스템 - 생산 계획",
+    "HỆ THỐNG VẬN HÀNH - BÁO CÁO SẢN LƯỢNG": "운영 시스템 - 생산량 보고",
+    "HỆ THỐNG VẬN HÀNH - VẬT LIỆU/KIỂM KÊ": "운영 시스템 - 자재/재고실사",
+    "KẾ HOẠCH SẢN XUẤT": "생산 계획",
+    "BÁO CÁO SẢN LƯỢNG": "생산량 보고",
+    "VẬT LIỆU/KIỂM KÊ": "자재/재고실사",
+    "HỆ THỐNG DỮ LIỆU": "데이터 시스템",
+    "HỆ THỐNG VẬN HÀNH": "운영 시스템",
+    "SẢN XUẤT SUB": "SUB 생산",
+    "Giới thiệu": "소개",
+    "Chế độ View (Chỉ xem)": "조회 모드 (보기 전용)",
+    "Đăng nhập User": "사용자 로그인",
+    "Đăng xuất": "로그아웃",
+    "← Quay lại": "← 뒤로 가기",
+    "Quay lại": "뒤로 가기",
+    "tôi sẽ thiết kế sau": "추후 설계 예정입니다",
+    "tôi sẽ hoàn thiện sau": "추후 보완 예정입니다",
+    "Sớm ra mắt": "곧 출시 예정",
+    "Sắp ra mắt": "곧 출시 예정",
     "Chào mừng bạn đến với SX Sub - SR Tech Vina": "SX Sub - SR Tech Vina에 오신 것을 환영합니다",
     "Hệ thống theo dõi Ranking, KPI và Tiêu chuẩn Quản lý Sản xuất": "생산 랭킹, KPI 및 생산관리 기준 모니터링 시스템",
     "Đăng nhập tài khoản để nhập/cập nhật dữ liệu sản xuất hoặc đăng ký tài khoản mới": "생산 데이터를 입력/업데이트하거나 새 계정을 등록하려면 로그인하세요",
@@ -5899,9 +6072,13 @@ window.clearAllDataHistory = clearAllDataHistory;
     { re: /^BIỂU ĐỒ ĐƯỜNG (.+) - (.+)$/i, toKo: (m) => `${m[1]} 추이 그래프 - ${m[2]}`, toVi: (m) => `BIỂU ĐỒ ĐƯỜNG ${m[1]} - ${m[2]}` },
     { re: /^Server Online \| (.+)$/i, toKo: (m) => `서버 온라인 | ${m[1]}`, toVi: (m) => `Server Online | ${m[1]}` },
     { re: /^Online \| (.+)$/i, toKo: (m) => `온라인 | ${m[1]}`, toVi: (m) => `Online | ${m[1]}` },
-    { re: /^Đang tải dữ liệu\.\.\.$/i, toKo: () => "데이터 불러오는 중...", toVi: () => "Đang tải dữ liệu..." }
+    { re: /^Đang tải dữ liệu\.\.\.$/i, toKo: () => "데이터 불러오는 중...", toVi: () => "Đang tải dữ liệu..." },
+    {
+      re: /^HỆ THỐNG VẬN HÀNH\s*-\s*(.+)$/i,
+      toKo: (m) => `운영 시스템 - ${EXACT_KO[m[1].trim()] || m[1].trim()}`,
+      toVi: (m) => `HỆ THỐNG VẬN HÀNH - ${m[1].trim()}`
+    }
   ];
-
   const textNodeViMap = new WeakMap();
   const attrViMap = new WeakMap();
 
@@ -6024,6 +6201,139 @@ window.clearAllDataHistory = clearAllDataHistory;
     initI18n();
   }
 })();
+
+function setDataNavVisible(isVisible) {
+  const nav = document.querySelector("nav.top-tabs");
+  if (nav) nav.style.display = isVisible ? "flex" : "none";
+}
+function renderBottomLangSwitcher() {
+  return `
+    <div style="margin-top:20px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="mini-auth-btn" onclick="switchLanguageGlobal('vi')">Tiếng Việt (VI)</button>
+      <button type="button" class="mini-auth-btn" onclick="switchLanguageGlobal('ko')">한국어 (KO)</button>
+    </div>
+  `;
+}
+
+function renderHubScreen() {
+  setDataNavVisible(false);
+  document.getElementById("appMain").innerHTML = `
+    <div class="hub-screen">
+      <img src="logo.jpg" alt="SR TECH VINA Logo" class="hub-logo-img"
+           onerror="this.src='logo.png'; this.onerror=function(){this.style.display='none';}" />
+
+      <div class="hub-sub-banner" onclick="openHubComingSoonPage('SẢN XUẤT SUB', 'Sắp ra mắt', 'tôi sẽ hoàn thiện sau')">
+        <div class="hub-sub-title">SẢN XUẤT SUB</div>
+        <div class="hub-sub-intro">Giới thiệu</div>
+      </div>
+
+      <div class="hub-cards-row">
+        <div class="hub-card hub-card-data" onclick="openDataSystemFromHub()">
+          <div class="hub-icon-frame">
+            <svg width="116" height="116" viewBox="0 0 96 96" fill="none">
+              <rect x="10" y="15" width="52" height="38" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+              <rect x="16" y="21" width="40" height="24" rx="3" fill="#e0f2fe"/>
+              <rect x="22" y="34" width="6" height="8" rx="1.5" fill="#0284c7"/>
+              <rect x="32" y="29" width="6" height="13" rx="1.5" fill="#16a34a"/>
+              <rect x="42" y="25" width="6" height="17" rx="1.5" fill="#f59e0b"/>
+              <path d="M29 53H43L47 62H25L29 53Z" fill="#64748b"/>
+              <rect x="52" y="31" width="32" height="44" rx="5" fill="#10b981" stroke="#065f46" stroke-width="3"/>
+              <line x1="59" y1="41" x2="77" y2="41" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+              <line x1="59" y1="51" x2="77" y2="51" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+              <line x1="59" y1="61" x2="71" y2="61" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="52" cy="39" r="3" fill="#facc15"/>
+              <circle cx="52" cy="53" r="3" fill="#facc15"/>
+              <circle cx="52" cy="67" r="3" fill="#facc15"/>
+            </svg>
+          </div>
+          <div class="hub-card-label">HỆ THỐNG DỮ LIỆU</div>
+        </div>
+
+        <div class="hub-card hub-card-ops" onclick="openOpsSystemFromHub('KẾ HOẠCH SẢN XUẤT')">
+          <div class="hub-icon-frame">
+            <svg width="116" height="116" viewBox="0 0 96 96" fill="none">
+              <circle cx="64" cy="28" r="13" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+              <circle cx="64" cy="28" r="5" fill="#fff7ed" stroke="#b45309" stroke-width="2.5"/>
+              <path d="M64 11V16M64 40V45M47 28H52M76 28H81M52 16L55.5 19.5M72.5 36.5L76 40M76 16L72.5 19.5M55.5 36.5L52 40" stroke="#b45309" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M55 70L80 45M75 40L85 50" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="52" cy="73" r="7" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5"/>
+              <circle cx="31" cy="31" r="10.5" fill="#fde68a" stroke="#92400e" stroke-width="2.5"/>
+              <path d="M19 28C19 21.5 24.4 17 31 17C37.6 17 43 21.5 43 28H19Z" fill="#f97316" stroke="#9a3412" stroke-width="2.5"/>
+              <circle cx="27.5" cy="31" r="1.6" fill="#1e293b"/>
+              <circle cx="34.5" cy="31" r="1.6" fill="#1e293b"/>
+              <path d="M28 35.5C29.8 37.3 32.2 37.3 34 35.5" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+              <path d="M15 76V57C15 50.5 21.5 46 31 46C40.5 46 47 50.5 47 57V76H15Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="2.5"/>
+              <path d="M31 46V76" stroke="#bae6fd" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <div class="hub-card-label">HỆ THỐNG VẬN HÀNH</div>
+        </div>
+      </div>
+      ${renderBottomLangSwitcher()}
+    </div>
+  `;
+}
+
+function openHubComingSoonPage(heading, mainTitle, subDesc) {
+  setDataNavVisible(false);
+  document.getElementById("appMain").innerHTML = `
+    <div class="view-container" style="max-width:960px; margin:20px auto; justify-content:center;">
+      <div class="new-page-card">
+        <div class="new-page-header">
+          <div class="new-page-heading">${heading}</div>
+          <button type="button" class="btn btn-ok" onclick="renderHubScreen()">← Quay lại</button>
+        </div>
+        <div class="soon-title">${mainTitle}</div>
+        <div class="soon-desc">${subDesc}</div>
+      </div>
+      ${renderBottomLangSwitcher()}
+    </div>
+  `;
+}
+
+function openDataSystemFromHub() {
+  setDataNavVisible(true);
+  switchTab("tab1");
+}
+
+function openOpsSystemFromHub(activeSubTab = "KẾ HOẠCH SẢN XUẤT") {
+  setDataNavVisible(false);
+  const opsTabs = ["KẾ HOẠCH SẢN XUẤT", "BÁO CÁO SẢN LƯỢNG", "VẬT LIỆU/KIỂM KÊ"];
+  const tabsHtml = opsTabs.map(t => `
+    <button type="button" class="sub-tab-btn ${t === activeSubTab ? "active" : ""}" onclick="openOpsSystemFromHub('${t}')">
+      ${t}
+    </button>
+  `).join("");
+
+  document.getElementById("appMain").innerHTML = `
+    <div class="view-container">
+      <div class="view-header">
+        <div class="view-title">HỆ THỐNG VẬN HÀNH - ${activeSubTab}</div>
+        <button type="button" class="btn btn-ok" onclick="renderHubScreen()">← Quay lại</button>
+      </div>
+      <div class="sub-tabs-bar">${tabsHtml}</div>
+      <div class="new-page-card" style="margin-top:8px;">
+        <div class="soon-title">Sớm ra mắt</div>
+        <div class="soon-desc">tôi sẽ thiết kế sau</div>
+      </div>
+      ${renderBottomLangSwitcher()}
+    </div>
+  `;
+}
+
+const _origSwitchTab = switchTab;
+switchTab = function(tabId) {
+  setDataNavVisible(true);
+  _origSwitchTab(tabId);
+};
+
+const _origInitApp = initApp;
+initApp = async function() {
+  await _origInitApp();
+  if (CURRENT_USER || ENTRY_MODE === "view") {
+    renderHubScreen();
+  }
+};
 
 initApp();
 </script>
