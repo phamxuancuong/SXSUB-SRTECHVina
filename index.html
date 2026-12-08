@@ -1275,7 +1275,7 @@
 
   <!-- TOP NAVIGATION TABS -->
   <nav class="top-tabs">
-    <button class="tab-btn" id="btnBackToHubNav" onclick="renderHubScreen()">🏠 MÀN HÌNH CHÍNH</button>
+    <button class="tab-btn" id="btnBackToHubNav" onclick="renderHubScreen()">🏠 HOME</button>
     <button class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1')">RANKING SX SUB</button>
     <button class="tab-btn" data-tab="tab2" onclick="switchTab('tab2')">KPI SX SUB</button>
     <button class="tab-btn" data-tab="tab_hr_plan" onclick="switchTab('tab_hr_plan')">NHÂN LỰC/KẾ HOẠCH</button>
@@ -5948,9 +5948,15 @@ window.clearAllDataHistory = clearAllDataHistory;
     "HỆ THỐNG VẬN HÀNH - KẾ HOẠCH SẢN XUẤT": "운영 시스템 - 생산 계획",
     "HỆ THỐNG VẬN HÀNH - BÁO CÁO SẢN LƯỢNG": "운영 시스템 - 생산량 보고",
     "HỆ THỐNG VẬN HÀNH - VẬT LIỆU/KIỂM KÊ": "운영 시스템 - 자재/재고실사",
+    "HỆ THỐNG VẬN HÀNH - CHẤT LƯỢNG": "운영 시스템 - 품질",
+    "HỆ THỐNG VẬN HÀNH - AUDIT": "운영 시스템 - 감사",
+    "HỆ THỐNG VẬN HÀNH - BẢNG TIN": "운영 시스템 - 게시판",
     "KẾ HOẠCH SẢN XUẤT": "생산 계획",
     "BÁO CÁO SẢN LƯỢNG": "생산량 보고",
     "VẬT LIỆU/KIỂM KÊ": "자재/재고실사",
+    "CHẤT LƯỢNG": "품질",
+    "AUDIT": "감사",
+    "BẢNG TIN": "게시판",
     "HỆ THỐNG DỮ LIỆU": "데이터 시스템",
     "HỆ THỐNG VẬN HÀNH": "운영 시스템",
     "SẢN XUẤT SUB": "SUB 생산",
@@ -6298,7 +6304,14 @@ function openDataSystemFromHub() {
 
 function openOpsSystemFromHub(activeSubTab = "KẾ HOẠCH SẢN XUẤT") {
   setDataNavVisible(false);
-  const opsTabs = ["KẾ HOẠCH SẢN XUẤT", "BÁO CÁO SẢN LƯỢNG", "VẬT LIỆU/KIỂM KÊ"];
+  const opsTabs = [
+    "KẾ HOẠCH SẢN XUẤT",
+    "BÁO CÁO SẢN LƯỢNG",
+    "VẬT LIỆU/KIỂM KÊ",
+    "CHẤT LƯỢNG",
+    "AUDIT",
+    "BẢNG TIN"
+  ];
   const tabsHtml = opsTabs.map(t => `
     <button type="button" class="sub-tab-btn ${t === activeSubTab ? "active" : ""}" onclick="openOpsSystemFromHub('${t}')">
       ${t}
