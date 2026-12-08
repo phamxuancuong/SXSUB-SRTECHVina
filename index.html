@@ -5380,7 +5380,7 @@ async function renderTabAdmin() {
   `;
 
   try {
-    const resp = await fetch("/api/admin/users", { headers: getAuthHeaders() });
+    const resp = await fetch("/api/auth/users", { headers: getAuthHeaders() });
     const data = await resp.json();
     if (!resp.ok) {
       document.getElementById("adminUsersContainer").innerHTML =
@@ -5388,7 +5388,7 @@ async function renderTabAdmin() {
       return;
     }
 
-    const pending = data.pending || [];
+    const pending = data.pendingRequests || data.pending || [];
     const users = data.users || [];
 
     const pendingHtml = pending.length === 0
@@ -5488,17 +5488,27 @@ async function renderTabAdmin() {
 }
 
 async function approvePendingUser(id) {
-  const resp = await fetch(`/api/admin/users/${encodeURIComponent(id)}/approve`, {
+  const resp = await fetch("/api/auth/approve", {
     method: "POST",
-    headers: getAuthHeaders()
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      requestId: id,
+      action: "approve",
+      permissions: {
+        canManualInput: true,
+        canImportNewExcel: true,
+        canEditOldData: false
+      }
+    })
   });
   if (resp.ok) renderTabAdmin();
 }
 
 async function rejectPendingUser(id) {
-  const resp = await fetch(`/api/admin/users/${encodeURIComponent(id)}/reject`, {
+  const resp = await fetch("/api/auth/approve", {
     method: "POST",
-    headers: getAuthHeaders()
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ requestId: id, action: "reject" })
   });
   if (resp.ok) renderTabAdmin();
 }
@@ -5509,10 +5519,10 @@ async function saveUserPermissions(id) {
     canImportNewExcel: Boolean(document.getElementById(`perm_imp_${id}`)?.checked),
     canEditOldData: Boolean(document.getElementById(`perm_edt_${id}`)?.checked)
   };
-  const resp = await fetch(`/api/admin/users/${encodeURIComponent(id)}/permissions`, {
-    method: "PUT",
+  const resp = await fetch("/api/auth/permissions", {
+    method: "POST",
     headers: getAuthHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify({ permissions })
+    body: JSON.stringify({ userId: id, permissions })
   });
   if (resp.ok) renderTabAdmin();
 }
