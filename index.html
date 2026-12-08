@@ -3394,31 +3394,7 @@ function renderTabNhanLucKeHoach(state = {}) {
     </div>
   `;
 
-  function handleHrOkClick() {
-  const current = viewStack[viewStack.length - 1];
-  const st = current?.state;
-  if (st) {
-    if (st.drillView === "table") {
-      updateHrView({ drillView: st.drillFocus === "labor" ? "qty" : "default", selectedIdx: null });
-      return;
-    }
-    if (st.drillView === "qty") {
-      updateHrView({ drillView: "default", selectedIdx: null });
-      return;
-    }
-    if (st.drillFocus && st.drillFocus !== "all") {
-      updateHrView({ drillView: "default", drillFocus: "all", selectedIdx: null });
-      return;
-    }
-  }
-  if (viewStack.length > 1) {
-    popView();
-  } else {
-    switchTab("tab1");
-  }
-}
-window.handleHrOkClick = handleHrOkClick;
-
+  let bodyContentHtml = "";
   if (drillView === "table") {
     bodyContentHtml = renderHrDetailTableHtml(subTab, drillFocus, series, selectedIdx);
   } else if (subTab === "tong_quan") {
@@ -3444,6 +3420,30 @@ window.handleHrOkClick = handleHrOkClick;
   `;
 }
 
+function handleHrOkClick() {
+  const current = viewStack[viewStack.length - 1];
+  const st = current?.state;
+  if (st) {
+    if (st.drillView === "table") {
+      updateHrView({ drillView: st.drillFocus === "labor" ? "qty" : "default", selectedIdx: null });
+      return;
+    }
+    if (st.drillView === "qty") {
+      updateHrView({ drillView: "default", selectedIdx: null });
+      return;
+    }
+    if (st.drillFocus && st.drillFocus !== "all") {
+      updateHrView({ drillView: "default", drillFocus: "all", selectedIdx: null });
+      return;
+    }
+  }
+  if (viewStack.length > 1) {
+    popView();
+  } else {
+    switchTab("tab1");
+  }
+}
+window.handleHrOkClick = handleHrOkClick;
 function updateHrView(patch) {
   const current = viewStack[viewStack.length - 1];
   Object.assign(current.state, patch);
@@ -3464,12 +3464,11 @@ function applyHrCustomDateRange() {
 function renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx) {
   const labels = series.map(d => d.label);
   const depts = [
-    
     { key: "eqm", label: "EQM", rateField: "eqmRate", opField: "eqmOp", color: "#0284c7" },
     { key: "sm", label: "SM", rateField: "smRate", opField: "smOp", color: "#8b5cf6" },
-    { key: "mm", label: "MM", rateField: "mmRate", opField: "mmOp", color: "#ec4899" }
+    { key: "mm", label: "MM", rateField: "mmRate", opField: "mmOp", color: "#ec4899" },
     { key: "qc", label: "QC", rateField: "qcRate", opField: "qcOp", color: "#f59e0b" },
-    { key: "sx", label: "SX", rateField: "sxRate", opField: "sxOp", color: "#84cc16" },
+    { key: "sx", label: "SX", rateField: "sxRate", opField: "sxOp", color: "#84cc16" }
   ];
 
   // Khi click vào Nhân lực -> Biểu đồ 5 bộ phận theo %; click tiếp -> Biểu đồ dạng số lượng; click tiếp -> Bảng chi tiết
@@ -3719,10 +3718,9 @@ function renderHrPhanBoChartHtml(series, drillView, selectedIdx) {
     const supPct100 = sum5Op > 0 ? (supOp / sum5Op) * 100 : safeNum(r.supportGroupRate) * 100;
 
     const parts = [
-      
-      { label: "EQM,SM,MM", val: isQty ? supOp : supPct100, color: "#0ea5e9" }
+      { label: "EQM,SM,MM", val: isQty ? supOp : supPct100, color: "#0ea5e9" },
       { label: "QC", val: isQty ? safeNum(r.qcOp) : qcPct100, color: "#f59e0b" },
-      { label: "SX", val: isQty ? safeNum(r.sxOp) : sxPct100, color: "#84cc16" },
+      { label: "SX", val: isQty ? safeNum(r.sxOp) : sxPct100, color: "#84cc16" }
     ];
 
     const activeParts = (isQty && sum5Op === 0 && safeNum(r.totalSub) > 0)
@@ -5596,7 +5594,7 @@ function closeUtilityModal() {
   if (backdrop) backdrop.style.display = "none";
 }
 
-function openGearAction(action) {
+async function openGearAction(action) {
   closeGearMenu();
 
   if (action === "change_password") {
