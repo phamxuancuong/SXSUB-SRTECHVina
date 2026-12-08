@@ -2447,17 +2447,15 @@ function renderTab2KPI() {
 
   let latestWeek = 47;
   let latestYear = 2026;
-  if (maxDateStr) {
+  const subWeeks = (KPI_DB.sections?.SUB || []).filter(r => r.colType === "week" && safeNum(r.salesPerson) > 0);
+  if (subWeeks.length > 0) {
+    const lastW = subWeeks[subWeeks.length - 1];
+    latestYear = lastW.year || 2026;
+    latestWeek = lastW.week || 47;
+  } else if (maxDateStr) {
     const dt = new Date(maxDateStr);
     latestYear = dt.getFullYear();
     latestWeek = Math.ceil((((dt - new Date(dt.getFullYear(), 0, 1)) / 86400000) + new Date(dt.getFullYear(), 0, 1).getDay() + 1) / 7);
-  } else {
-    const subWeeks = (KPI_DB.sections?.SUB || []).filter(r => r.colType === "week");
-    if (subWeeks.length > 0) {
-      const lastW = subWeeks[subWeeks.length - 1];
-      latestYear = lastW.year || 2026;
-      latestWeek = lastW.week || 47;
-    }
   }
 
   const nextWeek = latestWeek + 1;
@@ -3029,17 +3027,27 @@ function parseNhanLucKeHoachWorkbook(workbook) {
 
   const rDeptHeader = findRowByLabel(["bộ phận"], 15);
   let rSxOp = -1, rSxRate = -1, rEqmOp = -1, rEqmRate = -1, rQcOp = -1, rQcRate = -1, rMmOp = -1, rMmRate = -1, rSmOp = -1, rSmRate = -1;
-  const startDept = rDeptHeader >= 0 ? rDeptHeader + 1 : 23;
-  for (let r = startDept; r < Math.min(rows.length, startDept + 16); r++) {
-    const a = String(rows[r]?.[0] || "").trim().toUpperCase();
+  const startDept = rDeptHeader >= 0 ? rDeptHeader + 1 : 20;
+  for (let r = startDept; r < Math.min(rows.length, startDept + 22); r++) {
+    const a = String(rows[r]?.[0] || "").trim().toUpperCase().replace(/\s+/g, "");
     const b = String(rows[r]?.[1] || "").trim().toLowerCase();
-    if (a === "SX") { rSxOp = r; rSxRate = r + 1; }
-    else if (a === "EQM") { rEqmOp = r; rEqmRate = r + 1; }
-    else if (a === "QC") { rQcOp = r; rQcRate = r + 1; }
-    else if (a === "MM") { rMmOp = r; rMmRate = r + 1; }
-    else if (a === "SM") { rSmOp = r; rSmRate = r + 1; }
-    else if (!a && b === "rate") {
-      if (rSxOp >= 0 && rSxRate < 0) rSxRate = r;
+    const nextB = String(rows[r + 1]?.[1] || "").trim().toLowerCase();
+
+    if (a === "SX" || a.startsWith("SX")) {
+      rSxOp = r;
+      if (nextB.includes("rate")) rSxRate = r + 1;
+    } else if (a === "EQM" || a.startsWith("EQM")) {
+      rEqmOp = r;
+      if (nextB.includes("rate")) rEqmRate = r + 1;
+    } else if (a === "QC" || a.startsWith("QC")) {
+      rQcOp = r;
+      if (nextB.includes("rate")) rQcRate = r + 1;
+    } else if (a === "MM" || a.startsWith("MM")) {
+      rMmOp = r;
+      if (nextB.includes("rate")) rMmRate = r + 1;
+    } else if (a === "SM" || a.startsWith("SM")) {
+      rSmOp = r;
+      if (nextB.includes("rate")) rSmRate = r + 1;
     }
   }
 
@@ -3640,11 +3648,7 @@ function renderHrPhanBoChartHtml(series, drillView, selectedIdx) {
     return Math.max(s, safeNum(r.totalSub));
   })) * 1.12;
 
-  const maxPct = Math.min(100, Math.max(60, ...series.map(r => {
-    const s = (safeNum(r.sxRate) + safeNum(r.qcRate) + safeNum(r.supportGroupRate)) * 100;
-    return Math.min(100, Math.max(s, 55));
-  })));
-
+  const maxPct = 100;
   const maxLeft = isQty ? maxQty : maxPct;
   const maxSp = Math.max(10, ...series.map(r => safeNum(r.salePerSon))) * 1.2;
 
@@ -3668,21 +3672,33 @@ function renderHrPhanBoChartHtml(series, drillView, selectedIdx) {
     const xLeft = cx - colW / 2;
     let curY = padT + plotH;
 
+    const sum5Op = safeNum(r.sxOp) + safeNum(r.qcOp) + safeNum(r.eqmOp) + safeNum(r.smOp) + safeNum(r.mmOp);
+    const supOp = safeNum(r.eqmOp) + safeNum(r.smOp) + safeNum(r.mmOp);
+
+    const sxPct100 = sum5Op > 0 ? (safeNum(r.sxOp) / sum5Op) * 100 : safeNum(r.sxRate) * 100;
+    const qcPct100 = sum5Op > 0 ? (safeNum(r.qcOp) / sum5Op) * 100 : safeNum(r.qcRate) * 100;
+    const supPct100 = sum5Op > 0 ? (supOp / sum5Op) * 100 : safeNum(r.supportGroupRate) * 100;
+
     const parts = [
-      { label: "EQM,SM,MM", val: isQty ? safeNum(r.supportGroupOp) : safeNum(r.supportGroupRate) * 100, color: "#0ea5e9" },
-      { label: "QC", val: isQty ? safeNum(r.qcOp) : safeNum(r.qcRate) * 100, color: "#f59e0b" },
-      { label: "SX", val: isQty ? safeNum(r.sxOp) : safeNum(r.sxRate) * 100, color: "#84cc16" }
+      { label: "SX", val: isQty ? safeNum(r.sxOp) : sxPct100, color: "#84cc16" },
+      { label: "QC", val: isQty ? safeNum(r.qcOp) : qcPct100, color: "#f59e0b" },
+      { label: "EQM,SM,MM", val: isQty ? supOp : supPct100, color: "#0ea5e9" }
     ];
 
-    parts.forEach(pt => {
-      const h = Math.max(0, (pt.val / maxLeft) * plotH);
+    const activeParts = (isQty && sum5Op === 0 && safeNum(r.totalSub) > 0)
+      ? [{ label: "Tổng OP", val: safeNum(r.totalSub), color: "#0ea5e9" }]
+      : parts;
+
+    activeParts.forEach(pt => {
+      if (pt.val <= 0) return;
+      const h = Math.max(6, (pt.val / maxLeft) * plotH);
       const yTop = curY - h;
-      if (h > 2) {
-        stackSvg += `<rect x="${xLeft}" y="${yTop}" width="${colW}" height="${h}" fill="${pt.color}" stroke="#ffffff" stroke-width="1" />`;
-        if (h >= 14) {
-          const tStr = isQty ? Math.round(pt.val).toLocaleString("en-US") : `${pt.val.toFixed(1)}%`;
-          stackSvg += `<text x="${cx}" y="${yTop + h / 2 + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${tStr}</text>`;
-        }
+      stackSvg += `<rect x="${xLeft}" y="${yTop}" width="${colW}" height="${h}" fill="${pt.color}" stroke="#ffffff" stroke-width="1" />`;
+      const tStr = isQty ? Math.round(pt.val).toLocaleString("en-US") : `${pt.val.toFixed(1)}%`;
+      if (h >= 13) {
+        stackSvg += `<text x="${cx}" y="${yTop + h / 2 + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${tStr}</text>`;
+      } else if (isQty) {
+        stackSvg += `<text x="${cx}" y="${yTop - 3}" text-anchor="middle" font-size="9" font-weight="800" fill="${pt.color}">${tStr}</text>`;
       }
       curY = yTop;
     });
