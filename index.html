@@ -3180,17 +3180,6 @@ function parseNhanLucKeHoachWorkbook(workbook) {
     if (mmOp === 0 && mmRate > 0 && baseOpForCalc > 0) mmOp = Math.round(mmRate * baseOpForCalc);
     if (smOp === 0 && smRate > 0 && baseOpForCalc > 0) smOp = Math.round(smRate * baseOpForCalc);
 
-    let sxRate = rSxRate >= 0 ? safeNum(rows[rSxRate]?.[c]) : 0;
-    let eqmRate = rEqmRate >= 0 ? safeNum(rows[rEqmRate]?.[c]) : 0;
-    let qcRate = rQcRate >= 0 ? safeNum(rows[rQcRate]?.[c]) : 0;
-    let mmRate = rMmRate >= 0 ? safeNum(rows[rMmRate]?.[c]) : 0;
-    let smRate = rSmRate >= 0 ? safeNum(rows[rSmRate]?.[c]) : 0;
-    if (sxRate > 1.5) sxRate /= 100;
-    if (eqmRate > 1.5) eqmRate /= 100;
-    if (qcRate > 1.5) qcRate /= 100;
-    if (mmRate > 1.5) mmRate /= 100;
-    if (smRate > 1.5) smRate /= 100;
-
     const deptSumOp = sxOp + eqmOp + qcOp + mmOp + smOp;
     // Tính tỷ lệ % dựa trên tổng nhân lực 5 bộ phận (SX + QC + EQM + SM + MM) khi có số liệu 5 bộ phận
     const pctBase = deptSumOp > 0 ? deptSumOp : totalSub;
@@ -3405,20 +3394,6 @@ function renderTabNhanLucKeHoach(state = {}) {
     </div>
   `;
 
-  let bodyContentHtml = "";
-
-  if (drillView === "table") {
-    bodyContentHtml = renderHrDetailTableHtml(subTab, drillFocus, series, selectedIdx);
-  } else if (subTab === "tong_quan") {
-    bodyContentHtml = renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx);
-  } else if (subTab === "phan_bo") {
-    bodyContentHtml = renderHrPhanBoChartHtml(series, drillView, selectedIdx);
-  } else if (subTab === "nhan_luc_sx") {
-    bodyContentHtml = renderHrNhanLucSxChartHtml(series, selectedIdx);
-  } else if (subTab === "ke_hoach") {
-    bodyContentHtml = renderHrKeHoachChartHtml(series, selectedIdx);
-  }
-
   function handleHrOkClick() {
   const current = viewStack[viewStack.length - 1];
   const st = current?.state;
@@ -3442,6 +3417,20 @@ function renderTabNhanLucKeHoach(state = {}) {
     switchTab("tab1");
   }
 }
+
+  let bodyContentHtml = "";
+
+  if (drillView === "table") {
+    bodyContentHtml = renderHrDetailTableHtml(subTab, drillFocus, series, selectedIdx);
+  } else if (subTab === "tong_quan") {
+    bodyContentHtml = renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx);
+  } else if (subTab === "phan_bo") {
+    bodyContentHtml = renderHrPhanBoChartHtml(series, drillView, selectedIdx);
+  } else if (subTab === "nhan_luc_sx") {
+    bodyContentHtml = renderHrNhanLucSxChartHtml(series, selectedIdx);
+  } else if (subTab === "ke_hoach") {
+    bodyContentHtml = renderHrKeHoachChartHtml(series, selectedIdx);
+  }
 
   document.getElementById("appMain").innerHTML = `
     <div class="view-container">
