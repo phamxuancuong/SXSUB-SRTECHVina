@@ -3755,7 +3755,7 @@ function renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx) {
 
     const maxPct = Math.max(
       100,
-      ...series.map(r => safeNum(r.sxRate) + safeNum(r.qcRate) + safeNum(r.eqmRate) + safeNum(r.smRate) + safeNum(r.mmRate)) * 100
+      ...series.map(r => (safeNum(r.sxRate) + safeNum(r.qcRate) + safeNum(r.eqmRate) + safeNum(r.smRate) + safeNum(r.mmRate)) * 100)
     );
 
     const chartSvgHtml = renderStackedAreaWithLineSvg({
@@ -3803,7 +3803,8 @@ function renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx) {
   const maxY2 = Math.max(100, ...stArr) * 1.15;
   const maxY3 = Math.max(10, ...spArr) * 1.2;
 
-  const svgW = 960, svgH = 400, padL = 75, padR = 140, padT = 30, padB = 45;
+  const svgW = 1020, svgH = 405, padL = 78, padR = 175, padT = 32, padB = 45;
+  const y3AxisX = svgW - padR + 88;
   const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
   const colW = labels.length > 0 ? Math.min(42, (plotW / labels.length) * 0.28) : 24;
 
@@ -3823,18 +3824,18 @@ function renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx) {
     gridAndAxesSvg += `<line x1="${padL}" y1="${py}" x2="${svgW - padR}" y2="${py}" stroke="#e2e8f0" stroke-dasharray="4,4" />`;
     gridAndAxesSvg += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#1d4ed8">${v1}</text>`;
     gridAndAxesSvg += `<text x="${svgW - padR + 8}" y="${py + 4}" text-anchor="start" font-size="11" font-weight="700" fill="#15803d">${v2}</text>`;
-    gridAndAxesSvg += `<text x="${svgW - padR + 74}" y="${py + 4}" text-anchor="start" font-size="11" font-weight="700" fill="#dc2626">${v3}</text>`;
+    gridAndAxesSvg += `<text x="${y3AxisX + 8}" y="${py + 4}" text-anchor="start" font-size="11" font-weight="700" fill="#dc2626">${v3}</text>`;
   }
 
   // Đường phân cách 3 trục tung
   gridAndAxesSvg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#1d4ed8" stroke-width="2" />`;
   gridAndAxesSvg += `<line x1="${svgW - padR}" y1="${padT}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#15803d" stroke-width="2" />`;
-  gridAndAxesSvg += `<line x1="${svgW - padR + 68}" y1="${padT}" x2="${svgW - padR + 68}" y2="${padT + plotH}" stroke="#dc2626" stroke-width="2" />`;
+  gridAndAxesSvg += `<line x1="${y3AxisX}" y1="${padT}" x2="${y3AxisX}" y2="${padT + plotH}" stroke="#dc2626" stroke-width="2" />`;
   gridAndAxesSvg += `<line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#64748b" stroke-width="2" />`;
 
-  gridAndAxesSvg += `<text x="${padL}" y="${padT - 10}" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">Y1: Nhân lực</text>`;
-  gridAndAxesSvg += `<text x="${svgW - padR}" y="${padT - 10}" text-anchor="middle" font-size="11" font-weight="800" fill="#15803d">Y2: SUM ST</text>`;
-  gridAndAxesSvg += `<text x="${svgW - padR + 68}" y="${padT - 10}" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">Y3: Sale/person</text>`;
+  gridAndAxesSvg += `<text x="${padL}" y="${padT - 12}" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">Y1: Nhân lực</text>`;
+  gridAndAxesSvg += `<text x="${svgW - padR}" y="${padT - 12}" text-anchor="middle" font-size="11" font-weight="800" fill="#15803d">Y2: SUM ST</text>`;
+  gridAndAxesSvg += `<text x="${y3AxisX}" y="${padT - 12}" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">Y3: Sale/person</text>`;
 
   let barsSvg = "";
   const spCoords = [];
