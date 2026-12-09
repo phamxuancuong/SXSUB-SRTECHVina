@@ -1094,7 +1094,73 @@
       font-weight: 700;
       color: #475569;
     }
-  </style>
+  /* Hết phần CSS cũ của bạn */
+
+/* === PRESENTATION / SLIDE MODE === */
+.slide-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+}
+
+.slide-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.slide-btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.slide-btn:hover {
+  background: #2563eb;
+  border-color: #3b82f6;
+}
+
+.slide-indicator {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+body.presentation-active header,
+body.presentation-active nav.top-tabs,
+body.presentation-active footer {
+  display: none !important;
+}
+
+body.presentation-active main {
+  padding: 14px 24px 24px 24px;
+}
+
+body.presentation-active .view-title {
+  font-size: 24px;
+}
+
+body.presentation-active table {
+  font-size: 28px;
+}
+</style>
 </head>
 <body>
 
@@ -1282,6 +1348,7 @@
     <button class="tab-btn" data-tab="tab_other" onclick="switchTab('tab_other')">OTHER</button>
     <button class="tab-btn" id="navTabInput" data-tab="tab3" onclick="switchTab('tab3')">NHẬP DỮ LIỆU</button>
     <button class="tab-btn" id="navTabAdmin" data-tab="tab_admin" style="display:none;" onclick="switchTab('tab_admin')">QUẢN TRỊ ADMIN</button>
+    <button type="button" class="tab-btn" style="background:#1d4ed8; color:#ffffff; border-radius:6px;" onclick="togglePresentationMode(true)">▶ Trình chiếu</button>
     <div id="i18nSwitcherBox" class="i18n-tab-bar" role="tablist" aria-label="Language switcher">
       <button type="button" id="i18nTabVi" class="i18n-lang-tab" data-lang="vi" role="tab" aria-selected="true">VI</button>
       <button type="button" id="i18nTabKo" class="i18n-lang-tab" data-lang="ko" role="tab" aria-selected="false">KO</button>
@@ -3926,15 +3993,16 @@ function renderHrPhanBoChartHtml(series, drillView, selectedIdx) {
   series.forEach(r => {
     const sum5Op = safeNum(r.sxOp) + safeNum(r.qcOp) + safeNum(r.eqmOp) + safeNum(r.smOp) + safeNum(r.mmOp);
     const supOp = safeNum(r.eqmOp) + safeNum(r.smOp) + safeNum(r.mmOp);
+    const fallbackTotal = safeNum(r.totalSub) || safeNum(r.bpSx);
 
     const sxPct100 = sum5Op > 0 ? (safeNum(r.sxOp) / sum5Op) * 100 : safeNum(r.sxRate) * 100;
     const qcPct100 = sum5Op > 0 ? (safeNum(r.qcOp) / sum5Op) * 100 : safeNum(r.qcRate) * 100;
     const supPct100 = sum5Op > 0 ? (supOp / sum5Op) * 100 : safeNum(r.supportGroupRate) * 100;
 
-    if (isQty && sum5Op === 0 && safeNum(r.totalSub) > 0) {
-      sxVals.push(0);
-      qcVals.push(0);
-      supVals.push(safeNum(r.totalSub));
+    if (sum5Op === 0 && fallbackTotal > 0) {
+      sxVals.push(isQty ? 0 : 0);
+      qcVals.push(isQty ? 0 : 0);
+      supVals.push(isQty ? fallbackTotal : 100);
     } else {
       sxVals.push(isQty ? safeNum(r.sxOp) : sxPct100);
       qcVals.push(isQty ? safeNum(r.qcOp) : qcPct100);
@@ -6399,6 +6467,142 @@ initApp = async function() {
     renderHubScreen();
   }
 };
+
+/* =========================================================================
+   CHẾ ĐỘ TRÌNH CHIẾU BÁO CÁO (SLIDE MODE)
+   ========================================================================= */
+let SLIDE_MODE_ENABLED = false;
+let CURRENT_SLIDE_INDEX = 0;
+let SLIDE_RANKING_CAT = "ontime";
+let SLIDE_KPI_TYPE = "sub_person";
+let SLIDE_HR_SUBTAB = "tong_quan";
+let SLIDE_QLSX_BOTTOM = "so_do";
+
+const REPORT_SLIDES = [
+  { id: "ranking_table", title: "Slide 1: Ranking SX SUB" },
+  { id: "ranking_chart", title: "Slide 2: Biểu đồ Ranking" },
+  { id: "kpi_table",     title: "Slide 3: KPI SX SUB" },
+  { id: "kpi_chart",     title: "Slide 4: Biểu đồ đường KPI" },
+  { id: "hr_plan",       title: "Slide 5: Nhân lực & Kế hoạch" },
+  { id: "qlsx_other",    title: "Slide 6: Tiêu chuẩn QLSX" }
+];
+
+function togglePresentationMode(forceState = null) {
+  SLIDE_MODE_ENABLED = typeof forceState === "boolean" ? forceState : !SLIDE_MODE_ENABLED;
+  document.body.classList.toggle("presentation-active", SLIDE_MODE_ENABLED);
+
+  if (SLIDE_MODE_ENABLED) {
+    renderPresentationSlide(CURRENT_SLIDE_INDEX);
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  } else {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+    switchTab("tab1");
+  }
+}
+
+function goToSlide(idx) {
+  const total = REPORT_SLIDES.length;
+  CURRENT_SLIDE_INDEX = ((idx % total) + total) % total;
+  renderPresentationSlide(CURRENT_SLIDE_INDEX);
+}
+
+function renderSlideToolbarHtml(activeIdx) {
+  const slide = REPORT_SLIDES[activeIdx] || REPORT_SLIDES[0];
+  const quickButtons = REPORT_SLIDES.map((s, i) => `
+    <button type="button" class="slide-btn" style="${i === activeIdx ? "background:#0284c7; border-color:#38bdf8;" : ""}" onclick="goToSlide(${i})">
+      ${i + 1}. ${s.title.replace(/^Slide \d+:\s*/, "")}
+    </button>
+  `).join("");
+
+  return `
+    <div class="slide-toolbar">
+      <div class="slide-nav-group">
+        <button type="button" class="slide-btn" onclick="goToSlide(${activeIdx - 1})">◀ Trước (←)</button>
+        <span class="slide-indicator">${slide.title} (${activeIdx + 1}/${REPORT_SLIDES.length})</span>
+        <button type="button" class="slide-btn" onclick="goToSlide(${activeIdx + 1})">Tiếp (→) ▶</button>
+      </div>
+      <div class="slide-nav-group">${quickButtons}</div>
+      <div class="slide-nav-group">
+        <button type="button" class="slide-btn" style="background:#dc2626; border-color:#ef4444;" onclick="togglePresentationMode(false)">✕ Thoát chiếu (Esc)</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPresentationSlide(idx) {
+  CURRENT_SLIDE_INDEX = idx;
+  const target = REPORT_SLIDES[idx] || REPORT_SLIDES[0];
+
+  if (target.id === "ranking_table") {
+    renderTab1Ranking();
+  } else if (target.id === "ranking_chart") {
+    const labelMap = { ontime: "Ontime", ckd_pcell: "ML CKD, Pcell", ml_svc: "ML SVC" };
+    viewStack = [];
+    pushView(renderCategoryChart, {
+      catKey: SLIDE_RANKING_CAT,
+      catLabel: labelMap[SLIDE_RANKING_CAT] || "Ontime",
+      mode: "overview",
+      fromDate: "",
+      toDate: ""
+    });
+  } else if (target.id === "kpi_table") {
+    renderTab2KPI();
+  } else if (target.id === "kpi_chart") {
+    const kpiLabel = SLIDE_KPI_TYPE === "sub_total" ? "Sale Per Son SUB Total" : "Sale Per Son SUB";
+    viewStack = [];
+    pushView(renderKpiLineChart, {
+      kpiType: SLIDE_KPI_TYPE,
+      kpiLabel,
+      mode: "overview",
+      fromDate: "",
+      toDate: ""
+    });
+  } else if (target.id === "hr_plan") {
+    viewStack = [];
+    pushView(renderTabNhanLucKeHoach, {
+      subTab: SLIDE_HR_SUBTAB,
+      mode: "overview",
+      fromDate: "",
+      toDate: "",
+      drillView: "default",
+      drillFocus: "all",
+      selectedIdx: null
+    });
+  } else if (target.id === "qlsx_other") {
+    viewStack = [];
+    pushView(renderTabOther, {
+      subTab: "tieu_chuan_qlsx",
+      bottomMode: SLIDE_QLSX_BOTTOM,
+      tcRole: "to_truong"
+    });
+  }
+
+  const mainEl = document.getElementById("appMain");
+  if (mainEl && SLIDE_MODE_ENABLED) {
+    mainEl.insertAdjacentHTML("afterbegin", renderSlideToolbarHtml(idx));
+    if (typeof window.switchLanguageGlobal === "function" && localStorage.getItem("SR_SUB_UI_LANG") === "ko") {
+      window.switchLanguageGlobal("ko");
+    }
+  }
+}
+
+document.addEventListener("keydown", function(e) {
+  if (!SLIDE_MODE_ENABLED) return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") {
+    e.preventDefault();
+    goToSlide(CURRENT_SLIDE_INDEX + 1);
+  } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+    e.preventDefault();
+    goToSlide(CURRENT_SLIDE_INDEX - 1);
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    togglePresentationMode(false);
+  }
+});
 
 initApp();
 </script>
