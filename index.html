@@ -94,6 +94,27 @@
       border-bottom: 3px solid transparent;
       transition: all 0.15s;
     }
+    
+    .nav-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      margin-left: 4px;
+      font-size: 12px;
+      line-height: 1;
+      border-radius: 5px;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      cursor: pointer;
+      align-self: center;
+    }
+
+    .nav-play-btn:hover {
+      background: #bbf7d0;
+      color: #14532d;
+    }
 
     .tab-btn:hover { color: var(--primary-blue); background: #e2e8f0; }
     .tab-btn.active {
@@ -1348,7 +1369,7 @@ body.presentation-active table {
     <button class="tab-btn" data-tab="tab_other" onclick="switchTab('tab_other')">OTHER</button>
     <button class="tab-btn" id="navTabInput" data-tab="tab3" onclick="switchTab('tab3')">NHẬP DỮ LIỆU</button>
     <button class="tab-btn" id="navTabAdmin" data-tab="tab_admin" style="display:none;" onclick="switchTab('tab_admin')">QUẢN TRỊ ADMIN</button>
-    <button type="button" class="tab-btn" style="background:#1d4ed8; color:#ffffff; border-radius:6px;" onclick="togglePresentationMode(true)">▶ Trình chiếu</button>
+    <button type="button" class="nav-play-btn" title="Trình chiếu" onclick="togglePresentationMode(true)">▶</button>
     <div id="i18nSwitcherBox" class="i18n-tab-bar" role="tablist" aria-label="Language switcher">
       <button type="button" id="i18nTabVi" class="i18n-lang-tab" data-lang="vi" role="tab" aria-selected="true">VI</button>
       <button type="button" id="i18nTabKo" class="i18n-lang-tab" data-lang="ko" role="tab" aria-selected="false">KO</button>
@@ -6090,8 +6111,11 @@ window.clearAllDataHistory = clearAllDataHistory;
     "tôi sẽ hoàn thiện sau": "추후 보완 예정입니다",
     "Sớm ra mắt": "곧 출시 예정",
     "Sắp ra mắt": "곧 출시 예정",
-    "Chào mừng bạn đến với SX Sub - SR Tech Vina": "SX Sub - SR Tech Vina에 오신 것을 환영합니다",
-    "Hệ thống theo dõi Ranking, KPI và Tiêu chuẩn Quản lý Sản xuất": "생산 랭킹, KPI 및 생산관리 기준 모니터링 시스템",
+    "Chào mừng bạn đến với SẢN XUẤT SUB - SR Tech Vina": "SUB 생산 - SR Tech Vina에 오신 것을 환영합니다",
+    "Hệ thống Dữ Liệu và Vận Hành Sản xuất": "생산 데이터 및 운영 시스템",
+    "Đăng nhập tài khoản để nhập/cập nhật dữ liệu hoặc đăng ký tài khoản mới": "데이터를 입력/업데이트하거나 새 계정을 등록하려면 로그인하세요",
+    "Chế độ chỉ xem dữ liệu giới hạn (không tải lên hoặc tải dữ liệu về)": "제한된 데이터 조회 전용 모드입니다(업로드 또는 다운로드 불가)",
+    "Tiếng Việt (VI)": "베트남어 (VI)",
     "Đăng nhập tài khoản để nhập/cập nhật dữ liệu sản xuất hoặc đăng ký tài khoản mới": "생산 데이터를 입력/업데이트하거나 새 계정을 등록하려면 로그인하세요",
     "Chế độ chỉ xem báo cáo, biểu đồ và tiêu chuẩn (không tải lên hoặc tải dữ liệu về)": "보고서, 그래프 및 기준을 조회만 하는 모드입니다(데이터 업로드 또는 다운로드 불가)",
     "HỆ THỐNG QUẢN LÝ SẢN XUẤT SUB - SR TECH VINA": "SUB 생산관리 시스템 - SR TECH VINA",
