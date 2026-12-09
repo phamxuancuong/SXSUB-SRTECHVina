@@ -13,6 +13,7 @@ app.use(express.json({ limit: "25mb" }));
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 const DATA_FILE = path.join(DATA_DIR, "data.json");
 const KPI_FILE = path.join(DATA_DIR, "kpi_data.json");
+const NHAN_LUC_FILE = path.join(DATA_DIR, "nhan_luc_db.json");
 const AUTH_FILE = path.join(DATA_DIR, "users_auth.json");
 const HISTORY_FILE = path.join(DATA_DIR, "data_history.json");
 
@@ -282,6 +283,12 @@ ensureJsonFile(KPI_FILE, {
     total_week: 30,
     next_week_target: "30"
   }
+});
+
+ensureJsonFile(NHAN_LUC_FILE, {
+  version: 1,
+  sheetName: "",
+  records: []
 });
 
 ensureJsonFile(AUTH_FILE, createDefaultAuthData());
@@ -835,10 +842,12 @@ app.get("/api/data", (req, res) => {
   try {
     const db = readJson(DATA_FILE);
     const kpi = readJson(KPI_FILE);
+    const nhanLuc = fs.existsSync(NHAN_LUC_FILE) ? readJson(NHAN_LUC_FILE) : null;
     const currentUser = getAuthenticatedUser(req);
     res.json({
       db,
       kpi,
+      nhanLuc,
       user: currentUser ? sanitizeUser(currentUser) : null
     });
   } catch (err) {
@@ -855,7 +864,7 @@ app.post("/api/save", async (req, res) => {
       });
     }
 
-    const { db, kpi, saveMode } = req.body || {};
+    const { db, kpi, nhanLuc, saveMode } = req.body || {};
     const perms = user.permissions || {};
 
     if (!user.isSuperAdmin) {
@@ -895,8 +904,16 @@ app.post("/api/save", async (req, res) => {
         ? ((saveMode === "manual" || saveMode === "excel") ? mergeManualKpi(currentDiskKpi, kpi) : kpi)
         : currentDiskKpi;
 
+      const currentDiskHr = fs.existsSync(NHAN_LUC_FILE) ? readJson(NHAN_LUC_FILE) : null;
+      const finalNhanLuc = (nhanLuc && typeof nhanLuc === "object" && Array.isArray(nhanLuc.records) && nhanLuc.records.length > 0)
+        ? nhanLuc
+        : currentDiskHr;
+
       writeJsonAtomic(DATA_FILE, finalDb);
       writeJsonAtomic(KPI_FILE, finalKpi);
+      if (finalNhanLuc) {
+        writeJsonAtomic(NHAN_LUC_FILE, finalNhanLuc);
+      }
 
       const auth = readAuthDb();
       appendAuditLog(auth, user.username, "SAVE_DATA", `Lưu dữ liệu (${saveMode || "general"})`);
@@ -910,14 +927,19 @@ app.post("/api/save", async (req, res) => {
     const savedAt = new Date().toISOString();
     let githubSync = { synced: false };
     try {
-      githubSync = await syncFilesToGithub(
-        [
-          { localPath: DATA_FILE, fileName: "data.json", message: `Update data.json from web app (${user.username})` },
-          { localPath: KPI_FILE, fileName: "kpi_data.json", message: `Update kpi_data.json from web app (${user.username})` }
-        ],
-        user.username
-      );
-      console.log("[GitHub Sync] Đã đẩy data.json & kpi_data.json lên GitHub thành công.");
+      const filesToSync = [
+        { localPath: DATA_FILE, fileName: "data.json", message: `Update data.json from web app (${user.username})` },
+        { localPath: KPI_FILE, fileName: "kpi_data.json", message: `Update kpi_data.json from web app (${user.username})` }
+      ];
+      if (fs.existsSync(NHAN_LUC_FILE)) {
+        filesToSync.push({
+          localPath: NHAN_LUC_FILE,
+          fileName: "nhan_luc_db.json",
+          message: `Update nhan_luc_db.json from web app (${user.username})`
+        });
+      }
+      githubSync = await syncFilesToGithub(filesToSync, user.username);
+      console.log("[GitHub Sync] Đã đẩy dữ liệu lên GitHub thành công.");
     } catch (ghErr) {
       console.error("[GitHub Sync Error - /api/save]:", ghErr.message);
       githubSync = { synced: false, error: ghErr.message };
