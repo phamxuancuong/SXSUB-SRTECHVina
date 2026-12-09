@@ -3614,6 +3614,120 @@ function applyHrCustomDateRange() {
   renderTabNhanLucKeHoach(current.state);
 }
 
+/* Helper vẽ biểu đồ Vùng xếp chồng (Stacked Area) + Đường (Line) kiểu ảnh mẫu */
+function renderStackedAreaWithLineSvg({
+  labels,
+  layers,
+  maxLeft,
+  formatLeftTick,
+  formatPointLabel,
+  lineSeries = null,
+  svgId = "",
+  onSvgClick = ""
+}) {
+  const svgW = 940;
+  const svgH = 405;
+  const padL = 68;
+  const padR = lineSeries ? 68 : 32;
+  const padT = 28;
+  const padB = 46;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+  const baseY = padT + plotH;
+
+  const n = labels.length;
+  const getX = (i) => (n <= 1 ? padL + plotW / 2 : padL + (i / (n - 1)) * plotW);
+  const safeMaxL = maxLeft > 0 ? maxLeft : 100;
+  const getYLeft = (v) => baseY - (Math.max(0, Number(v) || 0) / safeMaxL) * plotH;
+
+  const lineVals = lineSeries ? lineSeries.values.map(v => Number(v) || 0) : [];
+  const maxRight = lineSeries ? Math.max(10, ...lineVals) * 1.15 : 1;
+  const getYRight = (v) => baseY - (Math.max(0, Number(v) || 0) / maxRight) * plotH;
+
+  let gridSvg = "";
+  for (let g = 0; g <= 4; g++) {
+    const ratio = 1 - g / 4;
+    const py = padT + (g / 4) * plotH;
+    const leftVal = safeMaxL * ratio;
+    gridSvg += `<line x1="${padL}" y1="${py}" x2="${svgW - padR}" y2="${py}" stroke="#e2e8f0" stroke-dasharray="4,4" />`;
+    gridSvg += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#334155">${formatLeftTick(leftVal)}</text>`;
+    if (lineSeries) {
+      const rightVal = maxRight * ratio;
+      gridSvg += `<text x="${svgW - padR + 8}" y="${py + 4}" text-anchor="start" font-size="11" font-weight="700" fill="${lineSeries.color}">${rightVal.toFixed(1)}</text>`;
+    }
+  }
+
+  let areasSvg = "";
+  let prevTopYs = Array.from({ length: n }, () => baseY);
+
+  layers.forEach((layer) => {
+    const currTopYs = labels.map((_, i) => {
+      const val = Math.max(0, Number(layer.values[i]) || 0);
+      const h = (val / safeMaxL) * plotH;
+      return Math.max(padT, prevTopYs[i] - h);
+    });
+
+    if (n > 0) {
+      const topPts = labels.map((_, i) => `${getX(i)},${currTopYs[i]}`);
+      const bottomPtsRev = labels.map((_, i) => `${getX(i)},${prevTopYs[i]}`).reverse();
+      const polyPts = [...topPts, ...bottomPtsRev].join(" ");
+
+      areasSvg += `<polygon points="${polyPts}" fill="${layer.color}" fill-opacity="0.72" />`;
+      if (n > 1) {
+        areasSvg += `<polyline fill="none" stroke="${layer.color}" stroke-width="2" points="${topPts.join(" ")}" />`;
+      }
+
+      labels.forEach((_, i) => {
+        const cx = getX(i);
+        const cy = currTopYs[i];
+        const rawVal = Number(layer.values[i]) || 0;
+        const bandHeight = prevTopYs[i] - cy;
+        areasSvg += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${layer.color}" stroke="#ffffff" stroke-width="1" />`;
+        if (rawVal > 0 && bandHeight >= 14) {
+          areasSvg += `<text x="${cx}" y="${cy + Math.min(13, bandHeight / 2 + 4)}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="2.5">${formatPointLabel(rawVal)}</text>`;
+        }
+      });
+    }
+
+    prevTopYs = currTopYs;
+  });
+
+  let lineSvg = "";
+  if (lineSeries && n > 0) {
+    const pts = labels.map((_, i) => {
+      const v = Math.max(0, Number(lineSeries.values[i]) || 0);
+      return { x: getX(i), y: getYRight(v), v };
+    });
+    if (n > 1) {
+      lineSvg += `<polyline fill="none" stroke="${lineSeries.color}" stroke-width="2.5" points="${pts.map(p => `${p.x},${p.y}`).join(" ")}" />`;
+    }
+    pts.forEach(p => {
+      lineSvg += `
+        <circle cx="${p.x}" cy="${p.y}" r="4" fill="${lineSeries.color}" stroke="#ffffff" stroke-width="1.2" />
+        <text x="${p.x}" y="${p.y - 7}" text-anchor="middle" font-size="10" font-weight="800" fill="${lineSeries.color}" paint-order="stroke" stroke="#ffffff" stroke-width="2.5">${p.v.toFixed(1)}</text>
+      `;
+    });
+  }
+
+  const xAxisSvg = labels.map((lbl, i) =>
+    `<text x="${getX(i)}" y="${svgH - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${lbl}</text>`
+  ).join("");
+
+  return `
+    <svg ${svgId ? `id="${svgId}"` : ""} viewBox="0 0 ${svgW} ${svgH}"
+         style="width:100%; height:415px; ${onSvgClick ? "cursor:pointer;" : ""}"
+         ${onSvgClick ? `onclick="${onSvgClick}"` : ""}>
+      ${gridSvg}
+      ${areasSvg}
+      ${lineSvg}
+      <line x1="${padL}" y1="${baseY}" x2="${svgW - padR}" y2="${baseY}" stroke="#64748b" stroke-width="2" />
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${baseY}" stroke="#64748b" stroke-width="2" />
+      ${lineSeries ? `<line x1="${svgW - padR}" y1="${padT}" x2="${svgW - padR}" y2="${baseY}" stroke="${lineSeries.color}" stroke-width="2" />` : ""}
+      ${xAxisSvg}
+    </svg>
+  `;
+}
+
 /* --- 1. TỔNG QUAN (3 trục tung cho Tổng nhân lực Sub, SUM ST đạt, Sale per son) --- */
 function renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx) {
   const labels = series.map(d => d.label);
@@ -3625,56 +3739,36 @@ function renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx) {
     { key: "sx", label: "SX", rateField: "sxRate", opField: "sxOp", color: "#84cc16" }
   ];
 
-  // Khi click vào Nhân lực -> Biểu đồ 5 bộ phận theo %; click tiếp -> Biểu đồ dạng số lượng; click tiếp -> Bảng chi tiết
+  // Khi click vào Nhân lực -> Biểu đồ vùng 5 bộ phận theo %; click tiếp -> Biểu đồ vùng số lượng; click tiếp -> Bảng chi tiết
   if (drillFocus === "labor") {
     const isQty = drillView === "qty";
-    const svgW = 920, svgH = 390, padL = 65, padR = 35, padT = 28, padB = 45;
-    const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+    const layers = depts.map(dp => ({
+      label: dp.label,
+      color: dp.color,
+      values: series.map(r => isQty ? safeNum(r[dp.opField]) : safeNum(r[dp.rateField]) * 100)
+    }));
 
-    const maxQty = Math.max(100, ...series.map(r => {
-      const s = safeNum(r.sxOp) + safeNum(r.qcOp) + safeNum(r.eqmOp) + safeNum(r.smOp) + safeNum(r.mmOp);
-      return Math.max(s, safeNum(r.totalSub));
-    })) * 1.12;
+    const maxQty = Math.max(
+      100,
+      ...series.map(r => safeNum(r.sxOp) + safeNum(r.qcOp) + safeNum(r.eqmOp) + safeNum(r.smOp) + safeNum(r.mmOp))
+    ) * 1.12;
 
-    const maxScale = isQty ? maxQty : 100;
-    const colW = labels.length > 0 ? Math.min(84, (plotW / labels.length) * 0.56) : 50;
-    const getX = (i) => padL + ((i + 0.5) / Math.max(1, labels.length)) * plotW;
+    const maxPct = Math.max(
+      100,
+      ...series.map(r => safeNum(r.sxRate) + safeNum(r.qcRate) + safeNum(r.eqmRate) + safeNum(r.smRate) + safeNum(r.mmRate)) * 100
+    );
 
-    let gridSvg = "";
-    for (let g = 0; g <= 4; g++) {
-      const yPos = padT + (g / 4) * plotH;
-      const v = maxScale - (g / 4) * maxScale;
-      const tickText = isQty ? Math.round(v).toLocaleString("en-US") : `${Math.round(v)}%`;
-      gridSvg += `<line x1="${padL}" y1="${yPos}" x2="${svgW - padR}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="4,4" />`;
-      gridSvg += `<text x="${padL - 8}" y="${yPos + 4}" text-anchor="end" font-size="11" fill="#475569">${tickText}</text>`;
-    }
-
-    let stacksSvg = "";
-    series.forEach((r, i) => {
-      const cx = getX(i);
-      const xLeft = cx - colW / 2;
-      let curY = padT + plotH;
-
-      depts.forEach(dp => {
-        const rawVal = isQty ? safeNum(r[dp.opField]) : safeNum(r[dp.rateField]) * 100;
-        const h = Math.max(0, (rawVal / maxScale) * plotH);
-        const yTop = curY - h;
-        if (h > 2) {
-          stacksSvg += `<rect x="${xLeft}" y="${yTop}" width="${colW}" height="${h}" fill="${dp.color}" stroke="#ffffff" stroke-width="1" />`;
-          if (h >= 14) {
-            const lblTxt = isQty ? Math.round(rawVal).toLocaleString("en-US") : `${rawVal.toFixed(1)}%`;
-            stacksSvg += `<text x="${cx}" y="${yTop + h / 2 + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${lblTxt}</text>`;
-          }
-        }
-        curY = yTop;
-      });
+    const chartSvgHtml = renderStackedAreaWithLineSvg({
+      labels,
+      layers,
+      maxLeft: isQty ? maxQty : maxPct,
+      formatLeftTick: v => isQty ? Math.round(v).toLocaleString("en-US") : `${Math.round(v)}%`,
+      formatPointLabel: v => isQty ? Math.round(v).toLocaleString("en-US") : `${v.toFixed(1)}%`,
+      lineSeries: null,
+      onSvgClick: `updateHrView({ drillView: '${isQty ? "table" : "qty"}', drillFocus: 'labor' })`
     });
 
-    const xAxisSvg = labels.map((lbl, i) =>
-      `<text x="${getX(i)}" y="${svgH - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${lbl}</text>`
-    ).join("");
-
-    const legendHtml = depts.map(d => `
+    const legendHtml = depts.slice().reverse().map(d => `
       <span class="line-legend-item">
         <span class="line-swatch" style="background:${d.color};"></span>
         <span>${d.label}</span>
@@ -3684,25 +3778,18 @@ function renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx) {
     return `
       <div class="drill-action-bar">
         <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'default', drillFocus: 'all', selectedIdx: null })">← Về biểu đồ 3 trục tung</button>
-        <button type="button" class="drill-chip-btn ${!isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'default', drillFocus: 'labor' })">Biểu đồ % (5 bộ phận)</button>
-        <button type="button" class="drill-chip-btn ${isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'qty', drillFocus: 'labor' })">Biểu đồ Số lượng (OP)</button>
+        <button type="button" class="drill-chip-btn ${!isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'default', drillFocus: 'labor' })">Biểu đồ vùng % (5 bộ phận)</button>
+        <button type="button" class="drill-chip-btn ${isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'qty', drillFocus: 'labor' })">Biểu đồ vùng Số lượng (OP)</button>
         <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'table', drillFocus: 'labor' })">Xem bảng dữ liệu chi tiết →</button>
       </div>
       <div class="chart-canvas-box" style="justify-content:flex-start;">
         <div class="line-legend">
           ${legendHtml}
           <span style="margin-left:auto; color:#1d3587; font-size:12px;">
-            ${isQty ? "Chế độ: Số lượng nhân lực (Click biểu đồ để mở bảng chi tiết)" : "Chế độ: Tỷ lệ % 5 bộ phận (Click biểu đồ để chuyển sang Số lượng)"}
+            ${isQty ? "Chế độ: Vùng số lượng nhân lực (Click biểu đồ để mở bảng chi tiết)" : "Chế độ: Vùng tỷ lệ % 5 bộ phận (Click biểu đồ để chuyển sang Vùng số lượng)"}
           </span>
         </div>
-        <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:410px; cursor:pointer;"
-             onclick="updateHrView({ drillView: '${isQty ? "table" : "qty"}', drillFocus: 'labor' })">
-          ${gridSvg}
-          <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
-          ${stacksSvg}
-          ${xAxisSvg}
-        </svg>
+        ${chartSvgHtml}
       </div>
     `;
   }
@@ -3825,45 +3912,16 @@ function renderHrTongQuanChartHtml(series, drillView, drillFocus, selectedIdx) {
   `;
 }
 
-/* --- 2. PHÂN BỔ NHÓM NHÂN LỰC (SX, QC, EQM+SM+MM và Sale per son) --- */
 function renderHrPhanBoChartHtml(series, drillView, selectedIdx) {
   const isQty = drillView === "qty";
   const labels = series.map(d => d.label);
-  const svgW = 920, svgH = 395, padL = 65, padR = 65, padT = 28, padB = 45;
-  const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
-  const colW = labels.length > 0 ? Math.min(82, (plotW / labels.length) * 0.56) : 50;
 
-  const getX = (i) => padL + ((i + 0.5) / Math.max(1, labels.length)) * plotW;
+  const sxVals = [];
+  const qcVals = [];
+  const supVals = [];
+  const spVals = series.map(r => safeNum(r.salePerSon));
 
-  const maxQty = Math.max(100, ...series.map(r => {
-    const s = safeNum(r.sxOp) + safeNum(r.qcOp) + safeNum(r.supportGroupOp);
-    return Math.max(s, safeNum(r.totalSub));
-  })) * 1.12;
-
-  const maxPct = 100;
-  const maxLeft = isQty ? maxQty : maxPct;
-  const maxSp = Math.max(10, ...series.map(r => safeNum(r.salePerSon))) * 1.2;
-
-  let gridSvg = "";
-  for (let g = 0; g <= 4; g++) {
-    const ratio = 1 - g / 4;
-    const py = padT + (g / 4) * plotH;
-    const vL = maxLeft * ratio;
-    const vR = maxSp * ratio;
-    const leftTxt = isQty ? Math.round(vL).toLocaleString("en-US") : `${Math.round(vL)}%`;
-    gridSvg += `<line x1="${padL}" y1="${py}" x2="${svgW - padR}" y2="${py}" stroke="#e2e8f0" stroke-dasharray="4,4" />`;
-    gridSvg += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="#334155">${leftTxt}</text>`;
-    gridSvg += `<text x="${svgW - padR + 8}" y="${py + 4}" text-anchor="start" font-size="11" font-weight="700" fill="#7e22ce">${vR.toFixed(1)}</text>`;
-  }
-
-  let stackSvg = "";
-  const spPts = [];
-
-  series.forEach((r, i) => {
-    const cx = getX(i);
-    const xLeft = cx - colW / 2;
-    let curY = padT + plotH;
-
+  series.forEach(r => {
     const sum5Op = safeNum(r.sxOp) + safeNum(r.qcOp) + safeNum(r.eqmOp) + safeNum(r.smOp) + safeNum(r.mmOp);
     const supOp = safeNum(r.eqmOp) + safeNum(r.smOp) + safeNum(r.mmOp);
 
@@ -3871,50 +3929,51 @@ function renderHrPhanBoChartHtml(series, drillView, selectedIdx) {
     const qcPct100 = sum5Op > 0 ? (safeNum(r.qcOp) / sum5Op) * 100 : safeNum(r.qcRate) * 100;
     const supPct100 = sum5Op > 0 ? (supOp / sum5Op) * 100 : safeNum(r.supportGroupRate) * 100;
 
-    const parts = [
-      { label: "EQM,SM,MM", val: isQty ? supOp : supPct100, color: "#0ea5e9" },
-      { label: "QC", val: isQty ? safeNum(r.qcOp) : qcPct100, color: "#f59e0b" },
-      { label: "SX", val: isQty ? safeNum(r.sxOp) : sxPct100, color: "#84cc16" }
-    ];
-
-    const activeParts = (isQty && sum5Op === 0 && safeNum(r.totalSub) > 0)
-      ? [{ label: "Tổng OP", val: safeNum(r.totalSub), color: "#0ea5e9" }]
-      : parts;
-
-    activeParts.forEach(pt => {
-      if (pt.val <= 0) return;
-      const h = Math.max(8, (pt.val / maxLeft) * plotH);
-      const yTop = curY - h;
-      stackSvg += `<rect x="${xLeft}" y="${yTop}" width="${colW}" height="${h}" fill="${pt.color}" stroke="#ffffff" stroke-width="1" />`;
-      const tStr = isQty ? Math.round(pt.val).toLocaleString("en-US") : `${pt.val.toFixed(1)}%`;
-      if (h >= 14) {
-        stackSvg += `<text x="${cx}" y="${yTop + h / 2 + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${tStr}</text>`;
-      } else {
-        stackSvg += `<text x="${cx}" y="${yTop - 3}" text-anchor="middle" font-size="9" font-weight="800" fill="${pt.color}">${tStr}</text>`;
-      }
-      curY = yTop;
-    });
-
-    const spVal = safeNum(r.salePerSon);
-    if (spVal > 0) {
-      const sy = padT + plotH - (spVal / maxSp) * plotH;
-      spPts.push(`${cx},${sy}`);
-      stackSvg += `<circle cx="${cx}" cy="${sy}" r="4.5" fill="#7e22ce" stroke="#ffffff" stroke-width="1.2" />`;
+    if (isQty && sum5Op === 0 && safeNum(r.totalSub) > 0) {
+      sxVals.push(0);
+      qcVals.push(0);
+      supVals.push(safeNum(r.totalSub));
+    } else {
+      sxVals.push(isQty ? safeNum(r.sxOp) : sxPct100);
+      qcVals.push(isQty ? safeNum(r.qcOp) : qcPct100);
+      supVals.push(isQty ? supOp : supPct100);
     }
   });
 
-  const spLineSvg = spPts.length > 1
-    ? `<polyline fill="none" stroke="#7e22ce" stroke-width="2.5" points="${spPts.join(" ")}" />`
-    : "";
+  const layers = [
+    { label: "MM, SM, EQM", color: "#0ea5e9", values: supVals },
+    { label: "QC",          color: "#f59e0b", values: qcVals },
+    { label: "SX",          color: "#84cc16", values: sxVals }
+  ];
 
-  const xAxisSvg = labels.map((lbl, i) =>
-    `<text x="${getX(i)}" y="${svgH - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${lbl}</text>`
-  ).join("");
+  const maxQty = Math.max(
+    100,
+    ...labels.map((_, i) => sxVals[i] + qcVals[i] + supVals[i])
+  ) * 1.12;
+
+  const maxPct = Math.max(
+    100,
+    ...labels.map((_, i) => sxVals[i] + qcVals[i] + supVals[i])
+  );
+
+  const chartSvgHtml = renderStackedAreaWithLineSvg({
+    labels,
+    layers,
+    maxLeft: isQty ? maxQty : maxPct,
+    formatLeftTick: v => isQty ? Math.round(v).toLocaleString("en-US") : `${Math.round(v)}%`,
+    formatPointLabel: v => isQty ? Math.round(v).toLocaleString("en-US") : `${v.toFixed(1)}%`,
+    lineSeries: {
+      label: "Sale per son ($)",
+      color: "#7e22ce",
+      values: spVals
+    },
+    onSvgClick: `updateHrView({ drillView: '${isQty ? "table" : "qty"}', drillFocus: 'group' })`
+  });
 
   return `
     <div class="drill-action-bar">
-      <button type="button" class="drill-chip-btn ${!isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'default', drillFocus: 'group' })">Biểu đồ % + Sale per son</button>
-      <button type="button" class="drill-chip-btn ${isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'qty', drillFocus: 'group' })">Biểu đồ Số lượng (OP)</button>
+      <button type="button" class="drill-chip-btn ${!isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'default', drillFocus: 'group' })">Biểu đồ vùng % + Sale per son</button>
+      <button type="button" class="drill-chip-btn ${isQty ? 'active' : ''}" onclick="updateHrView({ drillView: 'qty', drillFocus: 'group' })">Biểu đồ vùng Số lượng (OP)</button>
       <button type="button" class="drill-chip-btn" onclick="updateHrView({ drillView: 'table', drillFocus: 'group' })">Xem bảng tổng hợp chi tiết →</button>
     </div>
     <div class="chart-canvas-box" style="justify-content:flex-start;">
@@ -3924,19 +3983,10 @@ function renderHrPhanBoChartHtml(series, drillView, selectedIdx) {
         <span class="line-legend-item"><span class="line-swatch" style="background:#0ea5e9;"></span><span>EQM, SM, MM</span></span>
         <span class="line-legend-item"><span class="line-swatch" style="background:#7e22ce;"></span><span>Sale per son ($)</span></span>
         <span style="margin-left:auto; color:#64748b; font-size:12px;">
-          (Click vào biểu đồ để chuyển: % → Số lượng → Bảng tổng hợp)
+          (Click vào biểu đồ để chuyển: Vùng % → Vùng số lượng → Bảng tổng hợp)
         </span>
       </div>
-      <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:410px; cursor:pointer;"
-           onclick="updateHrView({ drillView: '${isQty ? "table" : "qty"}', drillFocus: 'group' })">
-        ${gridSvg}
-        <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
-        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
-        <line x1="${svgW - padR}" y1="${padT}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#7e22ce" stroke-width="2" />
-        ${stackSvg}
-        ${spLineSvg}
-        ${xAxisSvg}
-      </svg>
+      ${chartSvgHtml}
     </div>
   `;
 }
