@@ -1168,20 +1168,20 @@ body.presentation-active table {
   <div id="welcomeOverlay" class="welcome-overlay">
     <div class="welcome-card">
       <img src="logo.jpg" alt="SR TECH VINA Logo" class="welcome-logo" onerror="this.src='logo.png'; this.onerror=function(){this.style.display='none';}" />
-      <div class="welcome-title">Chào mừng bạn đến với SX Sub - SR Tech Vina</div>
-      <div class="welcome-sub">Hệ thống theo dõi Ranking, KPI và Tiêu chuẩn Quản lý Sản xuất</div>
+      <div class="welcome-title">Chào mừng bạn đến với SẢN XUẤT SUB - SR Tech Vina</div>
+      <div class="welcome-sub">Hệ thống Dữ Liệu và Vận Hành Sản xuất</div>
 
       <div class="welcome-choices">
         <div class="choice-card user-choice" onclick="selectWelcomeMode('user')">
           <div class="choice-icon">👤</div>
           <div class="choice-name">User</div>
-          <div class="choice-desc">Đăng nhập tài khoản để nhập/cập nhật dữ liệu sản xuất hoặc đăng ký tài khoản mới</div>
+          <div class="choice-desc">Đăng nhập tài khoản để nhập/cập nhật dữ liệu hoặc đăng ký tài khoản mới</div>
         </div>
 
         <div class="choice-card view-choice" onclick="selectWelcomeMode('view')">
           <div class="choice-icon">👁️</div>
           <div class="choice-name">View</div>
-          <div class="choice-desc">Chế độ chỉ xem báo cáo, biểu đồ và tiêu chuẩn (không tải lên hoặc tải dữ liệu về)</div>
+          <div class="choice-desc">Chế độ chỉ xem dữ liệu giới hạn (không tải lên hoặc tải dữ liệu về)</div>
         </div>
       </div>
 
@@ -6345,8 +6345,8 @@ function renderHubScreen() {
   setDataNavVisible(false);
   document.getElementById("appMain").innerHTML = `
     <div class="hub-screen">
-      <img src="logo.jpg" alt="SR TECH VINA Logo" class="hub-logo-img"
-           onerror="this.src='logo.png'; this.onerror=function(){this.style.display='none';}" />
+      <img src="SX sub.jpg" alt="SẢN XUẤT SUB Logo" class="hub-logo-img"
+           onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='logo.jpg';}else if(!this.dataset.fb2){this.dataset.fb2='1';this.src='logo.png';}else{this.style.display='none';}" />
 
       <div class="hub-sub-banner" onclick="openHubComingSoonPage('SẢN XUẤT SUB', 'Sắp ra mắt', 'tôi sẽ hoàn thiện sau')">
         <div class="hub-sub-title">SẢN XUẤT SUB</div>
