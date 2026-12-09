@@ -1644,7 +1644,8 @@ async function initApp() {
       NHAN_LUC_DB = payload.nhanLuc;
       localStorage.setItem(NHAN_LUC_STORAGE_KEY, JSON.stringify(NHAN_LUC_DB));
     } else {
-      NHAN_LUC_DB = loadNhanLucFromStorage();
+      NHAN_LUC_DB = null;
+      localStorage.removeItem(NHAN_LUC_STORAGE_KEY);
     }
     CURRENT_USER = payload.user || null;
     if (!CURRENT_USER && getAuthToken()) {
