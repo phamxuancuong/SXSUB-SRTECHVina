@@ -1181,7 +1181,269 @@ body.presentation-active .view-title {
 body.presentation-active table {
   font-size: 28px;
 }
-</style>
+/* Thích ứng tự động khi dùng trên điện thoại (cả xoay dọc lẫn xoay ngang) */
+@media (max-width: 960px) and (orientation: portrait) {
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  header, nav.top-tabs, main, .view-container, .table-wrap, .hub-screen, .welcome-card, .new-page-card, .filter-bar, .chart-canvas-box {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+  }
+
+  header {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  main {
+    padding: 10px 10px 44px 10px;
+  }
+
+  .logo-img {
+    height: 38px;
+    width: auto;
+  }
+
+  .system-title {
+    font-size: 14px;
+    line-height: 1.25;
+    flex: 1 1 170px;
+  }
+
+  .header-right-group {
+    width: 100%;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .user-session-bar {
+    justify-content: flex-start;
+  }
+
+  nav.top-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 8px;
+    gap: 2px;
+  }
+
+  .tab-btn {
+    padding: 8px 10px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .nav-play-btn {
+    flex-shrink: 0;
+  }
+
+  .filter-bar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .mode-btn {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+
+  .date-input {
+    max-width: 100%;
+    font-size: 12px;
+  }
+
+  .banner-text, .soon-title {
+    font-size: 22px;
+    letter-spacing: 0.5px;
+  }
+
+  .new-page-card, .welcome-card {
+    padding: 18px 14px;
+  }
+
+  .hub-sub-intro {
+    font-size: 18px;
+  }
+
+  .hub-card {
+    min-height: 190px;
+    padding: 16px 12px;
+  }
+
+  .hub-icon-frame {
+    width: 96px;
+    height: 96px;
+  }
+
+  .hub-card-label {
+    font-size: 18px;
+  }
+
+  table, .po-detail-table {
+    font-size: 11px;
+  }
+
+  th, td {
+    padding: 6px 6px;
+    font-size: 11px;
+  }
+
+  .chart-canvas-box {
+    min-height: 240px;
+    height: auto;
+    padding: 10px 8px;
+    overflow-x: hidden;
+    justify-content: flex-start;
+  }
+
+  .bars-area {
+    height: 195px;
+    min-width: 0;
+    width: 100%;
+    padding: 10px 6px 0 8px;
+    justify-content: flex-start;
+    gap: 10px;
+    overflow-x: auto;
+  }
+
+  .bar-col-wrap {
+    flex: 0 0 54px;
+    width: 54px;
+    max-width: 54px;
+  }
+
+  .bar-rect {
+    width: 34px;
+    max-width: 34px;
+  }
+
+  .bar-label-top {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .bar-x-labels {
+    min-width: 0;
+    width: 100%;
+    padding: 6px 6px 0 8px;
+    justify-content: flex-start;
+    gap: 10px;
+    overflow-x: auto;
+  }
+
+  .bar-x-item {
+    flex: 0 0 54px;
+    width: 54px;
+    max-width: 54px;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chart-canvas-box svg, svg {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 250px;
+  }
+
+  .line-legend {
+    font-size: 11px;
+    gap: 8px;
+  }
+
+  .org-grid, .org-branches {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .tc-split-layout {
+    flex-direction: column;
+  }
+
+  .tc-left-radios {
+    width: 100%;
+  }
+
+  footer {
+    font-size: 11px;
+    padding: 3px 8px;
+    bottom: 4px;
+    right: 8px;
+  }
+}
+
+/* Khi điện thoại xoay ngang (chiều ngang lớn hơn chiều dọc, chiều cao gọn) */
+@media (max-height: 520px) and (orientation: landscape) {
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  header {
+    padding: 6px 14px;
+    gap: 10px;
+  }
+
+  .logo-img {
+    height: 36px;
+  }
+
+  .system-title {
+    font-size: 16px;
+  }
+
+  main {
+    padding: 8px 14px 36px 14px;
+  }
+
+  nav.top-tabs {
+    padding: 0 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .chart-canvas-box {
+    min-height: 220px;
+    height: auto;
+    padding: 10px 12px;
+  }
+
+  .bars-area {
+    height: 175px;
+    padding: 8px 10px 0 10px;
+  }
+
+  .chart-canvas-box svg, svg {
+    height: 215px !important;
+    max-height: 58vh;
+  }
+
+  th, td {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  footer {
+    font-size: 11px;
+    padding: 2px 8px;
+  }
+}
+  </style>
 </head>
 <body>
 
@@ -6627,6 +6889,99 @@ document.addEventListener("keydown", function(e) {
     togglePresentationMode(false);
   }
 });
+(function () {
+  function syncMobileChartLayout() {
+    const isPortraitPhone = window.innerWidth <= 960 && window.innerHeight >= window.innerWidth;
+    const isLandscapePhone = window.innerHeight <= 520 && window.innerWidth > window.innerHeight;
+
+    document.querySelectorAll('.chart-canvas-box').forEach((box) => {
+      const barsArea = box.querySelector('.bars-area');
+      const xLabels = box.querySelector('.bar-x-labels');
+      if (!barsArea) return;
+
+      const cols = Array.from(barsArea.querySelectorAll('.bar-col-wrap'));
+      const labels = xLabels ? Array.from(xLabels.querySelectorAll('.bar-x-item')) : [];
+      const count = cols.length;
+
+      if (count === 0 || (!isPortraitPhone && !isLandscapePhone)) {
+        barsArea.style.justifyContent = '';
+        barsArea.style.gap = '';
+        barsArea.style.paddingLeft = '';
+        barsArea.style.paddingRight = '';
+        if (xLabels) {
+          xLabels.style.justifyContent = '';
+          xLabels.style.gap = '';
+          xLabels.style.paddingLeft = '';
+          xLabels.style.paddingRight = '';
+        }
+        cols.forEach((c) => {
+          c.style.flex = '';
+          c.style.width = '';
+          c.style.maxWidth = '';
+          const rect = c.querySelector('.bar-rect');
+          if (rect) {
+            rect.style.width = '';
+            rect.style.maxWidth = '';
+          }
+        });
+        labels.forEach((l) => {
+          l.style.flex = '';
+          l.style.width = '';
+          l.style.maxWidth = '';
+        });
+        return;
+      }
+
+      const availWidth = Math.max(220, barsArea.clientWidth - 16);
+      const gapPx = isLandscapePhone ? 8 : (count >= 7 ? 4 : (count <= 4 ? 10 : 6));
+      const rawColW = Math.floor((availWidth - gapPx * Math.max(0, count - 1)) / count);
+      const minColW = isLandscapePhone ? 40 : (count >= 7 ? 26 : 36);
+      const colW = isLandscapePhone
+        ? Math.max(minColW, Math.min(110, rawColW))
+        : Math.max(minColW, Math.min(76, rawColW));
+      const rectW = Math.max(16, Math.min(48, colW - 8));
+
+      barsArea.style.justifyContent = isLandscapePhone ? 'space-around' : (count <= 5 ? 'space-around' : 'flex-start');
+      barsArea.style.gap = `${gapPx}px`;
+      barsArea.style.paddingLeft = '8px';
+      barsArea.style.paddingRight = '8px';
+
+      cols.forEach((c) => {
+        c.style.flex = `0 0 ${colW}px`;
+        c.style.width = `${colW}px`;
+        c.style.maxWidth = `${colW}px`;
+        const rect = c.querySelector('.bar-rect');
+        if (rect) {
+          rect.style.width = `${rectW}px`;
+          rect.style.maxWidth = `${rectW}px`;
+        }
+      });
+
+      if (xLabels) {
+        xLabels.style.justifyContent = isLandscapePhone ? 'space-around' : (count <= 5 ? 'space-around' : 'flex-start');
+        xLabels.style.gap = `${gapPx}px`;
+        xLabels.style.paddingLeft = '8px';
+        xLabels.style.paddingRight = '8px';
+        labels.forEach((l) => {
+          l.style.flex = `0 0 ${colW}px`;
+          l.style.width = `${colW}px`;
+          l.style.maxWidth = `${colW}px`;
+        });
+      }
+    });
+  }
+
+  function triggerResponsiveSync() {
+    requestAnimationFrame(syncMobileChartLayout);
+    setTimeout(syncMobileChartLayout, 180);
+  }
+
+  window.addEventListener('resize', triggerResponsiveSync);
+  window.addEventListener('orientationchange', triggerResponsiveSync);
+  const chartObs = new MutationObserver(triggerResponsiveSync);
+  chartObs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(syncMobileChartLayout, 100);
+})();
 
 initApp();
 </script>
