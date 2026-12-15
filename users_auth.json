@@ -81,6 +81,13 @@
   ],
   "auditLogs": [
     {
+      "id": "log_42ce169e1307",
+      "time": "2026-12-15T10:59:17.674Z",
+      "actor": "mr.cuong",
+      "action": "UPDATE_PERMISSIONS",
+      "detail": "Cập nhật quyền cho nguyenthu: {\"canManualInput\":true,\"canImportNewExcel\":true,\"canEditOldData\":false}"
+    },
+    {
       "id": "log_eeea859bf23d",
       "time": "2026-12-15T10:59:10.146Z",
       "actor": "mr.cuong",
