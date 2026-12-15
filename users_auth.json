@@ -1,0 +1,70 @@
+{
+  "users": [
+    {
+      "id": "u_admin_cuong",
+      "username": "mr.cuong",
+      "passwordHash": "b02dc6f305530e417bfc9e19bf000c4f:7944c9eb12abd6e1e6db6abca54025f5f4f7881cb320ce5f80a407b74443b8843b391e4745e4dcb0caec9bfc95bf3de7f30194ff7a1948d5c4106e97c1643d76",
+      "fullName": "Mr. Cường",
+      "empCode": "ADMIN01",
+      "department": "SX",
+      "memberRole": "QLSX",
+      "area": "Other",
+      "isSuperAdmin": true,
+      "status": "approved",
+      "permissions": {
+        "canManualInput": true,
+        "canImportNewExcel": true,
+        "canEditOldData": true
+      },
+      "createdAt": "2026-12-15T10:47:46.581Z",
+      "approvedAt": "2026-12-15T10:47:46.581Z"
+    },
+    {
+      "id": "u_support1",
+      "username": "support1",
+      "passwordHash": "81f600458857d5c9322a1638704f1b7f:0f719482c037ffa53260184d81d510672e9a69c7bff6b2c22a36db768c61abad55a8a556f52d2d146c1abe610c2b340b09d487fec524757a05b0f138de225cbf",
+      "fullName": "Support 1",
+      "empCode": "SUP001",
+      "department": "SX",
+      "memberRole": "support",
+      "area": "Văn Phòng",
+      "isSuperAdmin": false,
+      "status": "approved",
+      "permissions": {
+        "canManualInput": true,
+        "canImportNewExcel": true,
+        "canEditOldData": false
+      },
+      "createdAt": "2026-12-15T10:47:46.581Z",
+      "approvedAt": "2026-12-15T10:47:46.581Z"
+    }
+  ],
+  "pendingRequests": [
+    {
+      "id": "req_4e6df198a884",
+      "fullName": "Nguyễn Thị Thư",
+      "empCode": "SR31526",
+      "department": "SX",
+      "memberRole": "QLSX",
+      "area": "Molding",
+      "username": "nguyenthu",
+      "passwordHash": "ac17399a4d81522518e5e674631a6bab:75f2b09249f9692db19a9d51a95ddddf109fec7c62c7efb236958b312746309141520cb3acc0d74b9c8e07e2dcf223a5d33eaaa43f250137578f7f06ea71f478",
+      "status": "pending",
+      "requestedPermissions": {
+        "canManualInput": false,
+        "canImportNewExcel": false,
+        "canEditOldData": false
+      },
+      "createdAt": "2026-12-15T10:58:33.083Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "log_5e7cfb043892",
+      "time": "2026-12-15T10:58:33.083Z",
+      "actor": "nguyenthu",
+      "action": "REGISTER_REQUEST",
+      "detail": "Gửi yêu cầu tạo tài khoản (Nguyễn Thị Thư - SR31526)"
+    }
+  ]
+}
