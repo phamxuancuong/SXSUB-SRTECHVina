@@ -37,6 +37,25 @@
       },
       "createdAt": "2026-12-15T10:47:46.581Z",
       "approvedAt": "2026-12-15T10:47:46.581Z"
+    },
+    {
+      "id": "u_0863192f8327",
+      "username": "nguyenthu",
+      "passwordHash": "ac17399a4d81522518e5e674631a6bab:75f2b09249f9692db19a9d51a95ddddf109fec7c62c7efb236958b312746309141520cb3acc0d74b9c8e07e2dcf223a5d33eaaa43f250137578f7f06ea71f478",
+      "fullName": "Nguyễn Thị Thư",
+      "empCode": "SR31526",
+      "department": "SX",
+      "memberRole": "QLSX",
+      "area": "Molding",
+      "isSuperAdmin": false,
+      "status": "approved",
+      "permissions": {
+        "canManualInput": true,
+        "canImportNewExcel": true,
+        "canEditOldData": false
+      },
+      "createdAt": "2026-12-15T10:58:33.083Z",
+      "approvedAt": "2026-12-15T10:59:10.146Z"
     }
   ],
   "pendingRequests": [
@@ -49,16 +68,32 @@
       "area": "Molding",
       "username": "nguyenthu",
       "passwordHash": "ac17399a4d81522518e5e674631a6bab:75f2b09249f9692db19a9d51a95ddddf109fec7c62c7efb236958b312746309141520cb3acc0d74b9c8e07e2dcf223a5d33eaaa43f250137578f7f06ea71f478",
-      "status": "pending",
+      "status": "approved",
       "requestedPermissions": {
         "canManualInput": false,
         "canImportNewExcel": false,
         "canEditOldData": false
       },
-      "createdAt": "2026-12-15T10:58:33.083Z"
+      "createdAt": "2026-12-15T10:58:33.083Z",
+      "reviewedAt": "2026-12-15T10:59:10.146Z",
+      "reviewedBy": "mr.cuong"
     }
   ],
   "auditLogs": [
+    {
+      "id": "log_eeea859bf23d",
+      "time": "2026-12-15T10:59:10.146Z",
+      "actor": "mr.cuong",
+      "action": "APPROVE_USER",
+      "detail": "Duyệt tài khoản nguyenthu với quyền: {\"canManualInput\":true,\"canImportNewExcel\":true,\"canEditOldData\":false}"
+    },
+    {
+      "id": "log_c6583d13201e",
+      "time": "2026-12-15T10:59:00.382Z",
+      "actor": "mr.cuong",
+      "action": "LOGIN",
+      "detail": "Đăng nhập thành công (Mr. Cường)"
+    },
     {
       "id": "log_5e7cfb043892",
       "time": "2026-12-15T10:58:33.083Z",
