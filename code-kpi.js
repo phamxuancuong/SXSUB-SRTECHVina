@@ -1,0 +1,754 @@
+/* =========================================================================
+   DATA-KPI.JS: TRUNG TÂM DỮ LIỆU - TAB 2 (KPI SX SUB & SALE PERSON)
+   ========================================================================= */
+function parseKpiSheet(sheet) {
+  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null });
+  const sections = {
+    FRONT: [],
+    PRE_FRONT: [],
+    BGL_SUB_UB: [],
+    OTHER: [],
+    SUB: [],
+    MOLDING: [],
+    G_TOTAL: []
+  };
+
+  if (!rows || rows.length < 15) return sections;
+
+  let currentSecKey = null;
+  let actualAttendanceRow = -1;
+  const secRowMap = {};
+
+  for (let r = 0; r < rows.length; r++) {
+    const c1 = String(rows[r][1] || "").trim().toUpperCase();
+    const c2 = String(rows[r][2] || "").trim().toLowerCase();
+    const c3 = String(rows[r][3] || "").trim().toLowerCase();
+
+    if (c2.includes("số thực tế")) {
+      actualAttendanceRow = r;
+    }
+
+    if (c1) {
+      if (c1.includes("PRE FRONT") || c1.includes("PRE_FRONT")) currentSecKey = "PRE_FRONT";
+      else if (c1.includes("BGL") || c1.includes("SUB UB")) currentSecKey = "BGL_SUB_UB";
+      else if (c1 === "FRONT") currentSecKey = "FRONT";
+      else if (c1 === "OTHER") currentSecKey = "OTHER";
+      else if (c1 === "SUB" && r > 10) currentSecKey = "SUB";
+      else if (c1.includes("MOLDING")) currentSecKey = "MOLDING";
+      else if (c1.includes("G.TOTAL") || c1.includes("G_TOTAL")) currentSecKey = "G_TOTAL";
+    }
+
+    if (currentSecKey) {
+      if (!secRowMap[currentSecKey]) secRowMap[currentSecKey] = {};
+      if (c3.includes("tổng nhân lực")) secRowMap[currentSecKey].labor = r;
+      else if (c3.includes("sum 수량")) secRowMap[currentSecKey].qty = r;
+      else if (c3.includes("sum st")) secRowMap[currentSecKey].st = r;
+      else if (c3.includes("sum sales")) secRowMap[currentSecKey].sales = r;
+      else if (c3 === "sales person") secRowMap[currentSecKey].sp = r;
+    }
+  }
+
+  if (secRowMap.G_TOTAL && actualAttendanceRow >= 0 && secRowMap.G_TOTAL.labor === undefined) {
+    secRowMap.G_TOTAL.labor = actualAttendanceRow;
+  }
+
+  const maxCols = Math.max(...rows.map(r => r.length));
+  const row5 = rows[4] || [];
+  const row6 = rows[5] || [];
+  const row7 = rows[6] || [];
+
+  let curYear = 2026;
+  let curMonth = 11;
+  let curWeek = 47;
+
+  for (let c = 4; c < maxCols; c++) {
+    const v5 = row5[c];
+    const v6 = row6[c];
+    const v7 = row7[c];
+
+    let colType = "";
+    let isoDate = "";
+    let colLabel = "";
+
+    if (typeof v5 === "number" && v5 >= 2020 && v5 <= 2035) {
+      curYear = v5;
+      colType = "year";
+      colLabel = `Năm ${curYear}`;
+    } else if (typeof v5 === "string" && /tháng\s*\d+/i.test(v5)) {
+      const mMatch = v5.match(/tháng\s*(\d{1,2})\.(\d{4})/i);
+      if (mMatch) {
+        curMonth = parseInt(mMatch[1], 10);
+        curYear = parseInt(mMatch[2], 10);
+      }
+      colType = "month";
+      colLabel = `T${curMonth}/${curYear}`;
+    } else if (typeof v6 === "string" && /^w\d+/i.test(v6.trim())) {
+      const wMatch = v6.trim().match(/^w(\d{1,2})(?:\.(\d{4}))?/i);
+      if (wMatch) {
+        curWeek = parseInt(wMatch[1], 10);
+        if (wMatch[2]) curYear = parseInt(wMatch[2], 10);
+      }
+      colType = "week";
+      colLabel = `W${curWeek}`;
+    } else {
+      const dateCand = v7 !== null && v7 !== undefined ? v7 : v6;
+      if (typeof dateCand === "number" && dateCand > 20000) {
+        const d = new Date(Math.floor(dateCand - 25569) * 86400 * 1000);
+        curYear = d.getUTCFullYear();
+        curMonth = d.getUTCMonth() + 1;
+        const day = d.getUTCDate();
+        isoDate = `${curYear}-${String(curMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        colType = "day";
+        colLabel = `${String(curMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      } else if (dateCand instanceof Date && !isNaN(dateCand)) {
+        curYear = dateCand.getFullYear();
+        curMonth = dateCand.getMonth() + 1;
+        const day = dateCand.getDate();
+        isoDate = `${curYear}-${String(curMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        colType = "day";
+        colLabel = `${String(curMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      } else if (typeof dateCand === "string" && /^\d{4}-\d{2}-\d{2}/.test(dateCand.trim())) {
+        isoDate = dateCand.trim().slice(0, 10);
+        const parts = isoDate.split("-");
+        curYear = parseInt(parts[0], 10);
+        curMonth = parseInt(parts[1], 10);
+        colType = "day";
+        colLabel = isoDate.slice(5);
+      } else {
+        continue;
+      }
+    }
+
+    Object.keys(sections).forEach(secKey => {
+      const rmap = secRowMap[secKey];
+      if (!rmap || rmap.sp === undefined) return;
+
+      const spVal = safeNum(rows[rmap.sp]?.[c]);
+      const qtyVal = rmap.qty !== undefined ? safeNum(rows[rmap.qty]?.[c]) : 0;
+
+      if (spVal > 0 || qtyVal > 0) {
+        sections[secKey].push({
+          colType,
+          year: curYear,
+          month: curMonth,
+          week: curWeek,
+          date: isoDate,
+          label: colLabel,
+          salesPerson: spVal,
+          labor: rmap.labor !== undefined ? safeNum(rows[rmap.labor]?.[c]) : 0,
+          qty: qtyVal,
+          st: rmap.st !== undefined ? safeNum(rows[rmap.st]?.[c]) : 0,
+          sales: rmap.sales !== undefined ? safeNum(rows[rmap.sales]?.[c]) : 0
+        });
+      }
+    });
+  }
+
+  return sections;
+}
+
+function getKpiPeriodStats(records, year, week) {
+  const valid = (records || []).filter(r => safeNum(r.salesPerson) > 0);
+
+  const weekSummary = valid.filter(r => r.colType === "week" && r.year === year && r.week === week);
+  let wVal = 0;
+  if (weekSummary.length > 0) {
+    wVal = safeNum(weekSummary[weekSummary.length - 1].salesPerson);
+  } else {
+    const weekDays = valid.filter(r => r.colType === "day" && r.year === year && r.week === week);
+    if (weekDays.length > 0) {
+      wVal = weekDays.reduce((s, r) => s + safeNum(r.salesPerson), 0) / weekDays.length;
+    }
+  }
+
+  const yearSummary = valid.filter(r => r.colType === "year" && r.year === year);
+  let yVal = 0;
+  if (yearSummary.length > 0) {
+    yVal = safeNum(yearSummary[yearSummary.length - 1].salesPerson);
+  } else {
+    const yearDays = valid.filter(r => r.colType === "day" && r.year === year);
+    if (yearDays.length > 0) {
+      yVal = yearDays.reduce((s, r) => s + safeNum(r.salesPerson), 0) / yearDays.length;
+    }
+  }
+
+  return { wAvg: wVal, yAvg: yVal };
+}
+
+function getKpiColorClass(val, target) {
+  if (!val || isNaN(val)) return "";
+  if (!target || isNaN(target)) return "val-blue";
+  if (val >= target) return "val-blue";
+  if (val >= target * 0.99) return "val-orange";
+  return "val-red";
+}
+
+/* =========================================================================
+   TAB 2: KPI SX SUB
+   ========================================================================= */
+function formatDeltaPct(diffRatio) {
+  if (diffRatio === null || diffRatio === undefined || Number.isNaN(diffRatio)) {
+    return { text: "-", color: "#64748b" };
+  }
+  const pctStr = formatPct(Math.abs(diffRatio));
+  if (diffRatio > 0) {
+    return { text: `+${pctStr}`, color: "#16a34a" };
+  }
+  if (diffRatio < 0) {
+    return { text: `-${pctStr}`, color: "#dc2626" };
+  }
+  return { text: pctStr, color: "#0f172a" };
+}
+
+function renderTab2KPI() {
+  if (!KPI_DB) {
+    KPI_DB = loadKpiFromStorageOrFallback();
+  }
+
+  let maxDateStr = "";
+  ["ontime", "ckd_pcell", "ml_svc"].forEach(k => {
+    getValidRecords(k).forEach(r => {
+      if (r.date && (!maxDateStr || r.date > maxDateStr)) maxDateStr = r.date;
+    });
+  });
+
+  let latestWeek = 47;
+  let latestYear = 2026;
+  const subWeeks = (KPI_DB.sections?.SUB || []).filter(r => r.colType === "week" && safeNum(r.salesPerson) > 0);
+  if (subWeeks.length > 0) {
+    const lastW = subWeeks[subWeeks.length - 1];
+    latestYear = lastW.year || 2026;
+    latestWeek = lastW.week || 47;
+  } else if (maxDateStr) {
+    const dt = new Date(maxDateStr);
+    latestYear = dt.getFullYear();
+    latestWeek = Math.ceil((((dt - new Date(dt.getFullYear(), 0, 1)) / 86400000) + new Date(dt.getFullYear(), 0, 1).getDay() + 1) / 7);
+  }
+
+  const nextWeek = latestWeek + 1;
+  const nextWeekTargetText = (KPI_DB.targets && KPI_DB.targets.next_week_target) ? KPI_DB.targets.next_week_target : "30";
+
+  const topCategories = [
+    { key: "ontime", label: "Ontime", targetText: "100%" },
+    { key: "ckd_pcell", label: "ML CKD, Pcell", targetText: "100%" },
+    { key: "ml_svc", label: "ML SVC", targetText: "100%" }
+  ];
+
+  const topRowsHtml = topCategories.map(cat => {
+    const valid = getValidRecords(cat.key);
+    const weekRows = valid.filter(r => r.year === latestYear && r.week === latestWeek);
+    const yearRows = valid.filter(r => r.year === latestYear);
+
+    const wPlan = weekRows.reduce((s, r) => s + (r.plan || 0), 0);
+    const wOk = weekRows.reduce((s, r) => s + (r.ok || 0), 0);
+    const wRate = wPlan > 0 ? wOk / wPlan : 0;
+
+    const yPlan = yearRows.reduce((s, r) => s + (r.plan || 0), 0);
+    const yOk = yearRows.reduce((s, r) => s + (r.ok || 0), 0);
+    const yRate = yPlan > 0 ? yOk / yPlan : 0;
+
+    const targetVal = parseFloat(cat.targetText) / 100 || 1;
+    const nextTargetVal = parseFloat(cat.targetText) / 100 || 1;
+
+    const wDelta = targetVal > 0 ? (wRate - targetVal) / targetVal : null;
+    const nextDelta = wRate > 0 ? (nextTargetVal - wRate) / wRate : null;
+
+    const wDeltaInfo = formatDeltaPct(wDelta);
+    const nextDeltaInfo = formatDeltaPct(nextDelta);
+
+    const wCls = getRateClass(wRate);
+    const yCls = getRateClass(yRate);
+
+    return `
+      <tr>
+        <td class="fw-bold text-left">${cat.label}</td>
+        <td class="fw-bold">${cat.targetText}</td>
+        <td class="cell-link ${wCls}" onclick="openCategoryChart('${cat.key}', '${cat.label}', 'overview')">
+          ${formatPct(wRate)}
+        </td>
+        <td class="fw-bold" style="color:${wDeltaInfo.color};">${wDeltaInfo.text}</td>
+        <td class="fw-bold">${cat.targetText}</td>
+        <td class="fw-bold" style="color:${nextDeltaInfo.color};">${nextDeltaInfo.text}</td>
+        <td class="cell-link ${yCls}" onclick="openCategoryChart('${cat.key}', '${cat.label}', 'overview')">
+          ${formatPct(yRate)}
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  const subStats = getKpiPeriodStats(KPI_DB.sections?.SUB || [], latestYear, latestWeek);
+  const totalStats = getKpiPeriodStats(KPI_DB.sections?.G_TOTAL || [], latestYear, latestWeek);
+
+  const subTarget = Number(KPI_DB.targets?.sub_week || 28);
+  const totalTarget = Number(KPI_DB.targets?.total_week || 30);
+
+  const nextWeekTargetNum = Number(nextWeekTargetText) || 0;
+
+  const subWDelta = (subStats.wAvg > 0 && subTarget > 0) ? ((subStats.wAvg - subTarget) / subTarget) : null;
+  const subNextDelta = (subStats.wAvg > 0 && nextWeekTargetNum > 0) ? ((nextWeekTargetNum - subStats.wAvg) / subStats.wAvg) : null;
+
+  const totWDelta = (totalStats.wAvg > 0 && totalTarget > 0) ? ((totalStats.wAvg - totalTarget) / totalTarget) : null;
+  const totNextDelta = (totalStats.wAvg > 0 && nextWeekTargetNum > 0) ? ((nextWeekTargetNum - totalStats.wAvg) / totalStats.wAvg) : null;
+
+  const subWDeltaInfo = formatDeltaPct(subWDelta);
+  const subNextDeltaInfo = formatDeltaPct(subNextDelta);
+  const totWDeltaInfo = formatDeltaPct(totWDelta);
+  const totNextDeltaInfo = formatDeltaPct(totNextDelta);
+
+  const subWCls = getKpiColorClass(subStats.wAvg, subTarget);
+  const subYCls = getKpiColorClass(subStats.yAvg, subTarget);
+  const totWCls = getKpiColorClass(totalStats.wAvg, totalTarget);
+  const totYCls = getKpiColorClass(totalStats.yAvg, totalTarget);
+
+  const kpiRowsHtml = `
+    <tr>
+      <td class="fw-bold text-left">Sale Per Son SUB</td>
+      <td class="fw-bold">${formatDec(subTarget, 0)}</td>
+      <td class="cell-link ${subWCls}" onclick="openKpiLineChart('sub_person', 'Sale Per Son SUB', 'overview')">
+        ${subStats.wAvg > 0 ? formatDec(subStats.wAvg, 2) : "-"}
+      </td>
+      <td class="fw-bold" style="color:${subWDeltaInfo.color};">${subWDeltaInfo.text}</td>
+      <td class="fw-bold">${nextWeekTargetText}</td>
+      <td class="fw-bold" style="color:${subNextDeltaInfo.color};">${subNextDeltaInfo.text}</td>
+      <td class="cell-link ${subYCls}" onclick="openKpiLineChart('sub_person', 'Sale Per Son SUB', 'overview')">
+        ${subStats.yAvg > 0 ? formatDec(subStats.yAvg, 2) : "-"}
+      </td>
+    </tr>
+    <tr>
+      <td class="fw-bold text-left">Sale Per Son SUB Total</td>
+      <td class="fw-bold">${formatDec(totalTarget, 0)}</td>
+      <td class="cell-link ${totWCls}" onclick="openKpiLineChart('sub_total', 'Sale Per Son SUB Total', 'overview')">
+        ${totalStats.wAvg > 0 ? formatDec(totalStats.wAvg, 2) : "-"}
+      </td>
+      <td class="fw-bold" style="color:${totWDeltaInfo.color};">${totWDeltaInfo.text}</td>
+      <td class="fw-bold">${nextWeekTargetText}</td>
+      <td class="fw-bold" style="color:${totNextDeltaInfo.color};">${totNextDeltaInfo.text}</td>
+      <td class="cell-link ${totYCls}" onclick="openKpiLineChart('sub_total', 'Sale Per Son SUB Total', 'overview')">
+        ${totalStats.yAvg > 0 ? formatDec(totalStats.yAvg, 2) : "-"}
+      </td>
+    </tr>
+    <tr>
+      <td class="fw-bold text-left">Hiệu suất Model</td>
+      <td colspan="6" class="fw-bold" style="color:#0284c7;">Sớm ra mắt</td>
+    </tr>
+  `;
+
+  document.getElementById("appMain").innerHTML = `
+    <div class="view-container">
+      <div class="view-header">
+        <div class="view-title">KPI SX SUB</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng mục</th>
+              <th>Mục tiêu</th>
+              <th>Kết quả W${latestWeek}</th>
+              <th>Tỷ lệ Đạt W${latestWeek}</th>
+              <th>MỤC TIÊU W${nextWeek}</th>
+              <th>Tỷ lệ Mục tiêu W${nextWeek}</th>
+              <th>Kết quả năm ${latestYear}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${topRowsHtml}
+            ${kpiRowsHtml}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================================
+   BIỂU ĐỒ ĐƯỜNG & BẢNG THỐNG KÊ KPI (SALE PERSON)
+   ========================================================================= */
+const KPI_SERIES_CONFIG = {
+  sub_person: {
+    title: "SALE PER SON SUB",
+    items: [
+      { key: "FRONT", label: "FRONT", color: "#0284c7" },
+      { key: "PRE_FRONT", label: "PRE FRONT", color: "#16a34a" },
+      { key: "BGL_SUB_UB", label: "BGL/SUB UB", color: "#ea580c" },
+      { key: "OTHER", label: "OTHER", color: "#9333ea" },
+      { key: "SUB", label: "SUB", color: "#dc2626" }
+    ]
+  },
+  sub_total: {
+    title: "SALE PER SON SUB TOTAL",
+    items: [
+      { key: "SUB", label: "SUB", color: "#0284c7" },
+      { key: "MOLDING", label: "MOLDING", color: "#ea580c" },
+      { key: "G_TOTAL", label: "G.TOTAL", color: "#16a34a" }
+    ]
+  }
+};
+
+function openKpiLineChart(kpiType, kpiLabel, defaultMode = "overview") {
+  pushView(renderKpiLineChart, {
+    kpiType,
+    kpiLabel,
+    mode: defaultMode || "overview",
+    fromDate: "",
+    toDate: ""
+  });
+}
+
+function getKpiSeriesByMode(records, mode, fromDate, toDate) {
+  const all = (records || []).filter(r => safeNum(r.salesPerson) > 0);
+
+  if (mode === "year") {
+    return all.filter(r => r.colType === "year").slice(-7);
+  }
+  if (mode === "month") {
+    return all.filter(r => r.colType === "month").slice(-7);
+  }
+  if (mode === "week") {
+    return all.filter(r => r.colType === "week").slice(-7);
+  }
+  let days = all.filter(r => r.colType === "day");
+  if (fromDate) days = days.filter(r => r.date && r.date >= fromDate);
+  if (toDate) days = days.filter(r => r.date && r.date <= toDate);
+  if (!fromDate && !toDate && days.length > 7) {
+    days = days.slice(-7);
+  }
+  return days;
+}
+
+function buildKpiOverview(records) {
+  const all = (records || []).filter(r => safeNum(r.salesPerson) > 0);
+  const yrs = all.filter(r => r.colType === "year").slice(-1);
+  const mths = all.filter(r => r.colType === "month").slice(-3);
+  const wks = all.filter(r => r.colType === "week").slice(-3);
+  return [...yrs, ...mths, ...wks];
+}
+
+function renderKpiLineChart(state) {
+  const { kpiType, kpiLabel, mode, fromDate, toDate } = state;
+  const cfg = KPI_SERIES_CONFIG[kpiType] || KPI_SERIES_CONFIG.sub_person;
+  const sections = KPI_DB?.sections || {};
+
+  const modeTitleMap = {
+    overview: "TỔNG QUAN",
+    year: "THEO NĂM",
+    month: "THEO THÁNG",
+    week: "THEO TUẦN",
+    date: "THEO NGÀY"
+  };
+
+  const primarySecKey = kpiType === "sub_total" ? "G_TOTAL" : "SUB";
+  const baseSeries = mode === "overview"
+    ? buildKpiOverview(sections[primarySecKey] || [])
+    : getKpiSeriesByMode(sections[primarySecKey] || [], mode, fromDate, toDate);
+
+  const labels = baseSeries.map(d => d.label);
+
+  const linesData = cfg.items.map(item => {
+    const rawSec = sections[item.key] || [];
+    const secSeries = mode === "overview"
+      ? buildKpiOverview(rawSec)
+      : getKpiSeriesByMode(rawSec, mode, fromDate, toDate);
+
+    const mapByLabel = new Map(secSeries.map(x => [x.label, x]));
+    const points = labels.map(lbl => {
+      const found = mapByLabel.get(lbl);
+      return found ? {
+        label: lbl,
+        val: safeNum(found.salesPerson),
+        labor: safeNum(found.labor),
+        qty: safeNum(found.qty),
+        st: safeNum(found.st),
+        sales: safeNum(found.sales)
+      } : {
+        label: lbl,
+        val: 0,
+        labor: 0,
+        qty: 0,
+        st: 0,
+        sales: 0
+      };
+    });
+    return { ...item, points };
+  });
+
+  state.currentLabels = labels;
+  state.currentLinesData = linesData;
+
+  const allVals = linesData.flatMap(l => l.points.map(p => p.val)).filter(v => v > 0);
+  const maxVal = allVals.length > 0 ? Math.max(...allVals) * 1.15 : 40;
+  const minVal = 0;
+
+  const svgW = 900;
+  const svgH = 380;
+  const padL = 55;
+  const padR = 30;
+  const padT = 25;
+  const padB = 45;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+
+  const getX = (i) => {
+    if (labels.length <= 1) return padL + plotW / 2;
+    return padL + (i / (labels.length - 1)) * plotW;
+  };
+  const getY = (val) => {
+    const ratio = (val - minVal) / (maxVal - minVal || 1);
+    return padT + plotH - ratio * plotH;
+  };
+
+  let gridSvg = "";
+  for (let g = 0; g <= 4; g++) {
+    const yPos = padT + (g / 4) * plotH;
+    const tickVal = (maxVal - (g / 4) * (maxVal - minVal)).toFixed(0);
+    gridSvg += `<line x1="${padL}" y1="${yPos}" x2="${svgW - padR}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="4,4" />`;
+    gridSvg += `<text x="${padL - 8}" y="${yPos + 4}" text-anchor="end" font-size="11" fill="#64748b">${tickVal}</text>`;
+  }
+
+  let pathsSvg = "";
+  linesData.forEach(line => {
+    const validPts = line.points.map((p, i) => ({ ...p, idx: i })).filter(p => p.val > 0);
+    if (validPts.length > 0) {
+      const coords = validPts.map(p => `${getX(p.idx)},${getY(p.val)}`);
+      pathsSvg += `<polyline fill="none" stroke="${line.color}" stroke-width="3" points="${coords.join(" ")}" />`;
+      validPts.forEach(p => {
+        const cx = getX(p.idx);
+        const cy = getY(p.val);
+        pathsSvg += `
+          <g style="cursor:pointer;" onclick="event.stopPropagation(); openKpiStatsTable(${p.idx}, '${line.key}', '${line.label}')">
+            <circle cx="${cx}" cy="${cy}" r="6" fill="${line.color}" stroke="#ffffff" stroke-width="1.5" />
+            <text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="${line.color}">${p.val.toFixed(1)}</text>
+          </g>
+        `;
+      });
+    }
+  });
+
+  const xAxisSvg = labels.map((lbl, i) => {
+    const xPos = getX(i);
+    return `<text x="${xPos}" y="${svgH - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155" style="cursor:pointer;" onclick="event.stopPropagation(); openKpiStatsTable(${i})">${lbl}</text>`;
+  }).join("");
+
+  const legendHtml = linesData.map(l => `
+    <span class="line-legend-item">
+      <span class="line-swatch" style="background:${l.color};"></span>
+      <span>${l.label}</span>
+    </span>
+  `).join("");
+
+  document.getElementById("appMain").innerHTML = `
+    <div class="view-container">
+      <div class="view-header">
+        <div class="view-title">BIỂU ĐỒ ĐƯỜNG ${kpiLabel.toUpperCase()} - ${modeTitleMap[mode]}</div>
+        <button class="btn btn-ok" onclick="popView()">OK</button>
+      </div>
+
+      <div class="filter-bar">
+        <span class="fw-bold" style="font-size:13px;">Chế độ xem:</span>
+        <button class="mode-btn ${mode === 'overview' ? 'active' : ''}" onclick="updateKpiLineFilter('overview')">TỔNG QUAN</button>
+        <button class="mode-btn ${mode === 'year' ? 'active' : ''}" onclick="updateKpiLineFilter('year')">NĂM</button>
+        <button class="mode-btn ${mode === 'month' ? 'active' : ''}" onclick="updateKpiLineFilter('month')">THÁNG</button>
+        <button class="mode-btn ${mode === 'week' ? 'active' : ''}" onclick="updateKpiLineFilter('week')">TUẦN</button>
+        <button class="mode-btn ${mode === 'date' ? 'active' : ''}" onclick="updateKpiLineFilter('date')">NGÀY</button>
+        <span style="margin-left:12px;font-size:13px;font-weight:700;">Từ ngày:</span>
+        <input type="date" id="kpiFromDate" class="date-input" value="${fromDate}" onchange="applyKpiCustomDateRange()" />
+        <span style="font-size:13px;font-weight:700;">Đến ngày:</span>
+        <input type="date" id="kpiToDate" class="date-input" value="${toDate}" onchange="applyKpiCustomDateRange()" />
+      </div>
+
+      <div class="chart-canvas-box" style="justify-content:flex-start;">
+        <div class="line-legend">${legendHtml} <span style="margin-left:auto;color:#64748b;font-weight:600;">(Click vào biểu đồ để xem bảng thống kê chi tiết)</span></div>
+        <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:420px; cursor:pointer;" onclick="openKpiStatsTable(0)">
+          ${gridSvg}
+          <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
+          ${pathsSvg}
+          ${xAxisSvg}
+        </svg>
+      </div>
+    </div>
+  `;
+}
+
+function updateKpiLineFilter(newMode) {
+  const current = viewStack[viewStack.length - 1];
+  current.state.mode = newMode;
+  renderKpiLineChart(current.state);
+}
+
+function applyKpiCustomDateRange() {
+  const current = viewStack[viewStack.length - 1];
+  current.state.fromDate = document.getElementById("kpiFromDate").value;
+  current.state.toDate = document.getElementById("kpiToDate").value;
+  if ((current.state.fromDate || current.state.toDate) && current.state.mode === "overview") {
+    current.state.mode = "date";
+  }
+  renderKpiLineChart(current.state);
+}
+
+function openKpiStatsTable(selectedIdx, selectedKey = "", selectedLabel = "") {
+  const current = viewStack[viewStack.length - 1];
+  const { kpiType, kpiLabel, currentLabels, currentLinesData } = current.state;
+  const lines = currentLinesData || [];
+  const defaultLine = lines[lines.length - 1] || null;
+
+  pushView(renderKpiStatsTable, {
+    kpiType,
+    kpiLabel,
+    labels: currentLabels || [],
+    linesData: lines,
+    selectedIdx: selectedIdx || 0,
+    selectedKey: selectedKey || (defaultLine ? defaultLine.key : ""),
+    selectedLabel: selectedLabel || (defaultLine ? defaultLine.label : "TỔNG")
+  });
+}
+
+function selectKpiStatsSeries(seriesKey) {
+  const current = viewStack[viewStack.length - 1];
+  const foundLine = (current.state.linesData || []).find(l => l.key === seriesKey);
+  if (foundLine) {
+    current.state.selectedKey = foundLine.key;
+    current.state.selectedLabel = foundLine.label;
+    renderKpiStatsTable(current.state);
+  }
+}
+
+function renderKpiStatsTable(state) {
+  const { kpiLabel, labels, linesData, selectedIdx, selectedKey, selectedLabel } = state;
+  const activeLine =
+    linesData.find(l => l.key === selectedKey) ||
+    linesData.find(l => l.label === selectedLabel) ||
+    linesData[linesData.length - 1] ||
+    { key: "", label: "TỔNG", points: [] };
+
+  const activePt = activeLine.points[selectedIdx] || {
+    label: labels[selectedIdx] || "",
+    val: 0,
+    labor: 0,
+    qty: 0,
+    st: 0,
+    sales: 0
+  };
+
+  const switcherHtml = linesData.map(line => {
+    const isActive = line.key === activeLine.key;
+    return `
+      <button
+        type="button"
+        class="btn ${isActive ? "btn-ok" : ""}"
+        style="border:1px solid ${line.color}; background:${isActive ? line.color : "#ffffff"}; color:${isActive ? "#ffffff" : line.color}; font-weight:700;"
+        onclick="selectKpiStatsSeries('${line.key}')"
+      >
+        ${line.label}
+      </button>
+    `;
+  }).join("");
+
+  const breakdownRowsHtml = linesData.map(line => {
+    const pt = line.points[selectedIdx] || { val: 0, labor: 0, qty: 0, st: 0, sales: 0 };
+    const isRowSelected = line.key === activeLine.key;
+    return `
+      <tr style="${isRowSelected ? "background:#eff6ff; font-weight:700;" : "cursor:pointer;"}" onclick="selectKpiStatsSeries('${line.key}')">
+        <td class="text-left" style="color:${line.color}; font-weight:700;">
+          ${isRowSelected ? "▶ " : ""}${line.label}
+        </td>
+        <td>${formatNum(pt.labor)}</td>
+        <td>${formatNum(pt.qty)}</td>
+        <td>${formatDec(pt.st, 2)}</td>
+        <td>${formatDec(pt.sales, 2)}</td>
+        <td class="fw-bold val-blue">${formatDec(pt.val, 2)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const headerCols = labels.map((lbl, i) =>
+    `<th style="${i === selectedIdx ? "background:#0284c7; color:#fff;" : ""}">${lbl}</th>`
+  ).join("");
+
+  const laborCols = activeLine.points.map((p, i) =>
+    `<td style="${i === selectedIdx ? "background:#eff6ff; font-weight:700;" : ""}">${formatNum(p.labor)}</td>`
+  ).join("");
+  const qtyCols = activeLine.points.map((p, i) =>
+    `<td style="${i === selectedIdx ? "background:#eff6ff; font-weight:700;" : ""}">${formatNum(p.qty)}</td>`
+  ).join("");
+  const stCols = activeLine.points.map((p, i) =>
+    `<td style="${i === selectedIdx ? "background:#eff6ff; font-weight:700;" : ""}">${formatDec(p.st, 2)}</td>`
+  ).join("");
+  const salesCols = activeLine.points.map((p, i) =>
+    `<td style="${i === selectedIdx ? "background:#eff6ff; font-weight:700;" : ""}">${formatDec(p.sales, 2)}</td>`
+  ).join("");
+  const spCols = activeLine.points.map((p, i) =>
+    `<td class="fw-bold val-blue" style="${i === selectedIdx ? "background:#dbeafe;" : ""}">${formatDec(p.val, 2)}</td>`
+  ).join("");
+
+  document.getElementById("appMain").innerHTML = `
+    <div class="view-container">
+      <div class="view-header">
+        <div class="view-title">
+          CHI TIẾT ${activeLine.label} (${activePt.label || labels[selectedIdx] || ""}) - ${kpiLabel.toUpperCase()}
+        </div>
+        <button class="btn btn-ok" onclick="popView()">OK</button>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
+        <span style="font-weight:700; color:#334155;">Chọn hạng mục:</span>
+        ${switcherHtml}
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table class="po-detail-table">
+          <thead>
+            <tr>
+              <th>Hạng mục tại mốc ${activePt.label || labels[selectedIdx] || ""}</th>
+              <th>Tổng nhân lực</th>
+              <th>SUM 수량</th>
+              <th>SUM ST</th>
+              <th>SUM SALES ($)</th>
+              <th>SALES PERSON</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${breakdownRowsHtml}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table class="po-detail-table">
+          <thead>
+            <tr>
+              <th>Chuỗi dữ liệu (${activeLine.label})</th>
+              ${headerCols}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="fw-bold text-left">Tổng nhân lực</td>
+              ${laborCols}
+            </tr>
+            <tr>
+              <td class="fw-bold text-left">SUM 수량</td>
+              ${qtyCols}
+            </tr>
+            <tr>
+              <td class="fw-bold text-left">SUM ST</td>
+              ${stCols}
+            </tr>
+            <tr>
+              <td class="fw-bold text-left">SUM SALES ($)</td>
+              ${salesCols}
+            </tr>
+            <tr>
+              <td class="fw-bold text-left">SALES PERSON</td>
+              ${spCols}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+if (window.SR_APP) {
+  window.SR_APP.registerModule("dataKpi", { render: renderTab2KPI });
+}
