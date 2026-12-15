@@ -16,6 +16,8 @@ const KPI_FILE = path.join(DATA_DIR, "kpi_data.json");
 const NHAN_LUC_FILE = path.join(DATA_DIR, "nhan_luc_db.json");
 const AUTH_FILE = path.join(DATA_DIR, "users_auth.json");
 const HISTORY_FILE = path.join(DATA_DIR, "data_history.json");
+const INTRO_FILE = path.join(DATA_DIR, "intro_sub.json");
+const OPS_FILE = path.join(DATA_DIR, "ops_data.json");
 
 // Cấu hình đồng bộ GitHub (đọc từ Render Environment Variables)
 const GITHUB_TOKEN = String(process.env.GITHUB_TOKEN || "").trim();
@@ -293,6 +295,8 @@ ensureJsonFile(NHAN_LUC_FILE, {
 
 ensureJsonFile(AUTH_FILE, createDefaultAuthData());
 ensureJsonFile(HISTORY_FILE, []);
+ensureJsonFile(INTRO_FILE, { version: 1, sections: [] });
+ensureJsonFile(OPS_FILE, { version: 1, plans: [], reports: [], inventory: [], quality: [], audit: [], news: [] });
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
@@ -843,11 +847,15 @@ app.get("/api/data", (req, res) => {
     const db = readJson(DATA_FILE);
     const kpi = readJson(KPI_FILE);
     const nhanLuc = fs.existsSync(NHAN_LUC_FILE) ? readJson(NHAN_LUC_FILE) : null;
+    const intro = fs.existsSync(INTRO_FILE) ? readJson(INTRO_FILE) : { version: 1, sections: [] };
+    const ops = fs.existsSync(OPS_FILE) ? readJson(OPS_FILE) : { version: 1, plans: [], reports: [], inventory: [], quality: [], audit: [], news: [] };
     const currentUser = getAuthenticatedUser(req);
     res.json({
       db,
       kpi,
       nhanLuc,
+      intro,
+      ops,
       user: currentUser ? sanitizeUser(currentUser) : null
     });
   } catch (err) {
@@ -1074,7 +1082,62 @@ app.post("/api/auth/forgot-password", async (req, res) => {
   }
 });
 
+
+// --- INTRO SX SUB & OPS SYSTEM SEPARATE DATA APIs ---
+app.get("/api/intro", (req, res) => {
+  try {
+    return res.json({ intro: readJson(INTRO_FILE) });
+  } catch (err) {
+    return res.status(500).json({ error: "Không đọc được dữ liệu Giới thiệu SX Sub: " + err.message });
+  }
+});
+
+app.post("/api/intro", async (req, res) => {
+  try {
+    const user = getAuthenticatedUser(req);
+    if (!user) return res.status(401).json({ error: "Vui lòng đăng nhập tài khoản User." });
+    const { intro } = req.body || {};
+    if (!intro || typeof intro !== "object") return res.status(400).json({ error: "Dữ liệu không hợp lệ." });
+    writeJsonAtomic(INTRO_FILE, intro);
+    try {
+      await syncFilesToGithub([{ localPath: INTRO_FILE, fileName: "intro_sub.json", message: `Update intro_sub.json (${user.username})` }], user.username);
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - /api/intro]:", ghErr.message);
+    }
+    return res.json({ ok: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi lưu dữ liệu Giới thiệu SX Sub: " + err.message });
+  }
+});
+
+app.get("/api/ops", (req, res) => {
+  try {
+    return res.json({ ops: readJson(OPS_FILE) });
+  } catch (err) {
+    return res.status(500).json({ error: "Không đọc được dữ liệu Hệ thống vận hành: " + err.message });
+  }
+});
+
+app.post("/api/ops", async (req, res) => {
+  try {
+    const user = getAuthenticatedUser(req);
+    if (!user) return res.status(401).json({ error: "Vui lòng đăng nhập tài khoản User." });
+    const { ops } = req.body || {};
+    if (!ops || typeof ops !== "object") return res.status(400).json({ error: "Dữ liệu không hợp lệ." });
+    writeJsonAtomic(OPS_FILE, ops);
+    try {
+      await syncFilesToGithub([{ localPath: OPS_FILE, fileName: "ops_data.json", message: `Update ops_data.json (${user.username})` }], user.username);
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - /api/ops]:", ghErr.message);
+    }
+    return res.json({ ok: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi lưu dữ liệu Hệ thống vận hành: " + err.message });
+  }
+});
+
 app.use(express.static(__dirname));
+
 
 app.get("*", (req, res) => {
   return res.sendFile(path.join(__dirname, "index.html"));
