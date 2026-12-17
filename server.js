@@ -18,6 +18,7 @@ const AUTH_FILE = path.join(DATA_DIR, "users_auth.json");
 const HISTORY_FILE = path.join(DATA_DIR, "data_history.json");
 const INTRO_FILE = path.join(DATA_DIR, "intro_sub.json");
 const OPS_FILE = path.join(DATA_DIR, "ops_data.json");
+const DEXUAT_FILE = path.join(DATA_DIR, "dexuat.json");
 
 // Cấu hình đồng bộ GitHub (đọc từ Render Environment Variables)
 const GITHUB_TOKEN = String(process.env.GITHUB_TOKEN || "").trim();
@@ -297,6 +298,7 @@ ensureJsonFile(AUTH_FILE, createDefaultAuthData());
 ensureJsonFile(HISTORY_FILE, []);
 ensureJsonFile(INTRO_FILE, { version: 1, sections: [] });
 ensureJsonFile(OPS_FILE, { version: 1, plans: [], reports: [], inventory: [], quality: [], audit: [], news: [] });
+ensureJsonFile(DEXUAT_FILE, { version: 1, items: [] });
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
@@ -849,6 +851,7 @@ app.get("/api/data", (req, res) => {
     const nhanLuc = fs.existsSync(NHAN_LUC_FILE) ? readJson(NHAN_LUC_FILE) : null;
     const intro = fs.existsSync(INTRO_FILE) ? readJson(INTRO_FILE) : { version: 1, sections: [] };
     const ops = fs.existsSync(OPS_FILE) ? readJson(OPS_FILE) : { version: 1, plans: [], reports: [], inventory: [], quality: [], audit: [], news: [] };
+    const dexuat = fs.existsSync(DEXUAT_FILE) ? readJson(DEXUAT_FILE) : { version: 1, items: [] };
     const currentUser = getAuthenticatedUser(req);
     res.json({
       db,
@@ -856,6 +859,7 @@ app.get("/api/data", (req, res) => {
       nhanLuc,
       intro,
       ops,
+      dexuat,
       user: currentUser ? sanitizeUser(currentUser) : null
     });
   } catch (err) {
@@ -1133,6 +1137,59 @@ app.post("/api/ops", async (req, res) => {
     return res.json({ ok: true });
   } catch (err) {
     return res.status(500).json({ error: "Lỗi lưu dữ liệu Hệ thống vận hành: " + err.message });
+  }
+});
+
+app.get("/api/dexuat", (req, res) => {
+  try {
+    const dexuat = fs.existsSync(DEXUAT_FILE) ? readJson(DEXUAT_FILE) : { version: 1, items: [] };
+    return res.json({ dexuat });
+  } catch (err) {
+    return res.status(500).json({ error: "Không đọc được dữ liệu Cải tiến / Đề xuất: " + err.message });
+  }
+});
+
+app.post("/api/dexuat", async (req, res) => {
+  try {
+    const user = getAuthenticatedUser(req);
+    if (!user) {
+      return res.status(401).json({ error: "Vui lòng đăng nhập tài khoản User." });
+    }
+    const { dexuat } = req.body || {};
+    if (!dexuat || typeof dexuat !== "object" || !Array.isArray(dexuat.items)) {
+      return res.status(400).json({ error: "Dữ liệu Cải tiến / Đề xuất không hợp lệ." });
+    }
+
+    await enqueueFileWrite(async () => {
+      writeJsonAtomic(DEXUAT_FILE, {
+        version: dexuat.version || 1,
+        items: dexuat.items
+      });
+
+      const auth = readAuthDb();
+      appendAuditLog(
+        auth,
+        user.username,
+        "SAVE_DEXUAT",
+        `Cập nhật Cải tiến / Đề xuất (dexuat.json, tổng ${dexuat.items.length} mục)`
+      );
+      writeJsonAtomic(AUTH_FILE, auth);
+    });
+
+    let githubSync = { synced: false };
+    try {
+      githubSync = await syncFilesToGithub(
+        [{ localPath: DEXUAT_FILE, fileName: "dexuat.json", message: `Update dexuat.json (${user.username})` }],
+        user.username
+      );
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - /api/dexuat]:", ghErr.message);
+      githubSync = { synced: false, error: ghErr.message };
+    }
+
+    return res.json({ ok: true, githubSync });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi lưu dữ liệu Cải tiến / Đề xuất: " + err.message });
   }
 });
 
