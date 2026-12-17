@@ -345,6 +345,255 @@ function renderArrowSvg(color = "#475569") {
   `;
 }
 
+/* =========================================================================
+   PHÂN HỆ CẢI TIẾN / ĐỀ XUẤT TRONG TAB OTHER (LƯU RIÊNG DEXUAT.JSON)
+   ========================================================================= */
+function ensureDexuatStore() {
+  if (!DEXUAT_DB || !Array.isArray(DEXUAT_DB.items)) {
+    const cached = loadJsonFromLocalStorage("SR_SUB_DEXUAT_DB", { version: 1, items: [] });
+    DEXUAT_DB = cached && Array.isArray(cached.items) ? cached : { version: 1, items: [] };
+  }
+  return DEXUAT_DB;
+}
+
+function getSelectedProposal(store, selectedId) {
+  const list = store.items || [];
+  if (!list.length) return null;
+  if (selectedId) {
+    const found = list.find(it => String(it.id) === String(selectedId));
+    if (found) return found;
+  }
+  return list[0];
+}
+
+function openDexuatUploadModal() {
+  if (isViewOnlyMode()) {
+    openAuthModal("login");
+    return;
+  }
+  openUtilityModal(
+    "📥 THÊM DỮ LIỆU CẢI TIẾN / ĐỀ XUẤT (ẢNH / FILE PP)",
+    `
+      <form id="dexuatUploadForm" onsubmit="submitDexuatUpload(event)" style="text-align:left;">
+        <div class="auth-form-grid">
+          <div class="auth-field full">
+            <label for="dexuatTitleInput">Tiêu đề / Ghi chú</label>
+            <input type="text" id="dexuatTitleInput" placeholder="VD: Đề xuất cải tiến thao tác / bố trí line..." />
+          </div>
+          <div class="auth-field full">
+            <label for="dexuatFileInput">Chọn Ảnh hoặc file PowerPoint (.ppt, .pptx) *</label>
+            <input
+              type="file"
+              id="dexuatFileInput"
+              accept="image/*,.ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+              required
+              onchange="previewDexuatFileSelection(this)"
+            />
+          </div>
+          <div class="auth-field full" id="dexuatPreviewBox" style="display:none; background:#f8fafc; border:1px dashed #94a3b8; border-radius:8px; padding:10px; text-align:center;">
+            <div id="dexuatPreviewLabel" style="font-size:12px; font-weight:700; color:#334155; margin-bottom:6px;"></div>
+            <img id="dexuatPreviewImg" alt="Xem trước" style="display:none; max-width:100%; max-height:220px; border-radius:6px; margin:0 auto;" />
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-cancel" onclick="closeUtilityModal()">Hủy</button>
+          <button type="submit" id="dexuatSubmitBtn" class="btn btn-save">Lưu vào dexuat.json</button>
+        </div>
+      </form>
+    `,
+    "560px"
+  );
+}
+window.openDexuatUploadModal = openDexuatUploadModal;
+
+function previewDexuatFileSelection(inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  const box = document.getElementById("dexuatPreviewBox");
+  const label = document.getElementById("dexuatPreviewLabel");
+  const img = document.getElementById("dexuatPreviewImg");
+  if (!file || !box || !label || !img) return;
+
+  box.style.display = "block";
+  const isImage = file.type.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name);
+  if (isImage) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      img.src = reader.result;
+      img.style.display = "block";
+      label.textContent = `Ảnh đã chọn: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    };
+    reader.readAsDataURL(file);
+  } else {
+    img.style.display = "none";
+    label.textContent = `File PowerPoint đã chọn: ${file.name} (${(file.size / 1024).toFixed(1)} KB) — Lưu vào dexuat.json`;
+  }
+}
+window.previewDexuatFileSelection = previewDexuatFileSelection;
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Không đọc được file đã chọn."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitDexuatUpload(e) {
+  e.preventDefault();
+  const titleInput = document.getElementById("dexuatTitleInput");
+  const fileInput = document.getElementById("dexuatFileInput");
+  const submitBtn = document.getElementById("dexuatSubmitBtn");
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!file) return;
+
+  const isImage = file.type.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name);
+  const isPowerPoint = /\.(ppt|pptx)$/i.test(file.name);
+
+  if (!isImage && !isPowerPoint) {
+    alert("Vui lòng chọn file ảnh (JPG, PNG, WEBP...) hoặc file PowerPoint (.ppt, .pptx).");
+    return;
+  }
+
+  try {
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang lưu...";
+    }
+    const dataUrl = await readFileAsDataUrl(file);
+    const store = ensureDexuatStore();
+    const actor = CURRENT_USER
+      ? `${CURRENT_USER.fullName || CURRENT_USER.username} (${CURRENT_USER.username})`
+      : "User";
+
+    const newItem = {
+      id: "DX_" + Date.now(),
+      title: (titleInput && titleInput.value.trim()) || file.name,
+      fileName: file.name,
+      fileKind: isImage ? "image" : "ppt",
+      mimeType: file.type || (isImage ? "image/png" : "application/vnd.ms-powerpoint"),
+      dataUrl,
+      createdAt: new Date().toISOString(),
+      createdBy: actor
+    };
+
+    store.items = [newItem, ...(store.items || [])];
+    await syncDexuatToServer(store);
+    appendDataHistoryLog("Thêm Cải tiến / Đề xuất", `Thêm "${newItem.title}" (${newItem.fileName}) vào dexuat.json`);
+
+    closeUtilityModal();
+    updateOtherView({ subTab: "de_xuat", selectedProposalId: newItem.id, showHistoryDrawer: false });
+  } catch (err) {
+    alert("Lỗi lưu Cải tiến / Đề xuất: " + err.message);
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Lưu vào dexuat.json";
+    }
+  }
+}
+window.submitDexuatUpload = submitDexuatUpload;
+
+function selectProposalFromHistory(proposalId) {
+  updateOtherView({
+    subTab: "de_xuat",
+    selectedProposalId: proposalId,
+    showHistoryDrawer: false
+  });
+}
+window.selectProposalFromHistory = selectProposalFromHistory;
+
+function renderDexuatSection(state) {
+  const store = ensureDexuatStore();
+  const items = store.items || [];
+  const current = getSelectedProposal(store, state.selectedProposalId);
+  const showHistory = Boolean(state.showHistoryDrawer);
+
+  let viewerHtml = "";
+  if (!current) {
+    viewerHtml = `
+      <div class="dexuat-fullscreen-stage dexuat-empty-stage">
+        <div class="dexuat-empty-title">CHƯA CÓ DỮ LIỆU CẢI TIẾN / ĐỀ XUẤT</div>
+        <div class="dexuat-empty-sub">Nhấn <b>Thêm dữ liệu</b> ở thanh dưới cùng để tải ảnh hoặc file PP (lưu riêng tại <b>dexuat.json</b>).</div>
+      </div>
+    `;
+  } else if (current.fileKind === "image") {
+    viewerHtml = `
+      <div class="dexuat-fullscreen-stage">
+        <img src="${current.dataUrl}" alt="${current.title}" class="dexuat-fullscreen-img" />
+      </div>
+    `;
+  } else {
+    viewerHtml = `
+      <div class="dexuat-fullscreen-stage dexuat-ppt-stage">
+        <div class="dexuat-ppt-badge">📊 FILE POWERPOINT (${current.fileName})</div>
+        <div class="dexuat-ppt-title">${current.title}</div>
+        <div class="dexuat-ppt-meta">Người tải: ${current.createdBy || "-"} • Thời gian: ${new Date(current.createdAt).toLocaleString("vi-VN")}</div>
+        <a class="btn btn-ok" href="${current.dataUrl}" download="${current.fileName}" style="margin-top:14px; text-decoration:none; display:inline-block;">
+          ⬇ Tải file ${current.fileName}
+        </a>
+      </div>
+    `;
+  }
+
+  const historyDrawerHtml = showHistory
+    ? `
+      <div class="dexuat-history-panel">
+        <div class="dexuat-history-header">
+          <b>📜 Lịch sử các dữ liệu đã báo cáo (${items.length}) — File: dexuat.json</b>
+          <button type="button" class="mini-auth-btn" onclick="updateOtherView({ showHistoryDrawer: false })">✕ Đóng lịch sử</button>
+        </div>
+        ${
+          items.length === 0
+            ? `<div style="padding:12px; color:#64748b; font-size:13px;">Chưa có bản ghi nào trong lịch sử.</div>`
+            : `
+              <div class="dexuat-history-list">
+                ${items.map((it, idx) => {
+                  const isActive = current && String(current.id) === String(it.id);
+                  const timeStr = it.createdAt ? new Date(it.createdAt).toLocaleString("vi-VN") : "";
+                  return `
+                    <div class="dexuat-history-item ${isActive ? "active" : ""}" onclick="selectProposalFromHistory('${it.id}')">
+                      ${
+                        it.fileKind === "image"
+                          ? `<img src="${it.dataUrl}" alt="${it.title}" class="dexuat-thumb" />`
+                          : `<div class="dexuat-thumb-ppt">PP</div>`
+                      }
+                      <div class="dexuat-history-info">
+                        <div class="dexuat-history-name">${idx === 0 ? "🆕 " : ""}${it.title}</div>
+                        <div class="dexuat-history-sub">${it.fileName} • ${timeStr} • ${it.createdBy || ""}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `
+        }
+      </div>
+    `
+    : "";
+
+  return `
+    <div class="dexuat-workspace">
+      ${viewerHtml}
+      ${historyDrawerHtml}
+      <div class="dexuat-bottom-bar">
+        <button type="button" class="dexuat-mini-tab" onclick="openDexuatUploadModal()">
+          + Thêm dữ liệu
+        </button>
+        <button
+          type="button"
+          class="dexuat-mini-tab ${showHistory ? "active" : ""}"
+          title="Xem các dữ liệu báo cáo trước đó trong lịch sử"
+          aria-label="Xem lịch sử dữ liệu trước đó"
+          onclick="updateOtherView({ showHistoryDrawer: !Boolean(viewStack[viewStack.length - 1]?.state?.showHistoryDrawer) })"
+        >
+          ⇄ Lịch sử
+        </button>
+      </div>
+    </div>
+  `;
+}
+
 function renderTabOther(state = {}) {
   const activeSub = state.subTab || "tieu_chuan_qlsx";
   const bottomMode = state.bottomMode || "so_do";
@@ -352,8 +601,12 @@ function renderTabOther(state = {}) {
   const qlsx = DB?.tieu_chuan_qlsx || {};
 
   let innerHtml = "";
+  let showQlsxBottomNav = true;
 
-  if (!qlsx.so_do && !qlsx.tieu_chuan && !qlsx.hien_tai) {
+  if (activeSub === "de_xuat") {
+    showQlsxBottomNav = false;
+    innerHtml = renderDexuatSection(state);
+  } else if (!qlsx.so_do && !qlsx.tieu_chuan && !qlsx.hien_tai) {
     innerHtml = `
       <div class="fullscreen-banner" style="min-height:280px; flex-direction:column; gap:12px; padding:24px; text-align:center;">
         <div style="font-size:20px; font-weight:800; color:#1e3a8a;">CHƯA CÓ DỮ LIỆU TIÊU CHUẨN QLSX</div>
@@ -669,7 +922,7 @@ function renderTabOther(state = {}) {
   document.getElementById("appMain").innerHTML = `
     <div class="view-container">
       <div class="view-header">
-        <div class="view-title">OTHER</div>
+        <div class="view-title">OTHER${activeSub === "de_xuat" ? " - CẢI TIẾN / ĐỀ XUẤT" : ""}</div>
         <button class="btn btn-ok" onclick="switchTab('tab1')">OK</button>
       </div>
 
@@ -677,21 +930,30 @@ function renderTabOther(state = {}) {
         <button class="sub-tab-btn ${activeSub === 'tieu_chuan_qlsx' ? 'active' : ''}" onclick="updateOtherView({ subTab: 'tieu_chuan_qlsx' })">
           Tiêu chuẩn QLSX
         </button>
+        <button class="sub-tab-btn ${activeSub === 'de_xuat' ? 'active' : ''}" onclick="updateOtherView({ subTab: 'de_xuat' })">
+          Cải tiến / Đề xuất
+        </button>
       </div>
 
       ${innerHtml}
 
-      <div class="qlsx-bottom-nav">
-        <button class="qlsx-bottom-btn ${bottomMode === 'so_do' ? 'active' : ''}" onclick="updateOtherView({ bottomMode: 'so_do' })">
-          Sơ đồ vận hành QLSX
-        </button>
-        <button class="qlsx-bottom-btn ${bottomMode === 'tieu_chuan' ? 'active' : ''}" onclick="updateOtherView({ bottomMode: 'tieu_chuan' })">
-          Tiêu chuẩn quản lý
-        </button>
-        <button class="qlsx-bottom-btn ${bottomMode === 'hien_tai' ? 'active' : ''}" onclick="updateOtherView({ bottomMode: 'hien_tai' })">
-          Hiện tại
-        </button>
-      </div>
+      ${
+        showQlsxBottomNav
+          ? `
+            <div class="qlsx-bottom-nav">
+              <button class="qlsx-bottom-btn ${bottomMode === 'so_do' ? 'active' : ''}" onclick="updateOtherView({ bottomMode: 'so_do' })">
+                Sơ đồ vận hành QLSX
+              </button>
+              <button class="qlsx-bottom-btn ${bottomMode === 'tieu_chuan' ? 'active' : ''}" onclick="updateOtherView({ bottomMode: 'tieu_chuan' })">
+                Tiêu chuẩn quản lý
+              </button>
+              <button class="qlsx-bottom-btn ${bottomMode === 'hien_tai' ? 'active' : ''}" onclick="updateOtherView({ bottomMode: 'hien_tai' })">
+                Hiện tại
+              </button>
+            </div>
+          `
+          : ""
+      }
     </div>
   `;
 }
