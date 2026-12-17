@@ -33,6 +33,7 @@ let KPI_DB = null;
 let NHAN_LUC_DB = null;
 let INTRO_DB = null;
 let OPS_DB = null;
+let DEXUAT_DB = null;
 let isServerMode = false;
 let viewStack = [];
 
@@ -41,6 +42,7 @@ const ENTRY_MODE_KEY = "SR_SUB_ENTRY_MODE";
 const NHAN_LUC_STORAGE_KEY = "SR_SUB_NHAN_LUC_DB";
 const INTRO_STORAGE_KEY = "SR_SUB_INTRO_DB";
 const OPS_STORAGE_KEY = "SR_SUB_OPS_DB";
+const DEXUAT_STORAGE_KEY = "SR_SUB_DEXUAT_DB";
 
 let CURRENT_USER = null;
 let ENTRY_MODE = sessionStorage.getItem(ENTRY_MODE_KEY) || "";
@@ -304,6 +306,21 @@ async function syncOpsToServer(nextOps = OPS_DB) {
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) throw new Error(data.error || "Lưu dữ liệu Hệ thống vận hành thất bại");
+  return true;
+}
+
+/* API lưu/đọc riêng cho tab Cải tiến / Đề xuất (dexuat.json) */
+async function syncDexuatToServer(nextDexuat = DEXUAT_DB) {
+  DEXUAT_DB = nextDexuat || { version: 1, items: [] };
+  localStorage.setItem(DEXUAT_STORAGE_KEY, JSON.stringify(DEXUAT_DB));
+  if (!isServerMode) return false;
+  const resp = await fetch("/api/dexuat", {
+    method: "POST",
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ dexuat: DEXUAT_DB })
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.error || "Lưu dữ liệu Cải tiến / Đề xuất thất bại");
   return true;
 }
 
@@ -961,6 +978,20 @@ document.addEventListener("keydown", function(e) {
     "HỆ THỐNG VẬN HÀNH": "운영 시스템",
     "SẢN XUẤT SUB": "SUB 생산",
     "Giới thiệu": "소개",
+    "Cám ơn bạn đã quan tâm bộ phận Sản Xuất Sub": "SUB 생산 부서에 관심을 가져주셔서 감사합니다",
+    "Các dữ liệu đang trong quá trình thiết kế hoàn thiện": "관련 자료는 현재 설계 및 마무리 작업 중입니다",
+    "Chúng tôi sẽ sớm hoàn thiện và ra mắt sớm": "빠른 시일 내에 완료하여 선보이겠습니다",
+    "Vui lòng quay lại sau": "잠시 후에 다시 방문해 주세요",
+    "Xin cám ơn !": "감사합니다 !",
+    "MỤC TIÊU THIẾT KẾ": "설계 목표",
+    "Thiết kế vận hành online các dữ liệu liên quan kế hoạch sản xuất, báo cáo sản lượng, vật liệu kiểm kê, chất lượng, audit, bảng tin .....": "생산 계획, 생산량 보고, 자재/재고실사, 품질, 감사, 게시판 등과 관련된 데이터를 온라인으로 운영하는 시스템 설계 .....",
+    "Các dữ liệu vận hành online, có thể xem trực tiếp trên máy tính và điện thoại, mọi lúc, mọi nơi theo thời gian thực.": "온라인 운영 데이터는 PC와 모바일에서 언제 어디서나 실시간으로 직접 조회 가능",
+    "Sản lượng quản lý có thể báo cáo online trên điện thoại từ ngoại line": "관리자는 라인 외부에서도 모바일로 생산량을 온라인 보고 가능",
+    "Kế hoạch online": "온라인 계획 관리",
+    "Vật liệu sẽ theo dòng chảy PO, từ MM kitting, đến các quá trình trên line, và kết thúc bằng PO close trong SM khi có magazin. Vật liệu sẽ theo PO dòng chảy để biết tồn Stock từng khu vực": "자재는 MM 키팅부터 라인 공정까지의 PO 흐름을 따르며, 매거진이 발생할 경우 SM에서 PO 마감으로 종료. 자재 PO 흐름을 통해 구역별 재고 현황 파악 가능",
+    "Tương tự với các dữ liệu khác": "기타 데이터도 동일한 방식으로 구성",
+    "MỤC TIÊU HOÀN THIỆN": "완료 목표",
+    "Hoàn thành sớm trong năm 2027": "2027년 조기 완료 목표",
     "Chế độ View (Chỉ xem)": "조회 모드 (보기 전용)",
     "Đăng nhập User": "사용자 로그인",
     "Đăng xuất": "로그아웃",
@@ -977,6 +1008,8 @@ document.addEventListener("keydown", function(e) {
     "Tiếng Việt (VI)": "베트남어 (VI)",
     "KPI SX SUB": "SUB 생산 KPI",
     "NHÂN LỰC/KẾ HOẠCH": "인력/계획",
+    "Cải tiến / Đề xuất": "개선 / 제안",
+    "OTHER - CẢI TIẾN / ĐỀ XUẤT": "기타 - 개선 / 제안",
     "TỔNG QUAN": "종합",
     "PHÂN BỔ NHÓM NHÂN LỰC": "인력 그룹 배분",
     "NHÂN LỰC SẢN XUẤT": "생산 인력",
@@ -1314,9 +1347,10 @@ async function initApp() {
       localStorage.removeItem(NHAN_LUC_STORAGE_KEY);
     }
 
-    // Nạp thêm dữ liệu tách biệt cho Giới thiệu SX Sub và Hệ thống vận hành
+    // Nạp thêm dữ liệu tách biệt cho Giới thiệu SX Sub, Hệ thống vận hành và Cải tiến / Đề xuất
     INTRO_DB = payload.intro || loadJsonFromLocalStorage(INTRO_STORAGE_KEY, { sections: [] });
     OPS_DB = payload.ops || loadJsonFromLocalStorage(OPS_STORAGE_KEY, { plans: [], reports: [] });
+    DEXUAT_DB = payload.dexuat || loadJsonFromLocalStorage(DEXUAT_STORAGE_KEY, { version: 1, items: [] });
 
     CURRENT_USER = payload.user || null;
     if (!CURRENT_USER && getAuthToken()) {
@@ -1347,6 +1381,7 @@ function loadOfflineMode(badge) {
   NHAN_LUC_DB = loadNhanLucFromStorage();
   INTRO_DB = loadJsonFromLocalStorage(INTRO_STORAGE_KEY, { sections: [] });
   OPS_DB = loadJsonFromLocalStorage(OPS_STORAGE_KEY, { plans: [], reports: [] });
+  DEXUAT_DB = loadJsonFromLocalStorage(DEXUAT_STORAGE_KEY, { version: 1, items: [] });
   isServerMode = false;
   startLiveStatusBadge("Online");
   updateAuthUIState();
