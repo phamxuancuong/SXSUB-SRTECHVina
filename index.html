@@ -208,142 +208,18 @@
   <!-- FIXED FOOTER -->
   <footer>Creat by: Mr.Cường SX SUB</footer>
 
+  <!-- Ẩn welcomeOverlay nếu còn sót trong HTML -->
+  <style>#welcomeOverlay { display: none !important; }</style>
+  <script src="app-core.js"></script>
+  <script src="gioithieu-sx-sub.js"></script>
+  <script src="code-hethongvanhanh-system.js"></script>
+  <script src="code-ranking.js"></script>
+  <script src="code-kpi.js"></script>
+  <script src="code-nhanluckehoach-plan.js"></script>
+  <script src="code-other-qlsx.js"></script>
+  <script src="code-admin.js"></script>
   <script>
-    (async function bootProtectedApp() {
-      const SCRIPT_ORDER = [
-        "app-core.js",
-        "gioithieu-sx-sub.js",
-        "code-hethongvanhanh-system.js",
-        "code-ranking.js",
-        "code-kpi.js",
-        "code-nhanluckehoach-plan.js",
-        "code-other-qlsx.js",
-        "code-admin.js"
-      ];
-
-      function injectCss(cssText) {
-        const styleEl = document.getElementById("srProtectedStyle");
-        if (styleEl && cssText) styleEl.textContent = cssText;
-      }
-
-      function injectScripts(filesMap) {
-        for (const name of SCRIPT_ORDER) {
-          const code = filesMap && filesMap[name];
-          if (!code) continue;
-          const s = document.createElement("script");
-          s.textContent = code + `\n//# sourceURL=${name}`;
-          document.body.appendChild(s);
-        }
-      }
-
-      const token = localStorage.getItem("SR_SUB_AUTH_TOKEN") || "";
-
-      // Nếu chạy offline file:// thì giữ luồng cũ (chỉ dùng khi không qua server)
-      if (window.location.protocol === "file:") {
-        for (const name of SCRIPT_ORDER) {
-          await new Promise((resolve) => {
-            const s = document.createElement("script");
-            s.src = name;
-            s.onload = resolve;
-            s.onerror = resolve;
-            document.body.appendChild(s);
-          });
-        }
-        if (typeof initApp === "function") initApp();
-        return;
-      }
-
-      // Chưa có token: vẫn mở màn hình chào mừng + modal đăng nhập (dùng inline CSS tối thiểu để không vỡ khung)
-      const fallbackStyle = document.createElement("style");
-      fallbackStyle.textContent = `
-        body{font-family:'Segoe UI',sans-serif;margin:0;background:#f8fafc;color:#0f172a}
-        .welcome-overlay{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
-        .welcome-card{max-width:640px;width:100%;background:#fff;border-radius:16px;padding:28px;text-align:center}
-        .welcome-logo{height:64px;object-fit:contain;margin-bottom:10px}
-        .welcome-choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
-        .choice-card{border:2px solid #cbd5e1;border-radius:12px;padding:16px;cursor:pointer}
-        .auth-modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:10000}
-        .auth-modal-box{max-width:460px;width:100%;background:#fff;border-radius:12px;padding:20px}
-        .auth-field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;text-align:left}
-        .auth-field input,.auth-field select{padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px}
-        .btn{padding:8px 14px;border:none;border-radius:6px;cursor:pointer;font-weight:700}
-        .btn-ok{background:#0284c7;color:#fff}.btn-cancel{background:#64748b;color:#fff}.btn-save{background:#16a34a;color:#fff}
-        header,nav.top-tabs,footer,#utilityModalBackdrop{display:none}
-      `;
-      document.head.appendChild(fallbackStyle);
-
-      window.selectWelcomeMode = function () {
-        document.getElementById("authModalBackdrop").style.display = "flex";
-      };
-      window.closeAuthModal = function () {
-        document.getElementById("authModalBackdrop").style.display = "none";
-      };
-      window.switchAuthModalTab = function (tab) {
-        const isLogin = tab === "login";
-        document.getElementById("tabBtnLogin").classList.toggle("active", isLogin);
-        document.getElementById("tabBtnRegister").classList.toggle("active", !isLogin);
-        document.getElementById("formLogin").style.display = isLogin ? "block" : "none";
-        document.getElementById("formRegister").style.display = isLogin ? "none" : "block";
-      };
-      window.submitLoginForm = async function (e) {
-        e.preventDefault();
-        const alertBox = document.getElementById("authModalAlert");
-        const username = document.getElementById("loginUsername").value.trim();
-        const password = document.getElementById("loginPassword").value;
-        const resp = await fetch("/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, password })
-        });
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          alertBox.style.display = "block";
-          alertBox.textContent = data.error || "Đăng nhập thất bại.";
-          return;
-        }
-        localStorage.setItem("SR_SUB_AUTH_TOKEN", data.token);
-        location.reload();
-      };
-      window.submitRegisterForm = async function (e) {
-        e.preventDefault();
-        const alertBox = document.getElementById("authModalAlert");
-        const payload = {
-          fullName: document.getElementById("regFullName").value.trim(),
-          empCode: document.getElementById("regEmpCode").value.trim(),
-          department: document.getElementById("regDept").value,
-          memberRole: document.getElementById("regMemberRole").value,
-          area: document.getElementById("regArea").value,
-          username: document.getElementById("regUsername").value.trim(),
-          password: document.getElementById("regPassword").value
-        };
-        const resp = await fetch("/api/auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await resp.json().catch(() => ({}));
-        alertBox.style.display = "block";
-        alertBox.textContent = data.message || data.error || "Đã gửi yêu cầu.";
-      };
-
-      if (!token) return;
-
-      const bundleResp = await fetch("/api/code-bundle", {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (!bundleResp.ok) {
-        localStorage.removeItem("SR_SUB_AUTH_TOKEN");
-        document.getElementById("authModalBackdrop").style.display = "flex";
-        return;
-      }
-
-      const bundle = await bundleResp.json();
-      const files = (bundle && bundle.files) || {};
-      fallbackStyle.remove();
-      injectCss(files["styles.css"] || "");
-      injectScripts(files);
-      if (typeof initApp === "function") initApp();
-    })();
+    initApp();
   </script>
 </body>
 </html>
