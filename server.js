@@ -1217,52 +1217,16 @@ app.post("/api/dexuat", async (req, res) => {
 });
 
 // Chỉ phục vụ logo công khai (nếu cần), KHÔNG mở static toàn bộ __dirname
-app.get(["/logo.jpg", "/logo.png"], (req, res) => {
-  const jpg = path.join(__dirname, "logo.jpg");
-  const png = path.join(__dirname, "logo.png");
-  if (fs.existsSync(jpg)) return res.sendFile(jpg);
-  if (fs.existsSync(png)) return res.sendFile(png);
-  return res.status(404).end();
+// Chặn truy cập trực tiếp các file JSON dữ liệu/tài khoản
+app.get(/^\/(users_auth|data|kpi_data|nhan_luc_db|data_history|intro_sub|ops_data|dexuat)\.json$/i, (req, res) => {
+  return res.status(403).json({ error: "Không cho phép truy cập trực tiếp file dữ liệu." });
 });
 
-// Chỉ user đã đăng nhập & được Admin bật canViewCode (hoặc SuperAdmin) mới lấy được code
-const ALLOWED_CODE_FILES = [
-  "styles.css",
-  "app-core.js",
-  "gioithieu-sx-sub.js",
-  "code-hethongvanhanh-system.js",
-  "code-ranking.js",
-  "code-kpi.js",
-  "code-nhanluckehoach-plan.js",
-  "code-other-qlsx.js",
-  "code-admin.js"
-];
+app.use(express.static(__dirname, {
+  index: false
+}));
 
-app.get("/api/code-bundle", (req, res) => {
-  const user = getAuthenticatedUser(req);
-  if (!user) {
-    return res.status(401).json({ error: "Vui lòng đăng nhập để xem mã nguồn." });
-  }
-  const canView = Boolean(user.isSuperAdmin || user.canViewCode || user.permissions?.canViewCode);
-  if (!canView) {
-    return res.status(403).json({ error: "Tài khoản chưa được Admin cấp quyền xem code." });
-  }
-
-  const files = {};
-  for (const name of ALLOWED_CODE_FILES) {
-    const fullPath = path.join(__dirname, name);
-    if (fs.existsSync(fullPath)) {
-      files[name] = fs.readFileSync(fullPath, "utf8");
-    }
-  }
-  return res.json({ ok: true, files });
-});
-
-// Chặn truy cập trực tiếp file .js/.css/.json qua URL tĩnh
 app.get("*", (req, res) => {
-  if (/\.(js|css|json|map)$/i.test(req.path)) {
-    return res.status(403).json({ error: "Không cho phép truy cập trực tiếp file mã nguồn." });
-  }
   return res.sendFile(path.join(__dirname, "index.html"));
 });
 
