@@ -57,8 +57,8 @@ function getAuthHeaders(extra = {}) {
   return token ? { ...extra, Authorization: `Bearer ${token}` } : { ...extra };
 }
 
-function isViewOnlyMode() {
-  return !CURRENT_USER;
+function isAuthenticatedUser() {
+  return Boolean(CURRENT_USER);
 }
 
 function hasPerm(permKey) {
@@ -96,19 +96,24 @@ async function loadProtectedCodeBundleIfAllowed() {
   }
 }
 
-function selectWelcomeMode(mode) {
-  ENTRY_MODE = mode;
-  sessionStorage.setItem(ENTRY_MODE_KEY, mode);
-  if (mode === "view") {
-    // Không coi chế độ View là đã được cấp quyền xem code; yêu cầu đăng nhập tài khoản được cấp quyền
-    openAuthModal("login");
-  } else {
-    openAuthModal("login");
-  }
+function selectWelcomeMode() {
+  ENTRY_MODE = "user";
+  sessionStorage.setItem(ENTRY_MODE_KEY, "user");
+  const w = document.getElementById("welcomeOverlay");
+  if (w) w.style.display = "none";
+  openAuthModal("login");
+}
+
+function enforceLoginRequired() {
+  const w = document.getElementById("welcomeOverlay");
+  if (w) w.style.display = "none";
+  if (CURRENT_USER) return true;
+  openAuthModal("login");
+  return false;
 }
 
 function openWelcomeGate() {
-  document.getElementById("welcomeOverlay").style.display = "flex";
+  enforceLoginRequired();
 }
 
 function openAuthModal(tabName = "login") {
@@ -134,6 +139,10 @@ function openAuthModal(tabName = "login") {
 }
 
 function closeAuthModal() {
+  if (!CURRENT_USER) {
+    showAuthAlert("Vui lòng đăng nhập tài khoản để tiếp tục sử dụng hệ thống.");
+    return;
+  }
   document.getElementById("authModalBackdrop").style.display = "none";
   hideAuthAlert();
 }
@@ -253,8 +262,10 @@ function logoutUser() {
     "SR_SUB_DEXUAT_DB"
   ];
   for (const k of keysToClear) localStorage.removeItem(k);
+  sessionStorage.removeItem(ENTRY_MODE_KEY);
+  ENTRY_MODE = "";
   CURRENT_USER = null;
-  if (typeof renderHubScreen === "function") renderHubScreen();
+  updateAuthUIState();
   if (typeof openAuthModal === "function") openAuthModal("login");
 }
 
@@ -279,8 +290,7 @@ function updateAuthUIState() {
     if (navInput) navInput.style.display = "none";
     if (navAdmin) navAdmin.style.display = "none";
     bar.innerHTML = `
-      <span class="user-pill view-pill">👁️ Chế độ View (Chỉ xem)</span>
-      <button type="button" class="mini-auth-btn" onclick="openAuthModal('login')">Đăng nhập User</button>
+      <button type="button" class="mini-auth-btn" onclick="openAuthModal('login')">Đăng nhập / Tạo tài khoản</button>
     `;
   }
 }
@@ -562,8 +572,9 @@ function openDataSystemFromHub() {
 }
 
 function switchTab(tabId) {
+  if (!enforceLoginRequired()) return;
   setDataNavVisible(true);
-  if (tabId === "tab3" && isViewOnlyMode()) {
+  if (tabId === "tab3" && !CURRENT_USER) {
     openAuthModal("login");
     return;
   }
@@ -593,7 +604,7 @@ function appendDataHistoryLog(actionType, detail, extra = "") {
     const list = raw ? JSON.parse(raw) : [];
     const actor = CURRENT_USER
       ? `${CURRENT_USER.fullName || CURRENT_USER.username} (${CURRENT_USER.username})`
-      : "Chế độ View";
+      : "Chưa đăng nhập";
     list.unshift({
       time: new Date().toLocaleString("vi-VN"),
       actor,
@@ -696,13 +707,13 @@ async function openGearAction(action) {
         "🛡️ QUYỀN CỦA TÀI KHOẢN",
         `
           <div style="text-align:left; font-size:14px; line-height:1.6;">
-            <div style="margin-bottom:10px; font-weight:800; color:#0f766e;">Chế độ hiện tại: View (Chỉ xem)</div>
+            <div style="margin-bottom:10px; font-weight:800; color:#b91c1c;">Chế độ hiện tại: Chưa đăng nhập (Bắt buộc đăng nhập)</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
               <span style="padding:4px 10px; border-radius:6px; background:#f1f5f9; color:#64748b; font-weight:700;">✕ Nhập tay: Không</span>
               <span style="padding:4px 10px; border-radius:6px; background:#f1f5f9; color:#64748b; font-weight:700;">✕ Import Excel mới: Không</span>
               <span style="padding:4px 10px; border-radius:6px; background:#f1f5f9; color:#64748b; font-weight:700;">✕ Sửa dữ liệu cũ: Không</span>
             </div>
-            <button type="button" class="btn btn-ok" onclick="closeUtilityModal(); openAuthModal('login');">Đăng nhập tài khoản User</button>
+            <button type="button" class="btn btn-ok" onclick="closeUtilityModal(); openAuthModal('login');">Đăng nhập / Tạo tài khoản</button>
           </div>
         `,
         "560px"
@@ -1386,12 +1397,12 @@ async function initApp() {
     return;
   }
   updateAuthUIState();
-  if (CURRENT_USER || ENTRY_MODE === "view") {
-    document.getElementById("welcomeOverlay").style.display = "none";
+  if (CURRENT_USER) {
+    const w = document.getElementById("welcomeOverlay");
+    if (w) w.style.display = "none";
     renderHubScreen();
   } else {
-    openWelcomeGate();
-    switchTab("tab1");
+    enforceLoginRequired();
   }
 }
 
@@ -1406,11 +1417,11 @@ function loadOfflineMode(badge) {
   isServerMode = false;
   startLiveStatusBadge("Online");
   updateAuthUIState();
-  if (ENTRY_MODE === "view") {
-    document.getElementById("welcomeOverlay").style.display = "none";
+  const w = document.getElementById("welcomeOverlay");
+  if (w) w.style.display = "none";
+  if (CURRENT_USER) {
     renderHubScreen();
   } else {
-    openWelcomeGate();
-    switchTab("tab1");
+    openAuthModal("login");
   }
 }
