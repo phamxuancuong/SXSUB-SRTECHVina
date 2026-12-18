@@ -6,8 +6,8 @@
   <title>HỆ THỐNG QUẢN LÝ SẢN XUẤT SUB - SR TECH VINA</title>
   <!-- Thư viện SheetJS để đọc file Excel trực tiếp trên trình duyệt offline -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- CSS sẽ được nạp qua /api/code-bundle sau khi xác thực (tránh lộ file tĩnh 403) -->
-  <style id="srProtectedStyle"></style>
+  <!-- Giao diện CSS tách riêng -->
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
@@ -25,11 +25,7 @@
           <div class="choice-desc">Đăng nhập tài khoản để nhập/cập nhật dữ liệu hoặc đăng ký tài khoản mới</div>
         </div>
 
-        <div class="choice-card view-choice" onclick="selectWelcomeMode('view')">
-          <div class="choice-icon">👁️</div>
-          <div class="choice-name">View</div>
-          <div class="choice-desc">Chế độ chỉ xem dữ liệu giới hạn (không tải lên hoặc tải dữ liệu về)</div>
-        </div>
+        
       </div>
 
       <div style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
