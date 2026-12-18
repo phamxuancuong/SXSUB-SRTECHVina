@@ -215,43 +215,46 @@ function verifyPassword(password, storedHash) {
 
 function createDefaultAuthData() {
   const now = new Date().toISOString();
+  const adminUser = String(process.env.SUPER_ADMIN_USER || "mr.cuong").trim();
+  const adminPass = process.env.SUPER_ADMIN_PASS || crypto.randomBytes(12).toString("hex");
+  const supportUser = String(process.env.SUPPORT_USER || "support1").trim();
+  const supportPass = process.env.SUPPORT_PASS || crypto.randomBytes(12).toString("hex");
+
+  if (!process.env.SUPER_ADMIN_PASS) {
+    console.warn("[AUTH] SUPER_ADMIN_PASS chưa đặt — đã sinh mật khẩu tạm cho lần khởi tạo đầu.");
+  }
+
   return {
     users: [
       {
         id: "u_admin_cuong",
-        username: "mr.cuong",
-        passwordHash: hashPassword("cuong90@"),
+        username: adminUser,
+        passwordHash: hashPassword(adminPass),
         fullName: "Mr. Cường",
         empCode: "ADMIN01",
         department: "SX",
         memberRole: "QLSX",
         area: "Other",
         isSuperAdmin: true,
+        canViewCode: true,
         status: "approved",
-        permissions: {
-          canManualInput: true,
-          canImportNewExcel: true,
-          canEditOldData: true
-        },
+        permissions: { canManualInput: true, canImportNewExcel: true, canEditOldData: true },
         createdAt: now,
         approvedAt: now
       },
       {
         id: "u_support1",
-        username: "support1",
-        passwordHash: hashPassword("support1234"),
+        username: supportUser,
+        passwordHash: hashPassword(supportPass),
         fullName: "Support 1",
         empCode: "SUP001",
         department: "SX",
         memberRole: "support",
         area: "Văn Phòng",
         isSuperAdmin: false,
+        canViewCode: false,
         status: "approved",
-        permissions: {
-          canManualInput: true,
-          canImportNewExcel: true,
-          canEditOldData: false
-        },
+        permissions: { canManualInput: true, canImportNewExcel: true, canEditOldData: false },
         createdAt: now,
         approvedAt: now
       }
@@ -514,8 +517,28 @@ function mergeManualKpi(diskKpi = {}, incomingKpi = {}) {
 
 // --- AUTH & USER MANAGEMENT APIs ---
 
+const loginAttempts = new Map();
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 10;
+
+function checkLoginRateLimit(ipKey) {
+  const now = Date.now();
+  const entry = loginAttempts.get(ipKey);
+  if (!entry || entry.resetAt < now) {
+    loginAttempts.set(ipKey, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= MAX_LOGIN_ATTEMPTS) return false;
+  entry.count += 1;
+  return true;
+}
+
 app.post("/api/auth/login", (req, res) => {
   try {
+    const ipKey = req.ip || req.socket?.remoteAddress || "unknown";
+    if (!checkLoginRateLimit(ipKey)) {
+      return res.status(429).json({ error: "Quá nhiều lần đăng nhập sai. Vui lòng thử lại sau 15 phút." });
+    }
     const { username, password } = req.body || {};
     const cleanUser = String(username || "").trim().toLowerCase();
     const rawPass = String(password || "");
@@ -1193,10 +1216,53 @@ app.post("/api/dexuat", async (req, res) => {
   }
 });
 
-app.use(express.static(__dirname));
+// Chỉ phục vụ logo công khai (nếu cần), KHÔNG mở static toàn bộ __dirname
+app.get(["/logo.jpg", "/logo.png"], (req, res) => {
+  const jpg = path.join(__dirname, "logo.jpg");
+  const png = path.join(__dirname, "logo.png");
+  if (fs.existsSync(jpg)) return res.sendFile(jpg);
+  if (fs.existsSync(png)) return res.sendFile(png);
+  return res.status(404).end();
+});
 
+// Chỉ user đã đăng nhập & được Admin bật canViewCode (hoặc SuperAdmin) mới lấy được code
+const ALLOWED_CODE_FILES = [
+  "styles.css",
+  "app-core.js",
+  "gioithieu-sx-sub.js",
+  "code-hethongvanhanh-system.js",
+  "code-ranking.js",
+  "code-kpi.js",
+  "code-nhanluckehoach-plan.js",
+  "code-other-qlsx.js",
+  "code-admin.js"
+];
 
+app.get("/api/code-bundle", (req, res) => {
+  const user = getAuthenticatedUser(req);
+  if (!user) {
+    return res.status(401).json({ error: "Vui lòng đăng nhập để xem mã nguồn." });
+  }
+  const canView = Boolean(user.isSuperAdmin || user.canViewCode || user.permissions?.canViewCode);
+  if (!canView) {
+    return res.status(403).json({ error: "Tài khoản chưa được Admin cấp quyền xem code." });
+  }
+
+  const files = {};
+  for (const name of ALLOWED_CODE_FILES) {
+    const fullPath = path.join(__dirname, name);
+    if (fs.existsSync(fullPath)) {
+      files[name] = fs.readFileSync(fullPath, "utf8");
+    }
+  }
+  return res.json({ ok: true, files });
+});
+
+// Chặn truy cập trực tiếp file .js/.css/.json qua URL tĩnh
 app.get("*", (req, res) => {
+  if (/\.(js|css|json|map)$/i.test(req.path)) {
+    return res.status(403).json({ error: "Không cho phép truy cập trực tiếp file mã nguồn." });
+  }
   return res.sendFile(path.join(__dirname, "index.html"));
 });
 
