@@ -81,13 +81,27 @@ function hideAuthAlert() {
   if (box) box.style.display = "none";
 }
 
+async function loadProtectedCodeBundleIfAllowed() {
+  const token = getAuthToken();
+  if (!token) return false;
+  try {
+    const resp = await fetch("/api/code-bundle", {
+      headers: getAuthHeaders()
+    });
+    if (!resp.ok) return false;
+    const data = await resp.json();
+    return Boolean(data && data.ok);
+  } catch (_) {
+    return false;
+  }
+}
+
 function selectWelcomeMode(mode) {
   ENTRY_MODE = mode;
   sessionStorage.setItem(ENTRY_MODE_KEY, mode);
   if (mode === "view") {
-    document.getElementById("welcomeOverlay").style.display = "none";
-    updateAuthUIState();
-    renderHubScreen();
+    // Không coi chế độ View là đã được cấp quyền xem code; yêu cầu đăng nhập tài khoản được cấp quyền
+    openAuthModal("login");
   } else {
     openAuthModal("login");
   }
@@ -229,13 +243,19 @@ async function submitChangePasswordForm(e) {
 }
 
 function logoutUser() {
-  localStorage.removeItem(AUTH_TOKEN_KEY);
+  const keysToClear = [
+    "SR_SUB_AUTH_TOKEN",
+    "SR_SUB_OFFLINE_DB",
+    "SR_SUB_KPI_DB",
+    "SR_SUB_NHAN_LUC_DB",
+    "SR_SUB_INTRO_DB",
+    "SR_SUB_OPS_DB",
+    "SR_SUB_DEXUAT_DB"
+  ];
+  for (const k of keysToClear) localStorage.removeItem(k);
   CURRENT_USER = null;
-  isEditOldUnlocked = false;
-  ENTRY_MODE = "";
-  sessionStorage.removeItem(ENTRY_MODE_KEY);
-  updateAuthUIState();
-  openWelcomeGate();
+  if (typeof renderHubScreen === "function") renderHubScreen();
+  if (typeof openAuthModal === "function") openAuthModal("login");
 }
 
 function updateAuthUIState() {
@@ -1135,6 +1155,7 @@ document.addEventListener("keydown", function(e) {
     const tag = node.parentElement.tagName;
     if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "TEXTAREA") return true;
     if (node.parentElement.closest("#i18nSwitcherBox")) return true;
+    if (node.parentElement.closest("[data-no-i18n-observe]")) return true;
     return false;
   }
 
