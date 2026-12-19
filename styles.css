@@ -1692,3 +1692,62 @@ body.presentation-active table {
   border: 1px solid #cbd5e1;
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
 }
+
+/* === TAB LOSSTIME (HỆ THỐNG VẬN HÀNH) === */
+.lt-filter-meta {
+  margin-left: auto;
+  font-size: 12px;
+  color: #475569;
+  font-weight: 700;
+}
+
+.lt-table {
+  min-width: 920px;
+}
+
+.lt-table th,
+.lt-table td {
+  white-space: nowrap;
+}
+
+.lt-col-date,
+.lt-col-model {
+  font-weight: 700;
+}
+
+.lt-col-minutes {
+  font-weight: 800;
+  color: #dc2626;
+}
+
+.lt-col-dept {
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.lt-empty-cell {
+  padding: 22px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.lt-upload-label {
+  cursor: pointer;
+  margin: 0;
+}
+
+.lt-file-input {
+  display: none;
+}
+
+@media (max-width: 960px) and (orientation: portrait) {
+  .lt-filter-meta {
+    margin-left: 0;
+    width: 100%;
+    font-size: 11px;
+  }
+
+  .lt-table {
+    min-width: 680px;
+  }
+}
