@@ -1670,11 +1670,11 @@ body.presentation-active table {
   inset: 0;
   z-index: 10005;
   background: rgba(15, 23, 42, 0.65);
+  display: none;
   align-items: center;
   justify-content: center;
   padding: 16px;
 }
-
 .llv-modal-box {
   width: 100%;
   max-width: 480px;
