@@ -1606,18 +1606,26 @@ body.presentation-active table {
 }
 
 /* === TAB LỊCH LÀM VIỆC (HỆ THỐNG VẬN HÀNH) === */
+.llv-table {
+  width: auto;
+  min-width: 740px;
+  margin: 0 auto;
+  font-size: 15px;
+}
+
 .llv-table th, .llv-table td {
-  padding: 9px 10px;
-  font-size: 13px;
+  padding: 6px 12px;
+  font-size: 15px;
+  white-space: nowrap;
 }
 
 .llv-shift-badge {
   display: inline-block;
-  padding: 3px 10px;
-  border-radius: 6px;
-  font-weight: 900;
-  font-size: 12px;
-  letter-spacing: 0.4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.2px;
 }
 
 .llv-shift-on {
@@ -1632,37 +1640,36 @@ body.presentation-active table {
   border: 1px solid #eab308;
 }
 
-.llv-note-dash {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 999px;
-  border: 1px solid #93c5fd;
-  background: #eff6ff;
-  color: #0284c7;
-  font-weight: 900;
+.llv-note-dash,
+.llv-note-detail {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
   cursor: pointer;
+  line-height: 1.2;
 }
 
-.llv-note-dash:hover {
-  background: #dbeafe;
+.llv-note-dash {
+  color: #0284c7;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .llv-note-detail {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid #1d4ed8;
-  background: #1d4ed8;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.llv-note-dash:hover,
+.llv-note-detail:hover {
+  opacity: 0.75;
 }
 
 .llv-modal-backdrop {
@@ -1675,6 +1682,7 @@ body.presentation-active table {
   justify-content: center;
   padding: 16px;
 }
+
 .llv-modal-box {
   width: 100%;
   max-width: 480px;
