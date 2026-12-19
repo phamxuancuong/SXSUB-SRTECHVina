@@ -571,6 +571,11 @@ function openDataSystemFromHub() {
   switchTab("tab1");
 }
 
+function openLichLamViecFromOps() {
+  if (window.SR_LICHLAMVIEC && typeof window.SR_LICHLAMVIEC.render === "function") {
+    window.SR_LICHLAMVIEC.render("LỊCH LÀM VIỆC");
+  }
+}
 function switchTab(tabId) {
   if (!enforceLoginRequired()) return;
   setDataNavVisible(true);
