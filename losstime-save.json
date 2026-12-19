@@ -1,5 +1,127 @@
 {
   "version": 1,
-  "updatedAt": null,
-  "records": []
+  "updatedAt": "2026-12-19T09:50:12.527Z",
+  "records": [
+    {
+      "date": "2026-12-16",
+      "model": "A576",
+      "line": "Line 7",
+      "stage": "DMC",
+      "startTime": "08:00",
+      "endTime": "08:30",
+      "minutes": 30,
+      "dept": "EQM",
+      "reason": "Kẹt khuôn"
+    },
+    {
+      "date": "2026-12-16",
+      "model": "A576",
+      "line": "Line 7",
+      "stage": "TEST ASSY",
+      "startTime": "09:00",
+      "endTime": "09:25",
+      "minutes": 25,
+      "dept": "EQM",
+      "reason": "sdagbsdag"
+    },
+    {
+      "date": "2026-12-16",
+      "model": "MD S958",
+      "line": "MD 3",
+      "stage": "lvdt",
+      "startTime": "08:00",
+      "endTime": "08:41",
+      "minutes": 41,
+      "dept": "EQM",
+      "reason": "gsng"
+    },
+    {
+      "date": "2026-12-17",
+      "model": "MD S956",
+      "line": "MD 2",
+      "stage": "lvdt",
+      "startTime": "09:22",
+      "endTime": "10:02",
+      "minutes": 40,
+      "dept": "EQM",
+      "reason": "sdgsdg"
+    },
+    {
+      "date": "2026-12-17",
+      "model": "A186",
+      "line": "Line 1",
+      "stage": "lắp pin",
+      "startTime": "10:00",
+      "endTime": "10:40",
+      "minutes": 40,
+      "dept": "EQM",
+      "reason": "gcc"
+    },
+    {
+      "date": "2026-12-17",
+      "model": "MD S958",
+      "line": "MD 3",
+      "stage": "lvdt",
+      "startTime": "08:00",
+      "endTime": "08:15",
+      "minutes": 15,
+      "dept": "EQM",
+      "reason": "eadg"
+    },
+    {
+      "date": "2026-12-18",
+      "model": "A576",
+      "line": "Line 7",
+      "stage": "chức năng",
+      "startTime": "12:00",
+      "endTime": "12:14",
+      "minutes": 14,
+      "dept": "EQM",
+      "reason": "aggs"
+    },
+    {
+      "date": "2026-12-18",
+      "model": "A186",
+      "line": "Line 3",
+      "stage": "lắp pin",
+      "startTime": "10:00",
+      "endTime": "10:36",
+      "minutes": 36,
+      "dept": "EQM",
+      "reason": "badgsd"
+    },
+    {
+      "date": "2026-12-18",
+      "model": "MD S958",
+      "line": "MD 3",
+      "stage": "laser",
+      "startTime": "21:00",
+      "endTime": "21:22",
+      "minutes": 22,
+      "dept": "EQM",
+      "reason": "bdsg"
+    },
+    {
+      "date": "2026-12-18",
+      "model": "MD S956",
+      "line": "MD 2",
+      "stage": "laser",
+      "startTime": "03:00",
+      "endTime": "03:15",
+      "minutes": 14,
+      "dept": "EQM",
+      "reason": "rags"
+    },
+    {
+      "date": "2026-12-18",
+      "model": "A576",
+      "line": "Line 7",
+      "stage": "chức năng",
+      "startTime": "05:00",
+      "endTime": "06:15",
+      "minutes": 75,
+      "dept": "EQM",
+      "reason": "adgsd"
+    }
+  ]
 }
