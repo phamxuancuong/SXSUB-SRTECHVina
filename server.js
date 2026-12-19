@@ -19,6 +19,7 @@ const HISTORY_FILE = path.join(DATA_DIR, "data_history.json");
 const INTRO_FILE = path.join(DATA_DIR, "intro_sub.json");
 const OPS_FILE = path.join(DATA_DIR, "ops_data.json");
 const DEXUAT_FILE = path.join(DATA_DIR, "dexuat.json");
+const LICHLAMVIEC_FILE = path.join(DATA_DIR, "lichlamviecsave.json");
 
 // Cấu hình đồng bộ GitHub (đọc từ Render Environment Variables)
 const GITHUB_TOKEN = String(process.env.GITHUB_TOKEN || "").trim();
@@ -302,6 +303,52 @@ ensureJsonFile(HISTORY_FILE, []);
 ensureJsonFile(INTRO_FILE, { version: 1, sections: [] });
 ensureJsonFile(OPS_FILE, { version: 1, plans: [], reports: [], inventory: [], quality: [], audit: [], news: [] });
 ensureJsonFile(DEXUAT_FILE, { version: 1, items: [] });
+ensureJsonFile(LICHLAMVIEC_FILE, { version: 1, updatedAt: null, records: [], notes: {} });
+
+app.get("/api/lichlamviec", (req, res) => {
+  try {
+    const data = fs.existsSync(LICHLAMVIEC_FILE)
+      ? readJson(LICHLAMVIEC_FILE)
+      : { version: 1, updatedAt: null, records: [], notes: {} };
+    return res.json({ data });
+  } catch (err) {
+    return res.status(500).json({ error: "Không đọc được lichlamviecsave.json: " + err.message });
+  }
+});
+
+app.post("/api/lichlamviec", async (req, res) => {
+  try {
+    const user = getAuthenticatedUser(req);
+    if (!user) return res.status(401).json({ error: "Vui lòng đăng nhập tài khoản User." });
+    const payload = req.body && req.body.data;
+    if (!payload || typeof payload !== "object") {
+      return res.status(400).json({ error: "Dữ liệu Lịch làm việc không hợp lệ." });
+    }
+    const normalized = {
+      version: Number(payload.version) || 1,
+      updatedAt: new Date().toISOString(),
+      records: Array.isArray(payload.records) ? payload.records : [],
+      notes: payload.notes && typeof payload.notes === "object" ? payload.notes : {}
+    };
+    await enqueueFileWrite(async () => {
+      writeJsonAtomic(LICHLAMVIEC_FILE, normalized);
+      const auth = readAuthDb();
+      appendAuditLog(auth, user.username, "SAVE_LICHLAMVIEC", `Lưu lichlamviecsave.json (${normalized.records.length} dòng)`);
+      writeJsonAtomic(AUTH_FILE, auth);
+    });
+    try {
+      await syncFilesToGithub(
+        [{ localPath: LICHLAMVIEC_FILE, fileName: "lichlamviecsave.json", message: `Update lichlamviecsave.json (${user.username})` }],
+        user.username
+      );
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - /api/lichlamviec]:", ghErr.message);
+    }
+    return res.json({ ok: true, data: normalized });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi lưu lichlamviecsave.json: " + err.message });
+  }
+});
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
@@ -1218,7 +1265,7 @@ app.post("/api/dexuat", async (req, res) => {
 
 // Chỉ phục vụ logo công khai (nếu cần), KHÔNG mở static toàn bộ __dirname
 // Chặn truy cập trực tiếp các file JSON dữ liệu/tài khoản
-app.get(/^\/(users_auth|data|kpi_data|nhan_luc_db|data_history|intro_sub|ops_data|dexuat)\.json$/i, (req, res) => {
+app.get(/^\/(users_auth|data|kpi_data|nhan_luc_db|data_history|intro_sub|ops_data|dexuat|lichlamviecsave)\.json$/i, (req, res) => {
   return res.status(403).json({ error: "Không cho phép truy cập trực tiếp file dữ liệu." });
 });
 
