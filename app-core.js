@@ -1026,6 +1026,8 @@ document.addEventListener("keydown", function(e) {
     "Kế hoạch online": "온라인 계획 관리",
     "Vật liệu sẽ theo dòng chảy PO, từ MM kitting, đến các quá trình trên line, và kết thúc bằng PO close trong SM khi có magazin. Vật liệu sẽ theo PO dòng chảy để biết tồn Stock từng khu vực": "자재는 MM 키팅부터 라인 공정까지의 PO 흐름을 따르며, 매거진이 발생할 경우 SM에서 PO 마감으로 종료. 자재 PO 흐름을 통해 구역별 재고 현황 파악 가능",
     "Tương tự với các dữ liệu khác": "기타 데이터도 동일한 방식으로 구성",
+    "LỊCH LÀM VIỆC": "근무 일정",
+    "HỆ THỐNG VẬN HÀNH - LỊCH LÀM VIỆC": "운영 시스템 - 근무 일정",
     "MỤC TIÊU HOÀN THIỆN": "완료 목표",
     "Hoàn thành sớm trong năm 2027": "2027년 조기 완료 목표",
     "Chế độ View (Chỉ xem)": "조회 모드 (보기 전용)",
