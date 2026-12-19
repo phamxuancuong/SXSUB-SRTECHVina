@@ -139,8 +139,20 @@ function hookOpsLanguageSwitch() {
 }
 
 function openOpsSystemFromHub(activeSubTab = "KẾ HOẠCH SẢN XUẤT") {
+  stopOpsTypewriter();
   setDataNavVisible(false);
   hookOpsLanguageSwitch();
+
+  if (activeSubTab === "LỊCH LÀM VIỆC") {
+    if (typeof openLichLamViecFromOps === "function") {
+      openLichLamViecFromOps();
+      return;
+    }
+    if (window.SR_LICHLAMVIEC && typeof window.SR_LICHLAMVIEC.render === "function") {
+      window.SR_LICHLAMVIEC.render("LỊCH LÀM VIỆC");
+      return;
+    }
+  }
 
   const opsTabs = [
     "KẾ HOẠCH SẢN XUẤT",
@@ -148,7 +160,8 @@ function openOpsSystemFromHub(activeSubTab = "KẾ HOẠCH SẢN XUẤT") {
     "VẬT LIỆU/KIỂM KÊ",
     "CHẤT LƯỢNG",
     "AUDIT",
-    "BẢNG TIN"
+    "BẢNG TIN",
+    "LỊCH LÀM VIỆC"
   ];
   const tabsHtml = opsTabs.map(t => `
     <button type="button" class="sub-tab-btn ${t === activeSubTab ? "active" : ""}" onclick="stopOpsTypewriter(); openOpsSystemFromHub('${t}')">
