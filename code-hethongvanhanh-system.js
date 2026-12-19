@@ -143,6 +143,12 @@ function openOpsSystemFromHub(activeSubTab = "KẾ HOẠCH SẢN XUẤT") {
   setDataNavVisible(false);
   hookOpsLanguageSwitch();
 
+  if (activeSubTab === "LOSSTIME") {
+    if (window.SR_LOSSTIME && typeof window.SR_LOSSTIME.render === "function") {
+      window.SR_LOSSTIME.render("LOSSTIME");
+      return;
+    }
+  }
   if (activeSubTab === "LỊCH LÀM VIỆC") {
     if (typeof openLichLamViecFromOps === "function") {
       openLichLamViecFromOps();
@@ -157,6 +163,7 @@ function openOpsSystemFromHub(activeSubTab = "KẾ HOẠCH SẢN XUẤT") {
   const opsTabs = [
     "KẾ HOẠCH SẢN XUẤT",
     "BÁO CÁO SẢN LƯỢNG",
+    "LOSSTIME",
     "VẬT LIỆU/KIỂM KÊ",
     "CHẤT LƯỢNG",
     "AUDIT",
