@@ -1,10 +1,10 @@
 /* =========================================================================
-   LOSSTIME.JS: TAB LOSSTIME (HỆ THỐNG VẬN HÀNH)
-   Đặt sau tab BÁO CÁO SẢN LƯỢNG, sub-tab CHI TIẾT LOSSTIME
+   TAB LOSSTIME (HỆ THỐNG VẬN HÀNH)
    Lưu trữ riêng qua losstime-save.json (/api/losstime) + localStorage
    ========================================================================= */
 (function (APP) {
   const STORAGE_KEY = "SR_SUB_LOSSTIME_SAVE";
+  const LL_STORAGE_KEY = "SR_SUB_LICHLAMVIEC_SAVE";
   const OPS_TABS = [
     "KẾ HOẠCH SẢN XUẤT",
     "BÁO CÁO SẢN LƯỢNG",
@@ -16,20 +16,57 @@
     "LỊCH LÀM VIỆC"
   ];
 
-  const state = {
-    data: { version: 1, updatedAt: null, records: [] },
-    subTab: "CHI TIẾT LOSSTIME",
-    filterDept: "",
-    filterModel: "",
-    searchText: ""
+  const DOWNLOAD_ICON_SVG =
+    '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5"/><path d="M5 7.2L8 10.2l3-3"/><path d="M2.5 13h11"/></svg>';
+
+  let state = {
+    tabTitle: "LOSSTIME",
+    mainTab: "OVERVIEW", // OVERVIEW | DETAIL | DATA
+    overviewTab: "TIME", // TIME | MODEL | DEPT
+    timeMode: "DEFAULT", // DEFAULT (3M+3W) | MONTH | WEEK | DAY
+    detailDept: "",
+    detailModel: "",
+    detailQuery: "",
+    detailWeekKey: "",
+    detailMonthKey: "",
+    detailDateKey: "",
+    recentModels: [],
+    selectedModelCompare: "",
+    modelCompareMode: "DAY", // DAY | WEEK
+    recentDepts: [],
+    selectedDeptCompare: "",
+    deptCompareMode: "DAY", // DAY | WEEK
+    dataMode: "MANUAL", // MANUAL | EXCEL | AUTO
+    exportFrom: "",
+    exportTo: "",
+    store: { version: 1, updatedAt: null, records: [] },
+    scheduleMap: new Map(), // dateStr -> { weekKey, weekLabel, isWorkDay }
+    weekDaysCount: new Map(), // weekKey -> number of work days
+    loading: false,
+    syncStatus: ""
   };
+
+  function normalizeRecord(r) {
+    const src = r && typeof r === "object" ? r : {};
+    const date = String(src.date || src.ngay || "").trim();
+    const model = String(src.model || src.Model || "").trim();
+    const line = String(src.line || src.Line || "").trim();
+    const processName = String(src.process || src.stage || src.cong_doan || "").trim();
+    const startTime = String(src.startTime || src.start || src.bat_dau || "").trim();
+    const endTime = String(src.endTime || src.end || src.ket_thuc || "").trim();
+    const minutes = Math.max(0, Math.round(Number(src.minutes ?? src.duration ?? src.so_phut ?? 0) || 0));
+    const dept = String(src.dept || src.department || src.bo_phan || "").trim().toUpperCase();
+    const reason = String(src.reason || src.nguyen_nhan || "").trim();
+    return { date, model, line, process: processName, startTime, endTime, minutes, dept, reason };
+  }
 
   function normalizeStore(raw) {
     const src = raw && typeof raw === "object" ? raw : {};
+    const list = Array.isArray(src.records) ? src.records : Array.isArray(src.items) ? src.items : [];
     return {
       version: Number(src.version) || 1,
       updatedAt: src.updatedAt || null,
-      records: Array.isArray(src.records) ? src.records : []
+      records: list.map(normalizeRecord).filter((r) => r.date || r.model || r.minutes > 0)
     };
   }
 
@@ -49,82 +86,7 @@
     } catch (_) {}
   }
 
-  function formatExcelDate(val) {
-    if (typeof val === "number" && window.XLSX && XLSX.SSF) {
-      const dt = XLSX.SSF.parse_date_code(val);
-      if (dt && dt.y && dt.m && dt.d) {
-        return `${dt.y}-${String(dt.m).padStart(2, "0")}-${String(dt.d).padStart(2, "0")}`;
-      }
-    }
-    if (val instanceof Date && !isNaN(val.getTime())) {
-      return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, "0")}-${String(val.getDate()).padStart(2, "0")}`;
-    }
-    return String(val ?? "").trim();
-  }
-
-  function formatExcelTime(val) {
-    if (typeof val === "number" && val >= 0 && val < 1 && window.XLSX && XLSX.SSF) {
-      const dt = XLSX.SSF.parse_date_code(val);
-      if (dt) {
-        const hh = String(dt.H || 0).padStart(2, "0");
-        const mm = String(dt.M || 0).padStart(2, "0");
-        return `${hh}:${mm}`;
-      }
-    }
-    return String(val ?? "").trim();
-  }
-
-  function calcMinutes(startStr, endStr, rawMinutes) {
-    const num = Number(String(rawMinutes ?? "").replace(/,/g, "").trim());
-    if (!isNaN(num) && String(rawMinutes ?? "").trim() !== "") return num;
-
-    const m1 = String(startStr || "").match(/^(\d{1,2}):(\d{2})$/);
-    const m2 = String(endStr || "").match(/^(\d{1,2}):(\d{2})$/);
-    if (!m1 || !m2) return 0;
-
-    let t1 = Number(m1[1]) * 60 + Number(m1[2]);
-    let t2 = Number(m2[1]) * 60 + Number(m2[2]);
-    if (t2 < t1) t2 += 24 * 60;
-    return t2 - t1;
-  }
-
-  function parseWorkbookToRecords(workbook) {
-    const firstSheet = workbook.SheetNames[0];
-    const ws = workbook.Sheets[firstSheet];
-    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-    const records = [];
-
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
-      if (!Array.isArray(r)) continue;
-      // Bỏ dòng tiêu đề/mô tả của file mẫu nếu có
-      const joined = r.map(c => String(c ?? "").trim().toLowerCase()).join(" ");
-      if (!joined) continue;
-      if (joined.includes("thiết lập thêm tab loss time") || joined.includes("tap nhỏ: chi tiết losstime") || joined.includes("là bảng có dữ liệu thống kê")) {
-        continue;
-      }
-
-      const startIdx = String(r[0] ?? "").trim() === "" && String(r[1] ?? "").trim().toLowerCase() === "ngày" ? 1 : 0;
-      const col0 = String(r[startIdx] ?? "").trim().toLowerCase();
-      if (col0 === "ngày" || col0 === "date") continue;
-
-      const date = formatExcelDate(r[startIdx]);
-      const model = String(r[startIdx + 1] ?? "").trim();
-      const line = String(r[startIdx + 2] ?? "").trim();
-      const stage = String(r[startIdx + 3] ?? "").trim();
-      const startTime = formatExcelTime(r[startIdx + 4]);
-      const endTime = formatExcelTime(r[startIdx + 5]);
-      const minutes = calcMinutes(startTime, endTime, r[startIdx + 6]);
-      const dept = String(r[startIdx + 7] ?? "").trim();
-      const reason = String(r[startIdx + 8] ?? "").trim();
-
-      if (!date && !model && !line && !stage && !reason) continue;
-      records.push({ date, model, line, stage, startTime, endTime, minutes, dept, reason });
-    }
-    return records;
-  }
-
-  async function fetchServerData() {
+  async function fetchServerStore() {
     if (typeof isServerMode !== "undefined" && isServerMode) {
       try {
         const resp = await fetch("/api/losstime", {
@@ -132,237 +94,759 @@
         });
         if (resp.ok) {
           const payload = await resp.json();
-          if (payload && payload.data) {
-            state.data = normalizeStore(payload.data);
-            saveLocalStore(state.data);
-            return;
-          }
+          const data = payload && payload.data ? payload.data : payload;
+          return normalizeStore(data);
         }
       } catch (_) {}
     }
-    state.data = loadLocalStore();
+    return null;
   }
 
-  async function persistStore(nextStore) {
-    state.data = normalizeStore({
-      ...nextStore,
-      updatedAt: new Date().toISOString()
+  async function saveServerStore(store) {
+    saveLocalStore(store);
+    if (typeof isServerMode !== "undefined" && isServerMode) {
+      try {
+        const resp = await fetch("/api/losstime", {
+          method: "POST",
+          headers: typeof getAuthHeaders === "function"
+            ? getAuthHeaders({ "Content-Type": "application/json" })
+            : { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: store })
+        });
+        if (resp.ok) {
+          state.syncStatus = "Đã lưu losstime-save.json";
+          return true;
+        }
+      } catch (_) {}
+    }
+    state.syncStatus = "Đã lưu cục bộ";
+    return false;
+  }
+
+  function getIsoWeekKey(dateStr) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || "").trim());
+    if (!m) return "";
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+  }
+
+  function buildScheduleMapFromRecords(records) {
+    const map = new Map();
+    const weekDays = new Map();
+    const weekSets = new Map();
+
+    (Array.isArray(records) ? records : []).forEach((rec) => {
+      const dateStr = String(
+        rec.date ||
+          (rec.year && rec.month && rec.day
+            ? `${rec.year}-${String(rec.month).padStart(2, "0")}-${String(rec.day).padStart(2, "0")}`
+            : "")
+      ).trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+      const rawWeek = String(rec.week || rec.weekKey || rec.tuần || "").trim();
+      const weekKey = rawWeek || getIsoWeekKey(dateStr);
+      const status = String(rec.shift || rec.status || rec.work || "").trim().toUpperCase();
+      const isOff = status === "OFF" || status === "0" || status === "NGHỈ";
+      map.set(dateStr, { weekKey, isWorkDay: !isOff });
+      if (!isOff && weekKey) {
+        if (!weekSets.has(weekKey)) weekSets.set(weekKey, new Set());
+        weekSets.get(weekKey).add(dateStr);
+      }
     });
-    saveLocalStore(state.data);
+
+    weekSets.forEach((set, wk) => weekDays.set(wk, set.size || 1));
+    state.scheduleMap = map;
+    state.weekDaysCount = weekDays;
+  }
+
+  async function loadScheduleMapping() {
+    try {
+      const raw = localStorage.getItem(LL_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.records)) buildScheduleMapFromRecords(parsed.records);
+      }
+    } catch (_) {}
 
     if (typeof isServerMode !== "undefined" && isServerMode) {
-      const resp = await fetch("/api/losstime", {
-        method: "POST",
-        headers: typeof getAuthHeaders === "function"
-          ? getAuthHeaders({ "Content-Type": "application/json" })
-          : { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: state.data })
-      });
-      const out = await resp.json().catch(() => ({}));
-      if (!resp.ok) {
-        throw new Error(out.error || "Lưu losstime-save.json thất bại");
-      }
+      try {
+        const resp = await fetch("/api/lichlamviec", {
+          headers: typeof getAuthHeaders === "function" ? getAuthHeaders() : {}
+        });
+        if (resp.ok) {
+          const payload = await resp.json();
+          const data = payload && payload.data ? payload.data : payload;
+          if (data && Array.isArray(data.records)) buildScheduleMapFromRecords(data.records);
+        }
+      } catch (_) {}
     }
   }
 
-  function showToast(msg, isErr = false) {
-    const el = document.getElementById("ltToast");
-    if (!el) return;
-    el.style.display = "block";
-    el.style.background = isErr ? "#fee2e2" : "#dcfce7";
-    el.style.color = isErr ? "#991b1b" : "#14532d";
-    el.textContent = msg;
+  function getWeekKeyForDate(dateStr) {
+    const info = state.scheduleMap.get(dateStr);
+    if (info && info.weekKey) return info.weekKey;
+    return getIsoWeekKey(dateStr);
   }
 
-  function getFilteredRecords() {
-    return state.data.records.filter(r => {
-      if (state.filterDept && String(r.dept || "") !== state.filterDept) return false;
-      if (state.filterModel && String(r.model || "") !== state.filterModel) return false;
-      if (state.searchText) {
-        const q = state.searchText.toLowerCase();
-        const hay = `${r.date} ${r.model} ${r.line} ${r.stage} ${r.dept} ${r.reason}`.toLowerCase();
+  function getWeekDivisor(weekKey) {
+    const cnt = state.weekDaysCount.get(weekKey);
+    return cnt && cnt > 0 ? cnt : 7;
+  }
+
+  function getMonthKeyForDate(dateStr) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr.slice(0, 7) : "";
+  }
+
+  function getDaysInMonth(monthKey) {
+    const m = /^(\d{4})-(\d{2})$/.exec(monthKey);
+    if (!m) return 30;
+    return new Date(+m[1], +m[2], 0).getDate();
+  }
+
+  function escapeHtml(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function downloadElementAsImage(targetId, filename) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const width = Math.max(320, Math.round(rect.width || 600));
+    const height = Math.max(180, Math.round(rect.height || 300));
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll(".lt-dl-btn").forEach((b) => b.remove());
+
+    const xhtml = new XMLSerializer().serializeToString(clone);
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+      `<foreignObject width="100%" height="100%">` +
+      `<div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;width:${width}px;height:${height}px;">${xhtml}</div>` +
+      `</foreignObject></svg>`;
+
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width * 2;
+      canvas.height = height * 2;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(2, 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `${filename || "losstime"}.png`;
+      a.click();
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  }
+
+  function renderDownloadBtn(targetId, filename) {
+    return `<button type="button" class="lt-dl-btn" title="Tải ảnh" aria-label="Tải ảnh" onclick="window.SR_LOSSTIME.exportImage('${escapeHtml(targetId)}','${escapeHtml(filename)}')">${DOWNLOAD_ICON_SVG}</button>`;
+  }
+
+  function buildTimeSeries(mode) {
+    const records = state.store.records;
+    const monthTotals = new Map();
+    const weekTotals = new Map();
+    const dayTotals = new Map();
+
+    records.forEach((r) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) return;
+      const mKey = getMonthKeyForDate(r.date);
+      const wKey = getWeekKeyForDate(r.date);
+      monthTotals.set(mKey, (monthTotals.get(mKey) || 0) + r.minutes);
+      if (wKey) weekTotals.set(wKey, (weekTotals.get(wKey) || 0) + r.minutes);
+      dayTotals.set(r.date, (dayTotals.get(r.date) || 0) + r.minutes);
+    });
+
+    const topMonths = [...monthTotals.keys()].sort().slice(-3);
+    const topWeeks = [...weekTotals.keys()].sort().slice(-3);
+    const topDays = [...dayTotals.keys()].sort().slice(-6);
+
+    const makeMonthCard = (key) => {
+      if (!key) return { key: "", label: "", value: null, filterType: "", filterValue: "" };
+      const total = monthTotals.get(key) || 0;
+      const avg = Math.round(total / getDaysInMonth(key));
+      return { key, label: key, value: avg, filterType: "month", filterValue: key };
+    };
+
+    const makeWeekCard = (key) => {
+      if (!key) return { key: "", label: "", value: null, filterType: "", filterValue: "" };
+      const total = weekTotals.get(key) || 0;
+      const avg = Math.round(total / getWeekDivisor(key));
+      return { key, label: key, value: avg, filterType: "week", filterValue: key };
+    };
+
+    const makeDayCard = (key) => {
+      if (!key) return { key: "", label: "", value: null, filterType: "", filterValue: "" };
+      return { key, label: key.slice(5), value: Math.round(dayTotals.get(key) || 0), filterType: "day", filterValue: key };
+    };
+
+    if (mode === "MONTH") {
+      const keys = [...monthTotals.keys()].sort().slice(-6);
+      return Array.from({ length: 6 }, (_, i) => makeMonthCard(keys[i] || ""));
+    }
+    if (mode === "WEEK") {
+      const keys = [...weekTotals.keys()].sort().slice(-6);
+      return Array.from({ length: 6 }, (_, i) => makeWeekCard(keys[i] || ""));
+    }
+    if (mode === "DAY") {
+      return Array.from({ length: 6 }, (_, i) => makeDayCard(topDays[i] || ""));
+    }
+    return [
+      ...Array.from({ length: 3 }, (_, i) => makeMonthCard(topMonths[i] || "")),
+      ...Array.from({ length: 3 }, (_, i) => makeWeekCard(topWeeks[i] || ""))
+    ];
+  }
+
+  function getLatestWeekRecords() {
+    const weeks = [...new Set(state.store.records.map((r) => getWeekKeyForDate(r.date)).filter(Boolean))].sort();
+    const latestWeek = weeks[weeks.length - 1] || "";
+    return {
+      latestWeek,
+      records: latestWeek ? state.store.records.filter((r) => getWeekKeyForDate(r.date) === latestWeek) : state.store.records
+    };
+  }
+
+  function buildPieData(field, topN) {
+    const { latestWeek, records } = getLatestWeekRecords();
+    const map = new Map();
+    records.forEach((r) => {
+      const k = String(r[field] || "KHÁC").trim() || "KHÁC";
+      map.set(k, (map.get(k) || 0) + r.minutes);
+    });
+    const sorted = [...map.entries()].sort((a, b) => b[1] - a[1]);
+    const total = sorted.reduce((s, x) => s + x[1], 0);
+    const top = sorted.slice(0, topN);
+    const rest = sorted.slice(topN).reduce((s, x) => s + x[1], 0);
+    const slices = top.map(([name, value]) => ({
+      name,
+      value,
+      pct: total > 0 ? Math.round((value / total) * 100) : 0,
+      isOther: false
+    }));
+    if (rest > 0) {
+      slices.push({
+        name: "other",
+        value: rest,
+        pct: total > 0 ? Math.round((rest / total) * 100) : 0,
+        isOther: true
+      });
+    }
+    return { latestWeek, total, slices };
+  }
+
+  function buildCompareSeries(field, keyValue, mode) {
+    if (!keyValue) return [];
+    const filtered = state.store.records.filter((r) => String(r[field] || "").toUpperCase() === String(keyValue).toUpperCase());
+    const map = new Map();
+    filtered.forEach((r) => {
+      const k = mode === "WEEK" ? getWeekKeyForDate(r.date) : r.date;
+      if (!k) return;
+      map.set(k, (map.get(k) || 0) + r.minutes);
+    });
+    const keys = [...map.keys()].sort().slice(-6);
+    return Array.from({ length: 6 }, (_, i) => {
+      const k = keys[i] || "";
+      return {
+        key: k,
+        label: mode === "WEEK" ? k : k.slice(5),
+        value: k ? Math.round(map.get(k) || 0) : null
+      };
+    });
+  }
+
+  function renderBarCardsHtml(items, cardPrefix, onClickFnName) {
+    const maxVal = Math.max(1, ...items.map((x) => (x.value == null ? 0 : x.value)));
+    return `<div class="lt-bars-grid">${items
+      .map((item, idx) => {
+        const boxId = `${cardPrefix}_${idx}`;
+        if (item.value == null) {
+          return `<div class="lt-bar-card lt-bar-empty" id="${boxId}">
+            ${renderDownloadBtn(boxId, `${cardPrefix}_${idx + 1}`)}
+            <div class="lt-empty-vertical">Chưa có dữ liệu</div>
+          </div>`;
+        }
+        const pct = Math.max(6, Math.round((item.value / maxVal) * 100));
+        return `<div class="lt-bar-card" id="${boxId}" onclick="${onClickFnName}('${escapeHtml(item.filterType || item.key)}','${escapeHtml(item.filterValue || item.key)}')">
+          ${renderDownloadBtn(boxId, `${cardPrefix}_${item.label || idx + 1}`)}
+          <div class="lt-bar-val">${item.value}</div>
+          <div class="lt-bar-track"><div class="lt-bar-fill" style="height:${pct}%"></div></div>
+          <div class="lt-bar-lbl">${escapeHtml(item.label)}</div>
+        </div>`;
+      })
+      .join("")}</div>`;
+  }
+
+  function renderPieHtml(pieData, containerId, clickHandler) {
+    const colors = ["#1e3a8a", "#2563eb", "#0ea5e9", "#14b8a6", "#f59e0b", "#94a3b8"];
+    const total = pieData.total || 0;
+    let acc = 0;
+    const stops = pieData.slices.map((s, i) => {
+      const start = total > 0 ? (acc / total) * 360 : 0;
+      acc += s.value;
+      const end = total > 0 ? (acc / total) * 360 : 0;
+      return `${colors[i % colors.length]} ${start.toFixed(1)}deg ${end.toFixed(1)}deg`;
+    });
+    const bg = stops.length ? `conic-gradient(${stops.join(",")})` : "#e2e8f0";
+
+    return `<div class="lt-pie-wrap" id="${containerId}">
+      ${renderDownloadBtn(containerId, containerId)}
+      <div class="lt-pie-ring" style="background:${bg}"></div>
+      <div class="lt-pie-legend">
+        ${pieData.slices
+          .map((s, i) => {
+            const labelText = s.isOther ? "other" : `${s.name} (${s.pct}%)`;
+            const clickable = !s.isOther;
+            return `<button type="button" class="lt-pie-item ${clickable ? "" : "is-muted"}" ${
+              clickable ? `onclick="${clickHandler}('${escapeHtml(s.name)}')"` : "disabled"
+            }>
+              <span class="lt-dot" style="background:${colors[i % colors.length]}"></span>
+              <span>${escapeHtml(labelText)}</span>
+              <strong>${s.value}p</strong>
+            </button>`;
+          })
+          .join("")}
+      </div>
+    </div>`;
+  }
+
+  function renderOverviewHtml() {
+    let subHtml = "";
+    if (state.overviewTab === "TIME") {
+      const series = buildTimeSeries(state.timeMode);
+      subHtml = `
+        <div class="lt-sub-toolbar">
+          <div class="lt-chip-group">
+            ${["DEFAULT", "MONTH", "WEEK", "DAY"]
+              .map((m) => {
+                const text = m === "DEFAULT" ? "Tổng quan (3T+3W)" : m === "MONTH" ? "Tháng" : m === "WEEK" ? "Tuần" : "Ngày";
+                return `<button type="button" class="lt-chip ${state.timeMode === m ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setTimeMode('${m}')">${text}</button>`;
+              })
+              .join("")}
+          </div>
+          <span class="lt-hint">Click cột để mở bảng chi tiết tương ứng</span>
+        </div>
+        ${renderBarCardsHtml(series, "lt_time_bar", "window.SR_LOSSTIME.drillFromTime")}
+      `;
+    } else if (state.overviewTab === "MODEL") {
+      const pie = buildPieData("model", 5);
+      const activeModel = state.selectedModelCompare || (pie.slices[0] && !pie.slices[0].isOther ? pie.slices[0].name : "");
+      const cmpSeries = buildCompareSeries("model", activeModel, state.modelCompareMode);
+      subHtml = `
+        <div class="lt-sub-toolbar">
+          <span class="lt-hint">Tuần gần nhất: <strong>${escapeHtml(pie.latestWeek || "Tất cả")}</strong> · Top 5 Model + other</span>
+        </div>
+        ${renderPieHtml(pie, "lt_model_pie", "window.SR_LOSSTIME.drillFromModel")}
+        <div class="lt-recent-box" id="lt_model_recent">
+          ${renderDownloadBtn("lt_model_recent", "model_compare")}
+          <div class="lt-recent-head">
+            <div class="lt-chip-group">
+              ${(state.recentModels.length ? state.recentModels : pie.slices.filter((x) => !x.isOther).map((x) => x.name))
+                .slice(0, 6)
+                .map((m) => `<button type="button" class="lt-chip ${activeModel === m ? "is-active" : ""}" onclick="window.SR_LOSSTIME.selectModelCompare('${escapeHtml(m)}')">${escapeHtml(m)}</button>`)
+                .join("")}
+            </div>
+            <div class="lt-chip-group">
+              <button type="button" class="lt-chip ${state.modelCompareMode === "DAY" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setModelCompareMode('DAY')">Ngày</button>
+              <button type="button" class="lt-chip ${state.modelCompareMode === "WEEK" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setModelCompareMode('WEEK')">Tuần</button>
+            </div>
+          </div>
+          ${renderBarCardsHtml(cmpSeries, "lt_model_cmp", "window.SR_LOSSTIME.noop")}
+        </div>
+      `;
+    } else {
+      const pie = buildPieData("dept", 3);
+      const activeDept = state.selectedDeptCompare || (pie.slices[0] && !pie.slices[0].isOther ? pie.slices[0].name : "");
+      const cmpSeries = buildCompareSeries("dept", activeDept, state.deptCompareMode);
+      subHtml = `
+        <div class="lt-sub-toolbar">
+          <span class="lt-hint">Tuần gần nhất: <strong>${escapeHtml(pie.latestWeek || "Tất cả")}</strong> · Top 3 Bộ phận + other</span>
+        </div>
+        ${renderPieHtml(pie, "lt_dept_pie", "window.SR_LOSSTIME.drillFromDept")}
+        <div class="lt-recent-box" id="lt_dept_recent">
+          ${renderDownloadBtn("lt_dept_recent", "dept_compare")}
+          <div class="lt-recent-head">
+            <div class="lt-chip-group">
+              ${(state.recentDepts.length ? state.recentDepts : pie.slices.filter((x) => !x.isOther).map((x) => x.name))
+                .slice(0, 6)
+                .map((d) => `<button type="button" class="lt-chip ${activeDept === d ? "is-active" : ""}" onclick="window.SR_LOSSTIME.selectDeptCompare('${escapeHtml(d)}')">${escapeHtml(d)}</button>`)
+                .join("")}
+            </div>
+            <div class="lt-chip-group">
+              <button type="button" class="lt-chip ${state.deptCompareMode === "DAY" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setDeptCompareMode('DAY')">Ngày</button>
+              <button type="button" class="lt-chip ${state.deptCompareMode === "WEEK" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setDeptCompareMode('WEEK')">Tuần</button>
+            </div>
+          </div>
+          ${renderBarCardsHtml(cmpSeries, "lt_dept_cmp", "window.SR_LOSSTIME.noop")}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="lt-subtabs">
+        <button type="button" class="lt-subtab ${state.overviewTab === "TIME" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setOverviewTab('TIME')">Thời gian</button>
+        <button type="button" class="lt-subtab ${state.overviewTab === "MODEL" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setOverviewTab('MODEL')">Model</button>
+        <button type="button" class="lt-subtab ${state.overviewTab === "DEPT" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setOverviewTab('DEPT')">Bộ phận</button>
+      </div>
+      ${subHtml}
+    `;
+  }
+
+  function getFilteredDetailRecords() {
+    const q = state.detailQuery.trim().toLowerCase();
+    return state.store.records.filter((r) => {
+      if (state.detailDept && r.dept !== state.detailDept) return false;
+      if (state.detailModel && r.model !== state.detailModel) return false;
+      if (state.detailMonthKey && getMonthKeyForDate(r.date) !== state.detailMonthKey) return false;
+      if (state.detailWeekKey && getWeekKeyForDate(r.date) !== state.detailWeekKey) return false;
+      if (state.detailDateKey && r.date !== state.detailDateKey) return false;
+      if (q) {
+        const hay = `${r.date} ${r.model} ${r.line} ${r.process} ${r.dept} ${r.reason}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
   }
 
-  function renderTableRows(records) {
-    if (!records.length) {
-      return `
-        <tr>
-          <td colspan="9" style="padding:22px;color:#64748b;font-size:14px;">
-            Chưa có dữ liệu LOSSTIME. Nhấn <b>Tải file mẫu</b> hoặc <b>Nhập Excel</b> để cập nhật.
-          </td>
-        </tr>
-      `;
-    }
-    return records.map(r => `
-      <tr>
-        <td style="font-weight:700;white-space:nowrap;">${r.date || ""}</td>
-        <td style="font-weight:700;">${r.model || ""}</td>
-        <td>${r.line || ""}</td>
-        <td>${r.stage || ""}</td>
-        <td>${r.startTime || ""}</td>
-        <td>${r.endTime || ""}</td>
-        <td style="font-weight:800;color:#dc2626;">${Number(r.minutes || 0).toLocaleString("en-US")}</td>
-        <td style="font-weight:700;color:#1e3a8a;">${r.dept || ""}</td>
-        <td class="text-left">${r.reason || ""}</td>
-      </tr>
-    `).join("");
+  function renderDetailHtml() {
+    const records = state.store.records;
+    const depts = [...new Set(records.map((r) => r.dept).filter(Boolean))].sort();
+    const models = [...new Set(records.map((r) => r.model).filter(Boolean))].sort();
+    const filtered = getFilteredDetailRecords();
+    const totalMin = filtered.reduce((s, r) => s + r.minutes, 0);
+
+    return `
+      <div class="lt-filter-bar">
+        <select onchange="window.SR_LOSSTIME.setDetailDept(this.value)">
+          <option value="">Tất cả bộ phận</option>
+          ${depts.map((d) => `<option value="${escapeHtml(d)}" ${state.detailDept === d ? "selected" : ""}>${escapeHtml(d)}</option>`).join("")}
+        </select>
+        <select onchange="window.SR_LOSSTIME.setDetailModel(this.value)">
+          <option value="">Tất cả model</option>
+          ${models.map((m) => `<option value="${escapeHtml(m)}" ${state.detailModel === m ? "selected" : ""}>${escapeHtml(m)}</option>`).join("")}
+        </select>
+        <input type="text" placeholder="Tìm ngày / line / công đoạn" value="${escapeHtml(state.detailQuery)}" oninput="window.SR_LOSSTIME.setDetailQuery(this.value)" />
+        ${
+          state.detailWeekKey || state.detailMonthKey || state.detailDateKey
+            ? `<button type="button" class="lt-chip" onclick="window.SR_LOSSTIME.clearTimeDrill()">Bỏ lọc thời gian (${escapeHtml(state.detailDateKey || state.detailWeekKey || state.detailMonthKey)})</button>`
+            : ""
+        }
+        <span class="lt-meta">Lưu tại: losstime-save.json | Dòng: ${filtered.length} | Tổng Loss: ${totalMin} phút</span>
+      </div>
+      <div class="lt-table-wrap" id="lt_detail_table_box">
+        ${renderDownloadBtn("lt_detail_table_box", "chi_tiet_losstime")}
+        <table class="lt-table">
+          <thead>
+            <tr>
+              <th>Ngày</th><th>Model</th><th>Line</th><th>Công đoạn</th>
+              <th>Bắt đầu</th><th>Kết thúc</th><th>Số phút</th><th>Bộ phận</th><th>Nguyên nhân</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              filtered.length
+                ? filtered
+                    .map(
+                      (r) => `<tr>
+                        <td>${escapeHtml(r.date)}</td>
+                        <td><strong>${escapeHtml(r.model)}</strong></td>
+                        <td>${escapeHtml(r.line)}</td>
+                        <td>${escapeHtml(r.process)}</td>
+                        <td>${escapeHtml(r.startTime)}</td>
+                        <td>${escapeHtml(r.endTime)}</td>
+                        <td class="lt-num">${r.minutes}</td>
+                        <td class="lt-dept">${escapeHtml(r.dept)}</td>
+                        <td>${escapeHtml(r.reason)}</td>
+                      </tr>`
+                    )
+                    .join("")
+                : `<tr><td colspan="9" class="lt-empty-row">Chưa có dữ liệu</td></tr>`
+            }
+          </tbody>
+        </table>
+      </div>
+    `;
   }
 
-  function paint() {
-    const main = document.getElementById("appMain");
-    if (!main) return;
-    if (typeof setDataNavVisible === "function") setDataNavVisible(false);
+  function parseManualText(text) {
+    const lines = String(text || "")
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const parsed = [];
+    lines.forEach((line) => {
+      const parts = line.split("|").map((p) => p.trim());
+      if (parts.length >= 7) {
+        parsed.push(
+          normalizeRecord({
+            date: parts[0],
+            model: parts[1],
+            line: parts[2],
+            process: parts[3],
+            startTime: parts[4],
+            endTime: parts[5],
+            minutes: parts[6],
+            dept: parts[7] || "EQM",
+            reason: parts.slice(8).join(" | ")
+          })
+        );
+      }
+    });
+    return parsed;
+  }
 
-    const depts = [...new Set(state.data.records.map(r => String(r.dept || "")).filter(Boolean))];
-    const models = [...new Set(state.data.records.map(r => String(r.model || "")).filter(Boolean))];
-    const filtered = getFilteredRecords();
-    const totalMinutes = filtered.reduce((sum, r) => sum + (Number(r.minutes) || 0), 0);
-
-    const opsSubNavHtml = `
-      <div class="sub-tabs-bar" style="margin-bottom:12px;">
-        ${OPS_TABS.map(t => `
-          <button type="button" class="sub-tab-btn ${t === "LOSSTIME" ? "active" : ""}"
-            onclick="window.SR_LOSSTIME.goOpsTab('${t}')">${t}</button>
-        `).join("")}
-      </div>
-    `;
-
-    const miniTabsHtml = `
-      <div class="sub-tabs-bar" style="margin-bottom:14px;border-bottom:none;padding-bottom:0;">
-        <button type="button" class="sub-tab-btn active">CHI TIẾT LOSSTIME</button>
-      </div>
-    `;
-
-    main.innerHTML = `
-      <div class="view-container">
-        <div class="view-header">
-          <div class="view-title">HỆ THỐNG VẬN HÀNH - LOSSTIME</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="btn btn-cancel" onclick="renderHubScreen()">🏠 HOME</button>
-            <button type="button" class="btn btn-excel" onclick="window.SR_LOSSTIME.downloadTemplate()">⬇ Tải file mẫu</button>
-            <label class="btn btn-save" style="cursor:pointer;margin:0;">
-              📥 Nhập Excel
-              <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="window.SR_LOSSTIME.handleExcelUpload(event)" />
-            </label>
+  function renderDataHtml() {
+    return `
+      <div class="lt-data-grid">
+        <div class="lt-card">
+          <h3>Nhập dữ liệu</h3>
+          <div class="lt-chip-group">
+            <button type="button" class="lt-chip ${state.dataMode === "MANUAL" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setDataMode('MANUAL')">Manual (Text)</button>
+            <button type="button" class="lt-chip ${state.dataMode === "EXCEL" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setDataMode('EXCEL')">Nhập Excel</button>
+            <button type="button" class="lt-chip ${state.dataMode === "AUTO" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setDataMode('AUTO')">Tự động</button>
+          </div>
+          ${
+            state.dataMode === "MANUAL"
+              ? `<textarea id="ltManualInput" class="lt-textarea" placeholder="2026-12-19 | MD S956 | MD 2 | lvdt | 09:22 | 10:02 | 40 | EQM | mô tả"></textarea>
+                 <button type="button" class="lt-btn-primary" onclick="window.SR_LOSSTIME.saveManual()">Lưu dữ liệu</button>`
+              : state.dataMode === "EXCEL"
+              ? `<input type="file" accept=".csv,.xlsx,.xls" onchange="window.SR_LOSSTIME.handleExcelFile(this.files[0])" />
+                 <p class="lt-hint">Hỗ trợ CSV / bảng xuất từ file mẫu Chi tiết Losstime.</p>`
+              : `<div class="lt-auto-box">Kênh tự động (KakaoTalk / Agent) đang để sẵn khung cấu hình ở pha thiết kế sau.</div>`
+          }
+        </div>
+        <div class="lt-card">
+          <h3>Tải dữ liệu</h3>
+          <div class="lt-range-row">
+            <input type="date" id="ltExportFrom" value="${escapeHtml(state.exportFrom)}" onchange="window.SR_LOSSTIME.setExportRange()" />
+            <span>→</span>
+            <input type="date" id="ltExportTo" value="${escapeHtml(state.exportTo)}" onchange="window.SR_LOSSTIME.setExportRange()" />
+          </div>
+          <div class="lt-actions-row">
+            <button type="button" class="lt-btn-primary" onclick="window.SR_LOSSTIME.exportCsv()">Tải Excel (CSV) Chi tiết</button>
+            <button type="button" class="lt-chip" onclick="window.SR_LOSSTIME.downloadTemplate()">Tải file mẫu</button>
           </div>
         </div>
-
-        ${opsSubNavHtml}
-        ${miniTabsHtml}
-
-        <div class="filter-bar">
-          <select class="date-input" onchange="window.SR_LOSSTIME.setFilter('filterDept', this.value)">
-            <option value="">Tất cả Bộ phận</option>
-            ${depts.map(d => `<option value="${d}" ${state.filterDept === d ? "selected" : ""}>${d}</option>`).join("")}
-          </select>
-          <select class="date-input" onchange="window.SR_LOSSTIME.setFilter('filterModel', this.value)">
-            <option value="">Tất cả Model</option>
-            ${models.map(m => `<option value="${m}" ${state.filterModel === m ? "selected" : ""}>${m}</option>`).join("")}
-          </select>
-          <input type="text" class="date-input" placeholder="Tìm ngày / line / công đoạn / nguyên nhân..."
-            value="${state.searchText}" oninput="window.SR_LOSSTIME.setFilter('searchText', this.value)" />
-          <span style="margin-left:auto;font-size:12px;color:#475569;font-weight:700;">
-            Lưu tại: losstime-save.json | Dòng: ${filtered.length} | Tổng Loss: ${totalMinutes.toLocaleString("en-US")} phút
-          </span>
-        </div>
-
-        <div id="ltToast" class="toast-msg"></div>
-
-        <div class="table-wrap">
-          <table class="po-detail-table">
-            <thead>
-              <tr>
-                <th>Ngày</th>
-                <th>Model</th>
-                <th>Line</th>
-                <th>Công đoạn</th>
-                <th>Bắt đầu</th>
-                <th>Kết thúc</th>
-                <th>Số phút</th>
-                <th>Bộ phận</th>
-                <th>Nguyên nhân</th>
-              </tr>
-            </thead>
-            <tbody>${renderTableRows(filtered)}</tbody>
-          </table>
-        </div>
       </div>
     `;
   }
 
-  async function render(activeSubTab = "LOSSTIME") {
-    if (activeSubTab && activeSubTab !== "LOSSTIME") {
-      if (typeof openOpsSystemFromHub === "function") openOpsSystemFromHub(activeSubTab);
-      return;
-    }
-    await fetchServerData();
-    paint();
+  function renderView() {
+    const host = document.getElementById("opsSystemView") || document.getElementById("app") || document.body;
+    if (!host) return;
+
+    const opsBar = OPS_TABS.map(
+      (t) => `<button type="button" class="lt-nav-pill ${t === "LOSSTIME" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.switchOpsTab('${t}')">${t}</button>`
+    ).join("");
+
+    host.innerHTML = `
+      <section class="lt-wrap">
+        <div class="lt-topbar">
+          <div class="lt-title">HỆ THỐNG VẬN HÀNH - ${escapeHtml(state.tabTitle)}</div>
+          <div class="lt-top-actions">
+            <span class="lt-sync">${escapeHtml(state.syncStatus)}</span>
+            <button type="button" class="lt-btn-secondary" onclick="window.SR_LOSSTIME.goHome()">HOME</button>
+            <button type="button" class="lt-chip" onclick="window.SR_LOSSTIME.downloadTemplate()">Tải file mẫu</button>
+            <button type="button" class="lt-btn-success" onclick="window.SR_LOSSTIME.openExcelImport()">Nhập Excel</button>
+          </div>
+        </div>
+        <div class="lt-ops-bar">${opsBar}</div>
+        <div class="lt-main-tabs">
+          <button type="button" class="lt-main-tab ${state.mainTab === "OVERVIEW" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setMainTab('OVERVIEW')">TỔNG QUAN</button>
+          <button type="button" class="lt-main-tab ${state.mainTab === "DETAIL" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setMainTab('DETAIL')">CHI TIẾT LOSSTIME</button>
+          <button type="button" class="lt-main-tab ${state.mainTab === "DATA" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setMainTab('DATA')">DỮ LIỆU</button>
+        </div>
+        <div class="lt-body">
+          ${state.mainTab === "OVERVIEW" ? renderOverviewHtml() : state.mainTab === "DETAIL" ? renderDetailHtml() : renderDataHtml()}
+        </div>
+      </section>
+    `;
   }
 
-  function setFilter(field, value) {
-    state[field] = value;
-    paint();
-  }
-
-  function goOpsTab(tabName) {
-    if (tabName === "LOSSTIME") {
-      render("LOSSTIME");
-      return;
-    }
-    if (typeof openOpsSystemFromHub === "function") {
-      openOpsSystemFromHub(tabName);
-    }
-  }
-
-  function downloadTemplate() {
-    if (!window.XLSX) {
-      showToast("Chưa tải được thư viện XLSX.", true);
-      return;
-    }
-    const sample = [
-      ["Ngày", "Model", "Line", "Công đoạn", "Bắt đầu", "Kết thúc", "Số phút", "Bộ phận", "Nguyên nhân"],
-      ["2026-12-19", "SUB-A", "Line 1", "Molding", "08:00", "08:15", 15, "EQM", "Kẹt khuôn"]
-    ];
-    const ws = XLSX.utils.aoa_to_sheet(sample);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "CHI TIET LOSSTIME");
-    XLSX.writeFile(wb, "Mau_Losstime.xlsx");
-  }
-
-  async function handleExcelUpload(event) {
-    const file = event.target.files && event.target.files[0];
-    event.target.value = "";
-    if (!file || !window.XLSX) return;
-    try {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: "array" });
-      const records = parseWorkbookToRecords(wb);
-      if (!records.length) {
-        showToast("File Excel không có dòng dữ liệu LOSSTIME hợp lệ.", true);
-        return;
-      }
-      await persistStore({ ...state.data, records });
-      paint();
-      showToast(`Đã nhập ${records.length} dòng từ ${file.name} và lưu vào losstime-save.json.`);
-    } catch (err) {
-      showToast("Lỗi nhập Excel: " + err.message, true);
+  async function render(title = "LOSSTIME") {
+    state.tabTitle = title || "LOSSTIME";
+    state.store = loadLocalStore();
+    await loadScheduleMapping();
+    renderView();
+    const remote = await fetchServerStore();
+    if (remote && remote.records.length) {
+      state.store = remote;
+      saveLocalStore(remote);
+      renderView();
     }
   }
 
-  const api = {
+  window.SR_LOSSTIME = {
     render,
-    setFilter,
-    goOpsTab,
-    downloadTemplate,
-    handleExcelUpload
+    exportImage: downloadElementAsImage,
+    noop: () => {},
+    switchOpsTab: (tabName) => {
+      if (tabName === "LỊCH LÀM VIỆC" && window.SR_LICHLAMVIEC && typeof window.SR_LICHLAMVIEC.render === "function") {
+        window.SR_LICHLAMVIEC.render("LỊCH LÀM VIỆC");
+      } else if (typeof openOpsSystemFromHub === "function") {
+        openOpsSystemFromHub(tabName);
+      }
+    },
+    goHome: () => {
+      if (typeof goHome === "function") goHome();
+    },
+    setMainTab: (t) => {
+      state.mainTab = t;
+      renderView();
+    },
+    setOverviewTab: (t) => {
+      state.overviewTab = t;
+      renderView();
+    },
+    setTimeMode: (m) => {
+      state.timeMode = m;
+      renderView();
+    },
+    drillFromTime: (type, val) => {
+      state.detailWeekKey = type === "week" ? val : "";
+      state.detailMonthKey = type === "month" ? val : "";
+      state.detailDateKey = type === "day" ? val : "";
+      state.mainTab = "DETAIL";
+      renderView();
+    },
+    drillFromModel: (modelName) => {
+      const { latestWeek } = getLatestWeekRecords();
+      state.detailModel = modelName;
+      state.detailWeekKey = latestWeek;
+      state.detailMonthKey = "";
+      state.detailDateKey = "";
+      state.mainTab = "DETAIL";
+      renderView();
+    },
+    drillFromDept: (deptName) => {
+      const { latestWeek } = getLatestWeekRecords();
+      state.detailDept = deptName;
+      state.detailWeekKey = latestWeek;
+      state.detailMonthKey = "";
+      state.detailDateKey = "";
+      state.mainTab = "DETAIL";
+      renderView();
+    },
+    selectModelCompare: (m) => {
+      state.selectedModelCompare = m;
+      if (!state.recentModels.includes(m)) state.recentModels = [m, ...state.recentModels].slice(0, 6);
+      renderView();
+    },
+    setModelCompareMode: (m) => {
+      state.modelCompareMode = m;
+      renderView();
+    },
+    selectDeptCompare: (d) => {
+      state.selectedDeptCompare = d;
+      if (!state.recentDepts.includes(d)) state.recentDepts = [d, ...state.recentDepts].slice(0, 6);
+      renderView();
+    },
+    setDeptCompareMode: (m) => {
+      state.deptCompareMode = m;
+      renderView();
+    },
+    setDetailDept: (v) => {
+      state.detailDept = v;
+      renderView();
+    },
+    setDetailModel: (v) => {
+      state.detailModel = v;
+      renderView();
+    },
+    setDetailQuery: (v) => {
+      state.detailQuery = v;
+      renderView();
+    },
+    clearTimeDrill: () => {
+      state.detailWeekKey = "";
+      state.detailMonthKey = "";
+      state.detailDateKey = "";
+      renderView();
+    },
+    setDataMode: (m) => {
+      state.dataMode = m;
+      renderView();
+    },
+    saveManual: async () => {
+      const el = document.getElementById("ltManualInput");
+      const items = parseManualText(el ? el.value : "");
+      if (!items.length) return;
+      state.store.records = [...state.store.records, ...items];
+      state.store.updatedAt = new Date().toISOString();
+      await saveServerStore(state.store);
+      state.mainTab = "DETAIL";
+      renderView();
+    },
+    openExcelImport: () => {
+      state.mainTab = "DATA";
+      state.dataMode = "EXCEL";
+      renderView();
+    },
+    handleExcelFile: async (file) => {
+      if (!file) return;
+      const text = await file.text();
+      const rows = text.split(/\r?\n/).slice(1).filter(Boolean);
+      const parsed = rows.map((line) => {
+        const cols = line.split(",").map((c) => c.replace(/^"|"$/g, "").trim());
+        return normalizeRecord({
+          date: cols[0], model: cols[1], line: cols[2], process: cols[3],
+          startTime: cols[4], endTime: cols[5], minutes: cols[6], dept: cols[7], reason: cols[8]
+        });
+      }).filter((r) => r.date || r.model || r.minutes > 0);
+      if (!parsed.length) return;
+      state.store.records = [...state.store.records, ...parsed];
+      state.store.updatedAt = new Date().toISOString();
+      await saveServerStore(state.store);
+      state.mainTab = "DETAIL";
+      renderView();
+    },
+    setExportRange: () => {
+      const f = document.getElementById("ltExportFrom");
+      const t = document.getElementById("ltExportTo");
+      state.exportFrom = f ? f.value : "";
+      state.exportTo = t ? t.value : "";
+    },
+    exportCsv: () => {
+      const rows = state.store.records.filter((r) => {
+        if (state.exportFrom && r.date < state.exportFrom) return false;
+        if (state.exportTo && r.date > state.exportTo) return false;
+        return true;
+      });
+      const header = ["Ngày", "Model", "Line", "Công đoạn", "Bắt đầu", "Kết thúc", "Số phút", "Bộ phận", "Nguyên nhân"];
+      const csv = [header, ...rows.map((r) => [r.date, r.model, r.line, r.process, r.startTime, r.endTime, r.minutes, r.dept, r.reason])]
+        .map((line) => line.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "chi-tiet-losstime.csv";
+      a.click();
+    },
+    downloadTemplate: () => {
+      const header = ["Ngày", "Model", "Line", "Công đoạn", "Bắt đầu", "Kết thúc", "Số phút", "Bộ phận", "Nguyên nhân"];
+      const sample = ["2026-12-19", "MD S956", "MD 2", "lvdt", "09:22", "10:02", "40", "EQM", "mô tả"];
+      const csv = [header, sample].map((l) => l.join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mau-losstime.csv";
+      a.click();
+    }
   };
-
-  window.SR_LOSSTIME = api;
-  if (APP && typeof APP.registerModule === "function") {
-    APP.registerModule("lossTime", api);
-  }
-})(window.SR_APP || {});
+})(window);
