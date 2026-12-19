@@ -20,6 +20,7 @@ const INTRO_FILE = path.join(DATA_DIR, "intro_sub.json");
 const OPS_FILE = path.join(DATA_DIR, "ops_data.json");
 const DEXUAT_FILE = path.join(DATA_DIR, "dexuat.json");
 const LICHLAMVIEC_FILE = path.join(DATA_DIR, "lichlamviecsave.json");
+const LOSSTIME_FILE = path.join(DATA_DIR, "losstime-save.json");
 
 // Cấu hình đồng bộ GitHub (đọc từ Render Environment Variables)
 const GITHUB_TOKEN = String(process.env.GITHUB_TOKEN || "").trim();
@@ -304,6 +305,51 @@ ensureJsonFile(INTRO_FILE, { version: 1, sections: [] });
 ensureJsonFile(OPS_FILE, { version: 1, plans: [], reports: [], inventory: [], quality: [], audit: [], news: [] });
 ensureJsonFile(DEXUAT_FILE, { version: 1, items: [] });
 ensureJsonFile(LICHLAMVIEC_FILE, { version: 1, updatedAt: null, records: [], notes: {} });
+ensureJsonFile(LOSSTIME_FILE, { version: 1, updatedAt: null, records: [] });
+
+app.get("/api/losstime", (req, res) => {
+  try {
+    const data = fs.existsSync(LOSSTIME_FILE)
+      ? readJson(LOSSTIME_FILE)
+      : { version: 1, updatedAt: null, records: [] };
+    return res.json({ data });
+  } catch (err) {
+    return res.status(500).json({ error: "Không đọc được losstime-save.json: " + err.message });
+  }
+});
+
+app.post("/api/losstime", async (req, res) => {
+  try {
+    const user = getAuthenticatedUser(req);
+    if (!user) return res.status(401).json({ error: "Vui lòng đăng nhập tài khoản User." });
+    const payload = req.body && req.body.data;
+    if (!payload || typeof payload !== "object") {
+      return res.status(400).json({ error: "Dữ liệu LOSSTIME không hợp lệ." });
+    }
+    const normalized = {
+      version: Number(payload.version) || 1,
+      updatedAt: new Date().toISOString(),
+      records: Array.isArray(payload.records) ? payload.records : []
+    };
+    await enqueueFileWrite(async () => {
+      writeJsonAtomic(LOSSTIME_FILE, normalized);
+      const auth = readAuthDb();
+      appendAuditLog(auth, user.username, "SAVE_LOSSTIME", `Lưu losstime-save.json (${normalized.records.length} dòng)`);
+      writeJsonAtomic(AUTH_FILE, auth);
+    });
+    try {
+      await syncFilesToGithub(
+        [{ localPath: LOSSTIME_FILE, fileName: "losstime-save.json", message: `Update losstime-save.json (${user.username})` }],
+        user.username
+      );
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - /api/losstime]:", ghErr.message);
+    }
+    return res.json({ ok: true, data: normalized });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi lưu losstime-save.json: " + err.message });
+  }
+});
 
 app.get("/api/lichlamviec", (req, res) => {
   try {
@@ -1265,7 +1311,7 @@ app.post("/api/dexuat", async (req, res) => {
 
 // Chỉ phục vụ logo công khai (nếu cần), KHÔNG mở static toàn bộ __dirname
 // Chặn truy cập trực tiếp các file JSON dữ liệu/tài khoản
-app.get(/^\/(users_auth|data|kpi_data|nhan_luc_db|data_history|intro_sub|ops_data|dexuat|lichlamviecsave)\.json$/i, (req, res) => {
+app.get(/^\/(users_auth|data|kpi_data|nhan_luc_db|data_history|intro_sub|ops_data|dexuat|lichlamviecsave|losstime-save)\.json$/i, (req, res) => {
   return res.status(403).json({ error: "Không cho phép truy cập trực tiếp file dữ liệu." });
 });
 
