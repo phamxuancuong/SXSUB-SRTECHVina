@@ -24,13 +24,35 @@
     modalDraftImage: ""
   };
 
+  function cleanNoteEntry(entry) {
+    if (!entry || typeof entry !== "object") return null;
+    const text = String(entry.text ?? "").trim();
+    const image = String(entry.image ?? "").trim();
+    if (!text && !image) return null;
+    return {
+      text,
+      image,
+      updatedAt: entry.updatedAt || new Date().toISOString()
+    };
+  }
+
+  function normalizeNotesMap(rawNotes) {
+    const out = {};
+    if (!rawNotes || typeof rawNotes !== "object") return out;
+    for (const [k, v] of Object.entries(rawNotes)) {
+      const cleaned = cleanNoteEntry(v);
+      if (cleaned) out[k] = cleaned;
+    }
+    return out;
+  }
+
   function normalizeStore(raw) {
     const src = raw && typeof raw === "object" ? raw : {};
     return {
       version: Number(src.version) || 1,
       updatedAt: src.updatedAt || null,
       records: Array.isArray(src.records) ? src.records : [],
-      notes: src.notes && typeof src.notes === "object" ? src.notes : {}
+      notes: normalizeNotesMap(src.notes)
     };
   }
 
@@ -50,9 +72,50 @@
     } catch (_) {}
   }
 
+  function formatDayCell(rawDay, rawYear, rawMonth) {
+    if (typeof rawDay === "number" && window.XLSX && XLSX.SSF && rawDay > 31) {
+      const dt = XLSX.SSF.parse_date_code(rawDay);
+      if (dt && dt.d) return String(dt.d).padStart(2, "0");
+    }
+    if (rawDay instanceof Date && !isNaN(rawDay.getTime())) {
+      return String(rawDay.getDate()).padStart(2, "0");
+    }
+    const str = String(rawDay ?? "").trim();
+    if (!str) return "";
+    const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (isoMatch) return isoMatch[3].padStart(2, "0");
+    const numMatch = str.match(/^(\d{1,2})$/);
+    if (numMatch) return numMatch[1].padStart(2, "0");
+    return str;
+  }
+
+  function parseExcelDateParts(rawYear, rawMonth, rawWeek, rawDay) {
+    const yearStr = String(rawYear ?? "").trim();
+    const monthStr = String(rawMonth ?? "").trim();
+    const weekStr = String(rawWeek ?? "").trim();
+    const dayStr = formatDayCell(rawDay, yearStr, monthStr);
+
+    const yNum = Number(yearStr) || 0;
+    const mNum = Number(monthStr) || 0;
+    const dNum = Number(dayStr) || 0;
+    const iso = yNum && mNum && dNum
+      ? `${yNum}-${String(mNum).padStart(2, "0")}-${String(dNum).padStart(2, "0")}`
+      : "";
+
+    return {
+      year: yearStr,
+      month: monthStr,
+      week: weekStr,
+      day: dayStr,
+      date: iso
+    };
+  }
+
   function makeRecordKey(rec, idx = 0) {
-    const d = String(rec.date || `${rec.year || ""}-${rec.month || ""}-${rec.day || ""}`).trim();
-    return d || `row_${idx}`;
+    const parts = [rec.year, rec.month, rec.week, rec.day, rec.dow]
+      .map(v => String(v ?? "").trim())
+      .filter(Boolean);
+    return parts.length ? parts.join("_") : `row_${idx}`;
   }
 
   function makeNoteKey(recKey, shift) {
@@ -68,9 +131,7 @@
 
   function isSunday(rec) {
     const dow = String(rec.dow || "").trim().toLowerCase();
-    if (["cn", "sun", "sunday", "chủ nhật", "chu nhat", "일", "일요일"].includes(dow)) return true;
-    const d = new Date(rec.date);
-    return !isNaN(d.getTime()) && d.getDay() === 0;
+    return ["cn", "sun", "sunday", "chủ nhật", "chu nhat", "일", "일요일"].includes(dow);
   }
 
   function hashPalette(str, palettes) {
@@ -84,54 +145,13 @@
   const MONTH_COLORS = ["#eff6ff", "#f0fdf4", "#fefce8", "#fdf2f8", "#f0f9ff", "#f5f3ff"];
   const WEEK_BORDERS = ["#2563eb", "#0d9488", "#d97706", "#7c3aed", "#db2777"];
 
-  function parseExcelDateParts(rawDate, rawYear, rawMonth, rawDay) {
-    let year = Number(rawYear) || 0;
-    let month = Number(rawMonth) || 0;
-    let day = Number(rawDay) || 0;
-    let iso = "";
-
-    if (typeof rawDate === "number" && window.XLSX && XLSX.SSF) {
-      const dt = XLSX.SSF.parse_date_code(rawDate);
-      if (dt) {
-        year = year || dt.y;
-        month = month || dt.m;
-        day = day || dt.d;
-      }
-    } else if (rawDate instanceof Date && !isNaN(rawDate.getTime())) {
-      year = year || rawDate.getFullYear();
-      month = month || rawDate.getMonth() + 1;
-      day = day || rawDate.getDate();
-    } else if (rawDate) {
-      const str = String(rawDate).trim();
-      const m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
-      if (m) {
-        year = year || Number(m[1]);
-        month = month || Number(m[2]);
-        day = day || Number(m[3]);
-      } else {
-        const dt = new Date(str);
-        if (!isNaN(dt.getTime())) {
-          year = year || dt.getFullYear();
-          month = month || dt.getMonth() + 1;
-          day = day || dt.getDate();
-        }
-      }
-    }
-
-    if (year && month && day) {
-      iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    } else if (rawDate) {
-      iso = String(rawDate).trim();
-    }
-
-    return { year: year || "", month: month || "", day: day || rawDate || "", date: iso };
-  }
-
-  function parseWorkbookToRecords(workbook) {
+  function parseWorkbookToRecords(workbook, existingNotes = {}) {
     const firstSheet = workbook.SheetNames[0];
     const ws = workbook.Sheets[firstSheet];
     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
     const records = [];
+    const nextNotes = {};
+    const nowIso = new Date().toISOString();
 
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
@@ -139,14 +159,15 @@
       const c0 = String(r[0] ?? "").trim().toLowerCase();
       if (i === 0 && (c0 === "năm" || c0 === "nam" || c0 === "year")) continue;
 
-      const dateParts = parseExcelDateParts(r[3], r[0], r[1], r[2]);
+      // Cột: 0=Năm, 1=Tháng, 2=Tuần, 3=Ngày, 4=Thứ, 5=Ca Ngày, 6=Note, 7=Ca đêm, 8=Note
+      const dateParts = parseExcelDateParts(r[0], r[1], r[2], r[3]);
       const dayShift = normalizeShiftStatus(r[5] || "ON");
       const nightShift = normalizeShiftStatus(r[7] || "OFF");
 
       const rec = {
         year: dateParts.year,
         month: dateParts.month,
-        week: String(r[2] ?? "").trim(),
+        week: dateParts.week,
         day: dateParts.day,
         date: dateParts.date,
         dow: String(r[4] ?? "").trim(),
@@ -154,29 +175,32 @@
         nightShift
       };
 
-      const key = makeRecordKey(rec, i);
+      if (!rec.year && !rec.month && !rec.day && !rec.dow) continue;
+
+      const key = makeRecordKey(rec, records.length);
       const noteDay = String(r[6] ?? "").trim();
       const noteNight = String(r[8] ?? "").trim();
+
+      const dayNoteKey = makeNoteKey(key, "day");
+      const oldDay = cleanNoteEntry(existingNotes[dayNoteKey]);
       if (noteDay) {
-        state.data.notes[makeNoteKey(key, "day")] = {
-          text: noteDay,
-          image: "",
-          updatedAt: new Date().toISOString()
-        };
-      }
-      if (noteNight) {
-        state.data.notes[makeNoteKey(key, "night")] = {
-          text: noteNight,
-          image: "",
-          updatedAt: new Date().toISOString()
-        };
+        nextNotes[dayNoteKey] = { text: noteDay, image: oldDay?.image || "", updatedAt: nowIso };
+      } else if (oldDay?.image) {
+        nextNotes[dayNoteKey] = oldDay;
       }
 
-      if (rec.date || rec.year || rec.day) {
-        records.push(rec);
+      const nightNoteKey = makeNoteKey(key, "night");
+      const oldNight = cleanNoteEntry(existingNotes[nightNoteKey]);
+      if (noteNight) {
+        nextNotes[nightNoteKey] = { text: noteNight, image: oldNight?.image || "", updatedAt: nowIso };
+      } else if (oldNight?.image) {
+        nextNotes[nightNoteKey] = oldNight;
       }
+
+      records.push(rec);
     }
-    return records;
+
+    return { records, notes: nextNotes };
   }
 
   async function fetchServerData() {
@@ -232,10 +256,9 @@
   function renderNoteCell(rec, idx, shift) {
     const recKey = makeRecordKey(rec, idx);
     const noteKey = makeNoteKey(recKey, shift);
-    const entry = state.data.notes[noteKey];
-    const hasData = Boolean(entry && (String(entry.text || "").trim() || entry.image));
+    const entry = cleanNoteEntry(state.data.notes[noteKey]);
 
-    if (hasData) {
+    if (entry) {
       return `
         <button type="button" class="llv-note-detail" title="Xem chi tiết ghi chú"
           onclick="window.SR_LICHLAMVIEC.openNoteModal('${encodeURIComponent(recKey)}','${shift}')">
@@ -264,7 +287,7 @@
       if (state.filterWeek && String(r.week) !== state.filterWeek) return false;
       if (state.searchText) {
         const q = state.searchText.toLowerCase();
-        const hay = `${r.year} ${r.month} ${r.week} ${r.day} ${r.date} ${r.dow} ${r.dayShift} ${r.nightShift}`.toLowerCase();
+        const hay = `${r.year} ${r.month} ${r.week} ${r.day} ${r.dow} ${r.dayShift} ${r.nightShift}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -275,7 +298,7 @@
     if (!records.length) {
       return `
         <tr>
-          <td colspan="9" style="padding:24px;color:#64748b;font-size:15px;">
+          <td colspan="9" style="padding:20px;color:#64748b;font-size:14px;">
             Chưa có dữ liệu Lịch làm việc. Nhấn <b>Tải file mẫu</b> để lấy Excel, điền dữ liệu rồi bấm <b>Nhập Excel</b>.
           </td>
         </tr>
@@ -288,7 +311,7 @@
       const monthBg = hashPalette(rec.month, MONTH_COLORS);
       const weekBorder = hashPalette(rec.week, WEEK_BORDERS);
 
-      const dateStyle = sun ? "color:#dc2626;font-weight:900;" : "font-weight:700;";
+      const dayStyle = sun ? "color:#dc2626;font-weight:900;" : "font-weight:700;";
       const dowStyle = sun ? "color:#dc2626;font-weight:900;" : "font-weight:700;";
 
       return `
@@ -296,7 +319,7 @@
           <td style="color:${yearColor};font-weight:900;">${rec.year || ""}</td>
           <td style="font-weight:800;">${rec.month || ""}</td>
           <td style="border-right:2px solid ${weekBorder};font-weight:800;">${rec.week || ""}</td>
-          <td style="${dateStyle}">${rec.day || rec.date || ""}</td>
+          <td style="${dayStyle}">${rec.day || ""}</td>
           <td style="${dowStyle}">${rec.dow || ""}</td>
           <td>${renderShiftBadge(rec.dayShift)}</td>
           <td>${renderNoteCell(rec, idx, "day")}</td>
@@ -318,7 +341,7 @@
     const filtered = getFilteredRecords();
 
     const opsSubNavHtml = `
-      <div class="sub-tabs-bar" style="margin-bottom:16px;">
+      <div class="sub-tabs-bar" style="margin-bottom:14px;">
         ${OPS_TABS.map(t => `
           <button type="button" class="sub-tab-btn ${t === "LỊCH LÀM VIỆC" ? "active" : ""}"
             onclick="window.SR_LICHLAMVIEC.goOpsTab('${t}')">${t}</button>
@@ -437,8 +460,9 @@
     }
     const sample = [
       ["Năm", "Tháng", "Tuần", "Ngày", "Thứ", "Ca Ngày", "Note", "Ca đêm", "Note"],
-      [2026, 12, 51, "2026-12-19", "T7", "ON", "", "OFF", ""],
-      [2026, 12, 51, "2026-12-20", "CN", "OFF", "", "OFF", ""]
+      [2026, 12, 49, "01", "Ba", "ON", "", "ON", ""],
+      [2026, 12, 49, "05", "Bảy", "ON", "Molding", "ON", "Molding"],
+      [2026, 12, 49, "06", "CN", "OFF", "", "OFF", ""]
     ];
     const ws = XLSX.utils.aoa_to_sheet(sample);
     const wb = XLSX.utils.book_new();
@@ -453,12 +477,12 @@
     try {
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: "array" });
-      const records = parseWorkbookToRecords(wb);
+      const { records, notes } = parseWorkbookToRecords(wb, state.data.notes);
       if (!records.length) {
         showToast("File Excel không có dòng dữ liệu hợp lệ.", true);
         return;
       }
-      await persistStore({ ...state.data, records });
+      await persistStore({ ...state.data, records, notes });
       paint();
       showToast(`Đã nhập ${records.length} dòng từ ${file.name} và lưu vào lichlamviecsave.json.`);
     } catch (err) {
@@ -469,7 +493,7 @@
   function openNoteModal(encodedKey, shift) {
     const recKey = decodeURIComponent(encodedKey);
     const noteKey = makeNoteKey(recKey, shift);
-    const entry = state.data.notes[noteKey] || { text: "", image: "" };
+    const entry = cleanNoteEntry(state.data.notes[noteKey]) || { text: "", image: "" };
     state.modalKey = noteKey;
     state.modalDraftImage = entry.image || "";
 
