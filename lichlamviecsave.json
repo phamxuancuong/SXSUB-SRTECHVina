@@ -1,6 +1,298 @@
 {
   "version": 1,
-  "updatedAt": null,
-  "records": [],
-  "notes": {}
+  "updatedAt": "2026-12-19T09:10:03.785Z",
+  "records": [
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "49",
+      "day": 49,
+      "date": "2026-12-49",
+      "dow": "Ba",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "49",
+      "day": 49,
+      "date": "2026-12-49",
+      "dow": "Tư",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "49",
+      "day": 49,
+      "date": "2026-12-49",
+      "dow": "Năm",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "49",
+      "day": 49,
+      "date": "2026-12-49",
+      "dow": "Sáu",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "49",
+      "day": 49,
+      "date": "2026-12-49",
+      "dow": "Bảy",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "49",
+      "day": 49,
+      "date": "2026-12-49",
+      "dow": "CN",
+      "dayShift": "OFF",
+      "nightShift": "OFF"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "50",
+      "day": 50,
+      "date": "2026-12-50",
+      "dow": "Hai",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "50",
+      "day": 50,
+      "date": "2026-12-50",
+      "dow": "Ba",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "50",
+      "day": 50,
+      "date": "2026-12-50",
+      "dow": "Tư",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "50",
+      "day": 50,
+      "date": "2026-12-50",
+      "dow": "Năm",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "50",
+      "day": 50,
+      "date": "2026-12-50",
+      "dow": "Sáu",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "50",
+      "day": 50,
+      "date": "2026-12-50",
+      "dow": "Bảy",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "50",
+      "day": 50,
+      "date": "2026-12-50",
+      "dow": "CN",
+      "dayShift": "OFF",
+      "nightShift": "OFF"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "51",
+      "day": 51,
+      "date": "2026-12-51",
+      "dow": "Hai",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "51",
+      "day": 51,
+      "date": "2026-12-51",
+      "dow": "Ba",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "51",
+      "day": 51,
+      "date": "2026-12-51",
+      "dow": "Tư",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "51",
+      "day": 51,
+      "date": "2026-12-51",
+      "dow": "Năm",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "51",
+      "day": 51,
+      "date": "2026-12-51",
+      "dow": "Sáu",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "51",
+      "day": 51,
+      "date": "2026-12-51",
+      "dow": "Bảy",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "51",
+      "day": 51,
+      "date": "2026-12-51",
+      "dow": "CN",
+      "dayShift": "OFF",
+      "nightShift": "OFF"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "52",
+      "day": 52,
+      "date": "2026-12-52",
+      "dow": "Hai",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "52",
+      "day": 52,
+      "date": "2026-12-52",
+      "dow": "Ba",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "52",
+      "day": 52,
+      "date": "2026-12-52",
+      "dow": "Tư",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "52",
+      "day": 52,
+      "date": "2026-12-52",
+      "dow": "Năm",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "52",
+      "day": 52,
+      "date": "2026-12-52",
+      "dow": "Sáu",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "52",
+      "day": 52,
+      "date": "2026-12-52",
+      "dow": "Bảy",
+      "dayShift": "ON",
+      "nightShift": "ON"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": "52",
+      "day": 52,
+      "date": "2026-12-52",
+      "dow": "CN",
+      "dayShift": "OFF",
+      "nightShift": "OFF"
+    }
+  ],
+  "notes": {
+    "2026-12-49__day": {
+      "text": "Molding",
+      "image": "",
+      "updatedAt": "2026-12-19T09:10:01.129Z"
+    },
+    "2026-12-49__night": {
+      "text": "Molding",
+      "image": "",
+      "updatedAt": "2026-12-19T09:10:01.129Z"
+    },
+    "2026-12-50__day": {
+      "text": "Molding",
+      "image": "",
+      "updatedAt": "2026-12-19T09:10:01.130Z"
+    },
+    "2026-12-50__night": {
+      "text": "Molding",
+      "image": "",
+      "updatedAt": "2026-12-19T09:10:01.130Z"
+    }
+  }
 }
