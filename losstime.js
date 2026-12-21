@@ -84,6 +84,15 @@
 
     let s = String(val).trim();
     if (!s) return "";
+    if (/^0?\.\d+$/.test(s)) {
+      const num = Number(s);
+      if (Number.isFinite(num)) {
+        const totalMin = Math.round(num * 24 * 60) % (24 * 60);
+        const hh = String(Math.floor(totalMin / 60)).padStart(2, "0");
+        const mm = String(totalMin % 60).padStart(2, "0");
+        return `${hh}:${mm}`;
+      }
+    }
 
     // Hỗ trợ AM/PM hoặc SA/CH (tiếng Việt)
     let meridiem = "";
@@ -852,8 +861,13 @@
     renderView();
     const remote = await fetchServerStore();
     if (remote && remote.records.length) {
-      state.store = remote;
-      saveLocalStore(remote);
+      const beforeJson = JSON.stringify(remote.records);
+      const cleaned = normalizeStore(remote);
+      state.store = cleaned;
+      saveLocalStore(cleaned);
+      if (JSON.stringify(cleaned.records) !== beforeJson) {
+        await saveServerStore(cleaned);
+      }
       renderView();
     }
   }
@@ -1042,7 +1056,7 @@
 
       // Không dùng dept trong khóa nếu cùng sự kiện bị đổi bộ phận; giữ bản mới nhất
       const keyOf = (r) =>
-        `${r.date}|${r.model}|${r.line}|${r.process}|${r.startTime}|${r.endTime}|${r.minutes}`;
+        `${r.date}|${r.model}|${r.line}|${r.process}|${r.startTime}|${r.endTime}`;
       const merged = new Map();
       state.store.records.forEach((r) => merged.set(keyOf(r), r));
       parsed.forEach((r) => merged.set(keyOf(r), r));
