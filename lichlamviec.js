@@ -280,18 +280,37 @@
     return `<span class="llv-shift-badge ${cls}">${st}</span>`;
   }
 
+  function compareRecordsDesc(a, b) {
+    const dateA = String(a.date || "");
+    const dateB = String(b.date || "");
+    if (dateA && dateB && dateA !== dateB) {
+      return dateB.localeCompare(dateA);
+    }
+    const yDiff = (Number(b.year) || 0) - (Number(a.year) || 0);
+    if (yDiff !== 0) return yDiff;
+    const mDiff = (Number(b.month) || 0) - (Number(a.month) || 0);
+    if (mDiff !== 0) return mDiff;
+    const wDiff = (Number(b.week) || 0) - (Number(a.week) || 0);
+    if (wDiff !== 0) return wDiff;
+    const dDiff = (Number(b.day) || 0) - (Number(a.day) || 0);
+    if (dDiff !== 0) return dDiff;
+    return String(b.date || "").localeCompare(String(a.date || ""));
+  }
+
   function getFilteredRecords() {
-    return state.data.records.filter(r => {
-      if (state.filterYear && String(r.year) !== state.filterYear) return false;
-      if (state.filterMonth && String(r.month) !== state.filterMonth) return false;
-      if (state.filterWeek && String(r.week) !== state.filterWeek) return false;
-      if (state.searchText) {
-        const q = state.searchText.toLowerCase();
-        const hay = `${r.year} ${r.month} ${r.week} ${r.day} ${r.dow} ${r.dayShift} ${r.nightShift}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    return state.data.records
+      .filter(r => {
+        if (state.filterYear && String(r.year) !== state.filterYear) return false;
+        if (state.filterMonth && String(r.month) !== state.filterMonth) return false;
+        if (state.filterWeek && String(r.week) !== state.filterWeek) return false;
+        if (state.searchText) {
+          const q = state.searchText.toLowerCase();
+          const hay = `${r.year} ${r.month} ${r.week} ${r.day} ${r.dow} ${r.dayShift} ${r.nightShift}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort(compareRecordsDesc);
   }
 
   function renderTableRows(records) {
@@ -335,9 +354,12 @@
     if (!main) return;
     if (typeof setDataNavVisible === "function") setDataNavVisible(false);
 
-    const years = [...new Set(state.data.records.map(r => String(r.year || "")).filter(Boolean))];
-    const months = [...new Set(state.data.records.map(r => String(r.month || "")).filter(Boolean))];
-    const weeks = [...new Set(state.data.records.map(r => String(r.week || "")).filter(Boolean))];
+    const years = [...new Set(state.data.records.map(r => String(r.year || "")).filter(Boolean))]
+      .sort((a, b) => (Number(b) || 0) - (Number(a) || 0));
+    const months = [...new Set(state.data.records.map(r => String(r.month || "")).filter(Boolean))]
+      .sort((a, b) => (Number(b) || 0) - (Number(a) || 0));
+    const weeks = [...new Set(state.data.records.map(r => String(r.week || "")).filter(Boolean))]
+      .sort((a, b) => (Number(b) || 0) - (Number(a) || 0));
     const filtered = getFilteredRecords();
 
     const opsSubNavHtml = `
