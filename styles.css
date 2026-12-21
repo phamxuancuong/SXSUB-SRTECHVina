@@ -2221,3 +2221,39 @@ body.presentation-active table {
     min-width: 680px;
   }
 }
+.lt-chart-card {
+  position: relative;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 14px 16px 16px 16px;
+}
+
+.lt-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 34px;
+  margin-bottom: 10px;
+}
+
+.lt-chart-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.lt-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  cursor: pointer;
+  padding: 8px 6px;
+  border-radius: 8px;
+}
+
+.lt-bar-col:hover {
+  background: #f1f5f9;
+}
