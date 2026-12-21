@@ -46,9 +46,28 @@
     syncStatus: ""
   };
 
+  function normalizeExcelDate(val) {
+    if (val === null || val === undefined || val === "") return "";
+    if (typeof val === "number" && val > 20000 && val < 80000) {
+      const utcDays = Math.floor(val - 25569);
+      const dt = new Date(utcDays * 86400 * 1000);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(dt.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const dmy = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/.exec(s);
+    if (dmy) {
+      return `${dmy[3]}-${String(dmy[2]).padStart(2, "0")}-${String(dmy[1]).padStart(2, "0")}`;
+    }
+    return s;
+  }
+
   function normalizeRecord(r) {
     const src = r && typeof r === "object" ? r : {};
-    const date = String(src.date || src.ngay || "").trim();
+    const date = normalizeExcelDate(src.date || src.ngay || "");
     const model = String(src.model || src.Model || "").trim();
     const line = String(src.line || src.Line || "").trim();
     const processName = String(src.process || src.stage || src.cong_doan || "").trim();
@@ -63,10 +82,16 @@
   function normalizeStore(raw) {
     const src = raw && typeof raw === "object" ? raw : {};
     const list = Array.isArray(src.records) ? src.records : Array.isArray(src.items) ? src.items : [];
+    const isCorruptZipRow = (r) =>
+      /PK\u0003\u0004|docProps\/|xl\/worksheets\/|xl\/theme\/|\[Content_Types\]\.xml/i.test(
+        `${r.date} ${r.model} ${r.line} ${r.process} ${r.reason}`
+      );
     return {
       version: Number(src.version) || 1,
       updatedAt: src.updatedAt || null,
-      records: list.map(normalizeRecord).filter((r) => r.date || r.model || r.minutes > 0)
+      records: list
+        .map(normalizeRecord)
+        .filter((r) => !isCorruptZipRow(r) && (r.date || r.model || r.minutes > 0))
     };
   }
 
@@ -830,18 +855,96 @@
     },
     handleExcelFile: async (file) => {
       if (!file) return;
-      const text = await file.text();
-      const rows = text.split(/\r?\n/).slice(1).filter(Boolean);
-      const parsed = rows.map((line) => {
-        const cols = line.split(",").map((c) => c.replace(/^"|"$/g, "").trim());
-        return normalizeRecord({
-          date: cols[0], model: cols[1], line: cols[2], process: cols[3],
-          startTime: cols[4], endTime: cols[5], minutes: cols[6], dept: cols[7], reason: cols[8]
+      const name = String(file.name || "").toLowerCase();
+      let parsed = [];
+
+      if (/\.(xlsx|xls|xlsm)$/i.test(name) && typeof XLSX !== "undefined") {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array" });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+        // Tự tìm dòng tiêu đề & map đúng cột (fallback về 0..8 nếu không có header)
+        let headIdx = rows.findIndex((r) =>
+          r.some((c) => /ngày|date|model/i.test(String(c || "")))
+        );
+        if (headIdx < 0) headIdx = 0;
+
+        const header = (rows[headIdx] || []).map((h) => String(h || "").trim().toLowerCase());
+        const findCol = (re, fallback) => {
+          const i = header.findIndex((h) => re.test(h));
+          return i >= 0 ? i : fallback;
+        };
+
+        const cDate = findCol(/ngày|date/, 0);
+        const cModel = findCol(/model/, 1);
+        const cLine = findCol(/line/, 2);
+        const cProc = findCol(/công đoạn|cong doan|process|stage/, 3);
+        const cStart = findCol(/bắt đầu|bat dau|start/, 4);
+        const cEnd = findCol(/kết thúc|ket thuc|end/, 5);
+        const cMin = findCol(/số phút|so phut|phút|minute|duration/, 6);
+        const cDept = findCol(/bộ phận|bo phan|dept|department/, 7);
+        const cReason = findCol(/nguyên nhân|nguyen nhan|reason|mô tả/, 8);
+
+        parsed = rows
+          .slice(headIdx + 1)
+          .filter((r) => r.some((v) => String(v ?? "").trim() !== ""))
+          .map((cols) =>
+            normalizeRecord({
+              date: cols[cDate],
+              model: cols[cModel],
+              line: cols[cLine],
+              process: cols[cProc],
+              startTime: cols[cStart],
+              endTime: cols[cEnd],
+              minutes: cols[cMin],
+              dept: cols[cDept],
+              reason: cols[cReason]
+            })
+          );
+      } else {
+        const text = await file.text();
+        const rows = text.split(/\r?\n/).slice(1).filter(Boolean);
+        parsed = rows.map((line) => {
+          const cols = line.split(",").map((c) => c.replace(/^"|"$/g, "").trim());
+          return normalizeRecord({
+            date: cols[0],
+            model: cols[1],
+            line: cols[2],
+            process: cols[3],
+            startTime: cols[4],
+            endTime: cols[5],
+            minutes: cols[6],
+            dept: cols[7],
+            reason: cols[8]
+          });
         });
-      }).filter((r) => r.date || r.model || r.minutes > 0);
+      }
+
+      parsed = parsed.filter((r) => {
+        const blob = `${r.date} ${r.model} ${r.reason}`;
+        if (/PK\u0003\u0004|docProps\/|xl\/worksheets\/|\[Content_Types\]\.xml/i.test(blob)) return false;
+        return r.date || r.model || r.minutes > 0;
+      });
+
       if (!parsed.length) return;
-      state.store.records = [...state.store.records, ...parsed];
+
+      // Khử trùng để dữ liệu mới (ngày 15, bộ phận mới) cập nhật đè dòng cũ thay vì bị chìm
+      const keyOf = (r) => `${r.date}|${r.model}|${r.line}|${r.process}|${r.startTime}|${r.endTime}|${r.dept}`;
+      const merged = new Map();
+      state.store.records.forEach((r) => merged.set(keyOf(r), r));
+      parsed.forEach((r) => merged.set(keyOf(r), r));
+      state.store.records = [...merged.values()];
       state.store.updatedAt = new Date().toISOString();
+
+      // Xóa bộ lọc cũ để thấy ngay ngày 15 & các bộ phận mới
+      state.detailDept = "";
+      state.detailModel = "";
+      state.detailQuery = "";
+      state.detailWeekKey = "";
+      state.detailMonthKey = "";
+      state.detailDateKey = "";
+
       await saveServerStore(state.store);
       state.mainTab = "DETAIL";
       renderView();
