@@ -22,20 +22,34 @@
   let state = {
     tabTitle: "LOSSTIME",
     mainTab: "OVERVIEW", // OVERVIEW | DETAIL | DATA
-    overviewTab: "TIME", // TIME | MODEL | DEPT
+    overviewTab: "TIME", // TIME | MODEL | LINE | PROCESS | DEPT
     timeMode: "DEFAULT", // DEFAULT (3M+3W) | MONTH | WEEK | DAY
+
     detailDept: "",
     detailModel: "",
+    detailLine: "",
+    detailProcess: "",
     detailQuery: "",
     detailWeekKey: "",
     detailMonthKey: "",
     detailDateKey: "",
+
     recentModels: [],
     selectedModelCompare: "",
     modelCompareMode: "DAY", // DAY | WEEK
+
+    recentLines: [],
+    selectedLineCompare: "",
+    lineCompareMode: "DAY", // DAY | WEEK
+
+    recentProcesses: [],
+    selectedProcessCompare: "",
+    processCompareMode: "DAY", // DAY | WEEK
+
     recentDepts: [],
     selectedDeptCompare: "",
     deptCompareMode: "DAY", // DAY | WEEK
+
     dataMode: "MANUAL", // MANUAL | EXCEL | AUTO
     exportFrom: "",
     exportTo: "",
@@ -94,7 +108,6 @@
       }
     }
 
-    // Hỗ trợ AM/PM hoặc SA/CH (tiếng Việt)
     let meridiem = "";
     const pmMatch = /\b(pm|p\.m\.|ch|chiều|toi|tối)\s*$/i.exec(s);
     const amMatch = /\b(am|a\.m\.|sa|sáng)\s*$/i.exec(s);
@@ -106,10 +119,9 @@
       s = s.slice(0, amMatch.index).trim();
     }
 
-    // Chuẩn hóa các dạng: 8:00, 08:00:00, 8h30, 8h, 08.30
     let hh = null;
     let mm = null;
-    let m = /^(\d{1,2})\s*[:hH.]\s*(\d{1,2})(?:\s*[:mM.]\s*\d{1,2})?$/.exec(s);
+    const m = /^(\d{1,2})\s*[:hH.]\s*(\d{1,2})(?:\s*[:mM.]\s*\d{1,2})?$/.exec(s);
     if (m) {
       hh = Number(m[1]);
       mm = Number(m[2]);
@@ -117,7 +129,6 @@
       hh = Number(s.replace(/[^\d]/g, ""));
       mm = 0;
     } else if (/^\d{3,4}$/.test(s)) {
-      // Dạng 830 -> 08:30, 1405 -> 14:05
       hh = Number(s.slice(0, -2));
       mm = Number(s.slice(-2));
     }
@@ -144,7 +155,7 @@
     const eMin = timeToMinutes(endTime);
     if (sMin !== null && eMin !== null) {
       let diff = eMin - sMin;
-      if (diff < 0) diff += 24 * 60; // Ca qua đêm
+      if (diff < 0) diff += 24 * 60;
       return diff;
     }
     return Math.max(0, Math.round(Number(fallbackMinutes) || 0));
@@ -165,7 +176,6 @@
     const parsedRaw = hasRawMinutes ? Math.max(0, Math.round(Number(rawVal) || 0)) : null;
 
     const calcMin = calcDurationMinutes(startTime, endTime, parsedRaw ?? 0);
-    // Ưu tiên số phút có sẵn trong file/dữ liệu; chỉ tính lại khi thiếu số phút
     const minutes = parsedRaw !== null ? parsedRaw : calcMin;
     const timeMismatch =
       parsedRaw !== null && startTime && endTime && Math.abs(calcMin - parsedRaw) > 5;
@@ -198,7 +208,6 @@
       ) {
         return true;
       }
-      // Loại các dòng chứa ký tự thay thế (U+FFFD) hoặc ký tự điều khiển nhị phân
       const badChars = (blob.match(/[\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F]/g) || []).length;
       return badChars >= 2;
     };
@@ -254,9 +263,10 @@
       try {
         const resp = await fetch("/api/losstime", {
           method: "POST",
-          headers: typeof getAuthHeaders === "function"
-            ? getAuthHeaders({ "Content-Type": "application/json" })
-            : { "Content-Type": "application/json" },
+          headers:
+            typeof getAuthHeaders === "function"
+              ? getAuthHeaders({ "Content-Type": "application/json" })
+              : { "Content-Type": "application/json" },
           body: JSON.stringify({ data: store })
         });
         if (resp.ok) {
@@ -400,9 +410,7 @@
       a.download = `${filename || "losstime"}.png`;
       a.click();
     };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-    };
+    img.onerror = () => URL.revokeObjectURL(url);
     img.src = url;
   }
 
@@ -440,7 +448,7 @@
       if (!key) return { key: "", label: "", value: null, filterType: "", filterValue: "" };
       const total = weekTotals.get(key) || 0;
       const avg = Math.round(total / getWeekDivisor(key));
-      const shortLabel = key.replace(/^\d{4}-/, ""); // VD: 2026-W51 -> W51
+      const shortLabel = key.replace(/^\d{4}-/, "");
       return { key, label: shortLabel, value: avg, filterType: "week", filterValue: key };
     };
 
@@ -503,9 +511,17 @@
     return { latestWeek, total, slices };
   }
 
+  function normalizeCompareKey(field, val) {
+    const s = String(val || "").trim();
+    return field === "dept" ? s.toUpperCase() : s.toLowerCase();
+  }
+
   function buildCompareSeries(field, keyValue, mode) {
     if (!keyValue) return [];
-    const filtered = state.store.records.filter((r) => String(r[field] || "").toUpperCase() === String(keyValue).toUpperCase());
+    const target = normalizeCompareKey(field, keyValue);
+    const filtered = state.store.records.filter(
+      (r) => normalizeCompareKey(field, r[field]) === target
+    );
     const map = new Map();
     filtered.forEach((r) => {
       const k = mode === "WEEK" ? getWeekKeyForDate(r.date) : r.date;
@@ -593,6 +609,47 @@
     </div>`;
   }
 
+  function renderDimensionOverviewHtml(cfg) {
+    const pie = buildPieData(cfg.field, cfg.topN);
+    const activeVal =
+      state[cfg.selectedKey] ||
+      (pie.slices[0] && !pie.slices[0].isOther ? pie.slices[0].name : "");
+    const cmpSeries = buildCompareSeries(cfg.field, activeVal, state[cfg.modeKey]);
+    const chips = [
+      ...new Set([
+        ...(state[cfg.recentKey] || []),
+        ...pie.slices.filter((x) => !x.isOther).map((x) => x.name)
+      ])
+    ]
+      .filter(Boolean)
+      .slice(0, 6);
+
+    return `
+      <div class="lt-sub-toolbar">
+        <span class="lt-hint">Tuần gần nhất: <strong>${escapeHtml(pie.latestWeek || "Tất cả")}</strong> · Top ${cfg.topN} ${cfg.label} + other</span>
+      </div>
+      ${renderPieHtml(pie, cfg.pieId, cfg.drillFn)}
+      <div class="lt-recent-box" id="${cfg.recentBoxId}">
+        ${renderDownloadBtn(cfg.recentBoxId, cfg.exportName)}
+        <div class="lt-recent-head">
+          <div class="lt-chip-group">
+            ${chips
+              .map(
+                (item) =>
+                  `<button type="button" class="lt-chip ${activeVal === item ? "is-active" : ""}" onclick="${cfg.selectFn}('${escapeHtml(item)}')">${escapeHtml(item)}</button>`
+              )
+              .join("")}
+          </div>
+          <div class="lt-chip-group">
+            <button type="button" class="lt-chip ${state[cfg.modeKey] === "DAY" ? "is-active" : ""}" onclick="${cfg.modeFn}('DAY')">Ngày</button>
+            <button type="button" class="lt-chip ${state[cfg.modeKey] === "WEEK" ? "is-active" : ""}" onclick="${cfg.modeFn}('WEEK')">Tuần</button>
+          </div>
+        </div>
+        ${renderBarCardsHtml(cmpSeries, cfg.cmpId, "window.SR_LOSSTIME.noop", `So sánh ${cfg.label}: ${activeVal}`)}
+      </div>
+    `;
+  }
+
   function renderOverviewHtml() {
     let subHtml = "";
     if (state.overviewTab === "TIME") {
@@ -602,7 +659,14 @@
           <div class="lt-chip-group">
             ${["DEFAULT", "MONTH", "WEEK", "DAY"]
               .map((m) => {
-                const text = m === "DEFAULT" ? "Tổng quan (3T+3W)" : m === "MONTH" ? "Tháng" : m === "WEEK" ? "Tuần" : "Ngày";
+                const text =
+                  m === "DEFAULT"
+                    ? "Tổng quan (3T+3W)"
+                    : m === "MONTH"
+                    ? "Tháng"
+                    : m === "WEEK"
+                    ? "Tuần"
+                    : "Ngày";
                 return `<button type="button" class="lt-chip ${state.timeMode === m ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setTimeMode('${m}')">${text}</button>`;
               })
               .join("")}
@@ -612,81 +676,77 @@
         ${renderBarCardsHtml(series, "lt_time_bar", "window.SR_LOSSTIME.drillFromTime", "Biểu đồ Losstime theo thời gian")}
       `;
     } else if (state.overviewTab === "MODEL") {
-      const pie = buildPieData("model", 5);
-      const activeModel = state.selectedModelCompare || (pie.slices[0] && !pie.slices[0].isOther ? pie.slices[0].name : "");
-      const cmpSeries = buildCompareSeries("model", activeModel, state.modelCompareMode);
-      subHtml = `
-        <div class="lt-sub-toolbar">
-          <span class="lt-hint">Tuần gần nhất: <strong>${escapeHtml(pie.latestWeek || "Tất cả")}</strong> · Top 5 Model + other</span>
-        </div>
-        ${renderPieHtml(pie, "lt_model_pie", "window.SR_LOSSTIME.drillFromModel")}
-        <div class="lt-recent-box" id="lt_model_recent">
-          ${renderDownloadBtn("lt_model_recent", "model_compare")}
-          <div class="lt-recent-head">
-            <div class="lt-chip-group">
-              ${[
-                ...new Set([
-                  ...state.recentModels,
-                  ...pie.slices.filter((x) => !x.isOther).map((x) => x.name)
-                ])
-              ]
-                .filter(Boolean)
-                .slice(0, 6)
-                .map(
-                  (m) =>
-                    `<button type="button" class="lt-chip ${activeModel === m ? "is-active" : ""}" onclick="window.SR_LOSSTIME.selectModelCompare('${escapeHtml(m)}')">${escapeHtml(m)}</button>`
-                )
-                .join("")}
-            </div>
-            <div class="lt-chip-group">
-              <button type="button" class="lt-chip ${state.modelCompareMode === "DAY" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setModelCompareMode('DAY')">Ngày</button>
-              <button type="button" class="lt-chip ${state.modelCompareMode === "WEEK" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setModelCompareMode('WEEK')">Tuần</button>
-            </div>
-          </div>
-          ${renderBarCardsHtml(cmpSeries, "lt_model_cmp", "window.SR_LOSSTIME.noop", `So sánh Model: ${activeModel}`)}
-        </div>
-      `;
+      subHtml = renderDimensionOverviewHtml({
+        field: "model",
+        topN: 5,
+        label: "Model",
+        pieId: "lt_model_pie",
+        recentBoxId: "lt_model_recent",
+        exportName: "model_compare",
+        cmpId: "lt_model_cmp",
+        selectedKey: "selectedModelCompare",
+        modeKey: "modelCompareMode",
+        recentKey: "recentModels",
+        drillFn: "window.SR_LOSSTIME.drillFromModel",
+        selectFn: "window.SR_LOSSTIME.selectModelCompare",
+        modeFn: "window.SR_LOSSTIME.setModelCompareMode"
+      });
+    } else if (state.overviewTab === "LINE") {
+      subHtml = renderDimensionOverviewHtml({
+        field: "line",
+        topN: 5,
+        label: "Line",
+        pieId: "lt_line_pie",
+        recentBoxId: "lt_line_recent",
+        exportName: "line_compare",
+        cmpId: "lt_line_cmp",
+        selectedKey: "selectedLineCompare",
+        modeKey: "lineCompareMode",
+        recentKey: "recentLines",
+        drillFn: "window.SR_LOSSTIME.drillFromLine",
+        selectFn: "window.SR_LOSSTIME.selectLineCompare",
+        modeFn: "window.SR_LOSSTIME.setLineCompareMode"
+      });
+    } else if (state.overviewTab === "PROCESS") {
+      subHtml = renderDimensionOverviewHtml({
+        field: "process",
+        topN: 5,
+        label: "Công đoạn",
+        pieId: "lt_process_pie",
+        recentBoxId: "lt_process_recent",
+        exportName: "process_compare",
+        cmpId: "lt_process_cmp",
+        selectedKey: "selectedProcessCompare",
+        modeKey: "processCompareMode",
+        recentKey: "recentProcesses",
+        drillFn: "window.SR_LOSSTIME.drillFromProcess",
+        selectFn: "window.SR_LOSSTIME.selectProcessCompare",
+        modeFn: "window.SR_LOSSTIME.setProcessCompareMode"
+      });
     } else {
-      const pie = buildPieData("dept", 3);
-      const activeDept = state.selectedDeptCompare || (pie.slices[0] && !pie.slices[0].isOther ? pie.slices[0].name : "");
-      const cmpSeries = buildCompareSeries("dept", activeDept, state.deptCompareMode);
-      subHtml = `
-        <div class="lt-sub-toolbar">
-          <span class="lt-hint">Tuần gần nhất: <strong>${escapeHtml(pie.latestWeek || "Tất cả")}</strong> · Top 3 Bộ phận + other</span>
-        </div>
-        ${renderPieHtml(pie, "lt_dept_pie", "window.SR_LOSSTIME.drillFromDept")}
-        <div class="lt-recent-box" id="lt_dept_recent">
-          ${renderDownloadBtn("lt_dept_recent", "dept_compare")}
-          <div class="lt-recent-head">
-            <div class="lt-chip-group">
-              ${[
-                ...new Set([
-                  ...state.recentDepts,
-                  ...pie.slices.filter((x) => !x.isOther).map((x) => x.name)
-                ])
-              ]
-                .filter(Boolean)
-                .slice(0, 6)
-                .map(
-                  (d) =>
-                    `<button type="button" class="lt-chip ${activeDept === d ? "is-active" : ""}" onclick="window.SR_LOSSTIME.selectDeptCompare('${escapeHtml(d)}')">${escapeHtml(d)}</button>`
-                )
-                .join("")}
-            </div>
-            <div class="lt-chip-group">
-              <button type="button" class="lt-chip ${state.deptCompareMode === "DAY" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setDeptCompareMode('DAY')">Ngày</button>
-              <button type="button" class="lt-chip ${state.deptCompareMode === "WEEK" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setDeptCompareMode('WEEK')">Tuần</button>
-            </div>
-          </div>
-          ${renderBarCardsHtml(cmpSeries, "lt_dept_cmp", "window.SR_LOSSTIME.noop", `So sánh Bộ phận: ${activeDept}`)}
-        </div>
-      `;
+      subHtml = renderDimensionOverviewHtml({
+        field: "dept",
+        topN: 3,
+        label: "Bộ phận",
+        pieId: "lt_dept_pie",
+        recentBoxId: "lt_dept_recent",
+        exportName: "dept_compare",
+        cmpId: "lt_dept_cmp",
+        selectedKey: "selectedDeptCompare",
+        modeKey: "deptCompareMode",
+        recentKey: "recentDepts",
+        drillFn: "window.SR_LOSSTIME.drillFromDept",
+        selectFn: "window.SR_LOSSTIME.selectDeptCompare",
+        modeFn: "window.SR_LOSSTIME.setDeptCompareMode"
+      });
     }
 
     return `
       <div class="lt-subtabs">
         <button type="button" class="lt-subtab ${state.overviewTab === "TIME" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setOverviewTab('TIME')">Thời gian</button>
         <button type="button" class="lt-subtab ${state.overviewTab === "MODEL" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setOverviewTab('MODEL')">Model</button>
+        <button type="button" class="lt-subtab ${state.overviewTab === "LINE" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setOverviewTab('LINE')">Line</button>
+        <button type="button" class="lt-subtab ${state.overviewTab === "PROCESS" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setOverviewTab('PROCESS')">Công đoạn</button>
         <button type="button" class="lt-subtab ${state.overviewTab === "DEPT" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setOverviewTab('DEPT')">Bộ phận</button>
       </div>
       ${subHtml}
@@ -699,6 +759,8 @@
       .filter((r) => {
         if (state.detailDept && r.dept !== state.detailDept) return false;
         if (state.detailModel && r.model !== state.detailModel) return false;
+        if (state.detailLine && r.line !== state.detailLine) return false;
+        if (state.detailProcess && r.process !== state.detailProcess) return false;
         if (state.detailMonthKey && getMonthKeyForDate(r.date) !== state.detailMonthKey) return false;
         if (state.detailWeekKey && getWeekKeyForDate(r.date) !== state.detailWeekKey) return false;
         if (state.detailDateKey && r.date !== state.detailDateKey) return false;
@@ -723,6 +785,8 @@
 
     const depts = [...new Set(records.map((r) => cleanOption(r.dept)).filter(Boolean))].sort();
     const models = [...new Set(records.map((r) => cleanOption(r.model)).filter(Boolean))].sort();
+    const lines = [...new Set(records.map((r) => cleanOption(r.line)).filter(Boolean))].sort();
+    const processes = [...new Set(records.map((r) => cleanOption(r.process)).filter(Boolean))].sort();
     const filtered = getFilteredDetailRecords();
     const totalMin = filtered.reduce((s, r) => s + r.minutes, 0);
 
@@ -740,6 +804,14 @@
               return `<option value="${escapeHtml(m)}" title="${escapeHtml(m)}" ${state.detailModel === m ? "selected" : ""}>${escapeHtml(shortLabel)}</option>`;
             })
             .join("")}
+        </select>
+        <select onchange="window.SR_LOSSTIME.setDetailLine(this.value)">
+          <option value="">Tất cả line</option>
+          ${lines.map((l) => `<option value="${escapeHtml(l)}" ${state.detailLine === l ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}
+        </select>
+        <select onchange="window.SR_LOSSTIME.setDetailProcess(this.value)">
+          <option value="">Tất cả công đoạn</option>
+          ${processes.map((p) => `<option value="${escapeHtml(p)}" ${state.detailProcess === p ? "selected" : ""}>${escapeHtml(p)}</option>`).join("")}
         </select>
         <input type="text" placeholder="Tìm ngày / line / công đoạn" value="${escapeHtml(state.detailQuery)}" oninput="window.SR_LOSSTIME.setDetailQuery(this.value)" />
         ${
@@ -951,6 +1023,24 @@
       state.mainTab = "DETAIL";
       renderView();
     },
+    drillFromLine: (lineName) => {
+      const { latestWeek } = getLatestWeekRecords();
+      state.detailLine = lineName;
+      state.detailWeekKey = latestWeek;
+      state.detailMonthKey = "";
+      state.detailDateKey = "";
+      state.mainTab = "DETAIL";
+      renderView();
+    },
+    drillFromProcess: (processName) => {
+      const { latestWeek } = getLatestWeekRecords();
+      state.detailProcess = processName;
+      state.detailWeekKey = latestWeek;
+      state.detailMonthKey = "";
+      state.detailDateKey = "";
+      state.mainTab = "DETAIL";
+      renderView();
+    },
     drillFromDept: (deptName) => {
       const { latestWeek } = getLatestWeekRecords();
       state.detailDept = deptName;
@@ -969,6 +1059,24 @@
       state.modelCompareMode = m;
       renderView();
     },
+    selectLineCompare: (l) => {
+      state.selectedLineCompare = l;
+      if (!state.recentLines.includes(l)) state.recentLines = [l, ...state.recentLines].slice(0, 6);
+      renderView();
+    },
+    setLineCompareMode: (m) => {
+      state.lineCompareMode = m;
+      renderView();
+    },
+    selectProcessCompare: (p) => {
+      state.selectedProcessCompare = p;
+      if (!state.recentProcesses.includes(p)) state.recentProcesses = [p, ...state.recentProcesses].slice(0, 6);
+      renderView();
+    },
+    setProcessCompareMode: (m) => {
+      state.processCompareMode = m;
+      renderView();
+    },
     selectDeptCompare: (d) => {
       state.selectedDeptCompare = d;
       if (!state.recentDepts.includes(d)) state.recentDepts = [d, ...state.recentDepts].slice(0, 6);
@@ -984,6 +1092,14 @@
     },
     setDetailModel: (v) => {
       state.detailModel = v;
+      renderView();
+    },
+    setDetailLine: (v) => {
+      state.detailLine = v;
+      renderView();
+    },
+    setDetailProcess: (v) => {
+      state.detailProcess = v;
       renderView();
     },
     setDetailQuery: (v) => {
@@ -1054,7 +1170,6 @@
         const sheet = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
 
-        // Tự tìm dòng tiêu đề & map đúng cột (fallback về 0..8 nếu không có header)
         let headIdx = rows.findIndex((r) =>
           r.some((c) => /ngày|date|model/i.test(String(c || "")))
         );
@@ -1130,9 +1245,10 @@
       );
       state.store.updatedAt = new Date().toISOString();
 
-      // Xóa bộ lọc cũ để thấy ngay ngày 15 & các bộ phận mới
       state.detailDept = "";
       state.detailModel = "";
+      state.detailLine = "";
+      state.detailProcess = "";
       state.detailQuery = "";
       state.detailWeekKey = "";
       state.detailMonthKey = "";
