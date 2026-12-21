@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T08:11:16.875Z",
+  "updatedAt": "2026-12-21T08:25:27.666Z",
   "records": [
     {
       "date": "2026-12-15",
@@ -11,7 +11,8 @@
       "endTime": "04:10",
       "minutes": 50,
       "dept": "IT",
-      "reason": "SDAGDH"
+      "reason": "SDAGDH",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-15",
@@ -22,7 +23,8 @@
       "endTime": "09:40",
       "minutes": 20,
       "dept": "IT",
-      "reason": "DGFDG"
+      "reason": "DGFDG",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-15",
@@ -33,7 +35,8 @@
       "endTime": "10:45",
       "minutes": 30,
       "dept": "CƠ ĐIỆN",
-      "reason": "sdgsdg"
+      "reason": "sdgsdg",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-16",
@@ -44,7 +47,8 @@
       "endTime": "08:30",
       "minutes": 30,
       "dept": "EQM",
-      "reason": "Kẹt khuôn"
+      "reason": "Kẹt khuôn",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-16",
@@ -55,7 +59,8 @@
       "endTime": "08:41",
       "minutes": 41,
       "dept": "EQM",
-      "reason": "gsng"
+      "reason": "gsng",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-16",
@@ -66,7 +71,8 @@
       "endTime": "09:25",
       "minutes": 25,
       "dept": "IT",
-      "reason": "sdagbsdag"
+      "reason": "sdagbsdag",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-17",
@@ -77,7 +83,8 @@
       "endTime": "08:15",
       "minutes": 15,
       "dept": "EQM",
-      "reason": "eadg"
+      "reason": "eadg",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-17",
@@ -88,7 +95,8 @@
       "endTime": "10:02",
       "minutes": 40,
       "dept": "EQM",
-      "reason": "sdgsdg"
+      "reason": "sdgsdg",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-17",
@@ -99,7 +107,8 @@
       "endTime": "10:40",
       "minutes": 40,
       "dept": "EQM",
-      "reason": "gcc"
+      "reason": "gcc",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-18",
@@ -110,7 +119,8 @@
       "endTime": "12:14",
       "minutes": 729,
       "dept": "EQM",
-      "reason": "aggs"
+      "reason": "aggs",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-18",
@@ -119,9 +129,10 @@
       "process": "laser",
       "startTime": "03:00",
       "endTime": "03:15",
-      "minutes": 15,
+      "minutes": 14,
       "dept": "EQM",
-      "reason": "rags"
+      "reason": "rags",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-18",
@@ -132,7 +143,8 @@
       "endTime": "06:15",
       "minutes": 75,
       "dept": "EQM",
-      "reason": "adgsd"
+      "reason": "adgsd",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-18",
@@ -143,7 +155,8 @@
       "endTime": "10:25",
       "minutes": 55,
       "dept": "IT",
-      "reason": "adgsd"
+      "reason": "adgsd",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-18",
@@ -154,7 +167,8 @@
       "endTime": "10:36",
       "minutes": 36,
       "dept": "EQM",
-      "reason": "badgsd"
+      "reason": "badgsd",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-18",
@@ -165,7 +179,8 @@
       "endTime": "12:14",
       "minutes": 14,
       "dept": "EQM",
-      "reason": "aggs"
+      "reason": "aggs",
+      "timeMismatch": false
     },
     {
       "date": "2026-12-18",
@@ -176,7 +191,8 @@
       "endTime": "21:22",
       "minutes": 22,
       "dept": "EQM",
-      "reason": "bdsg"
+      "reason": "bdsg",
+      "timeMismatch": false
     }
   ]
 }
