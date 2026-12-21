@@ -65,14 +65,34 @@
     return s;
   }
 
+  function normalizeExcelTime(val) {
+    if (val === null || val === undefined || val === "") return "";
+    if (val instanceof Date && !isNaN(val.getTime())) {
+      const hh = String(val.getUTCHours()).padStart(2, "0");
+      const mm = String(val.getUTCMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+    if (typeof val === "number" && Number.isFinite(val)) {
+      const frac = ((val % 1) + 1) % 1;
+      const totalMin = Math.round(frac * 24 * 60) % (24 * 60);
+      const hh = String(Math.floor(totalMin / 60)).padStart(2, "0");
+      const mm = String(totalMin % 60).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+    const s = String(val).trim();
+    if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(s)) return s.slice(0, 5);
+    return s;
+  }
+
   function normalizeRecord(r) {
     const src = r && typeof r === "object" ? r : {};
-    const date = normalizeExcelDate(src.date || src.ngay || "");
+    const rawDate = normalizeExcelDate(src.date || src.ngay || "");
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : "";
     const model = String(src.model || src.Model || "").trim();
     const line = String(src.line || src.Line || "").trim();
     const processName = String(src.process || src.stage || src.cong_doan || "").trim();
-    const startTime = String(src.startTime || src.start || src.bat_dau || "").trim();
-    const endTime = String(src.endTime || src.end || src.ket_thuc || "").trim();
+    const startTime = normalizeExcelTime(src.startTime || src.start || src.bat_dau || "");
+    const endTime = normalizeExcelTime(src.endTime || src.end || src.ket_thuc || "");
     const minutes = Math.max(0, Math.round(Number(src.minutes ?? src.duration ?? src.so_phut ?? 0) || 0));
     const dept = String(src.dept || src.department || src.bo_phan || "").trim().toUpperCase();
     const reason = String(src.reason || src.nguyen_nhan || "").trim();
@@ -100,7 +120,12 @@
       updatedAt: src.updatedAt || null,
       records: list
         .map(normalizeRecord)
-        .filter((r) => !isCorruptZipRow(r) && (r.date || r.model || r.minutes > 0))
+        .filter(
+          (r) =>
+            !isCorruptZipRow(r) &&
+            /^\d{4}-\d{2}-\d{2}$/.test(r.date) &&
+            (r.model || r.minutes > 0)
+        )
     };
   }
 
@@ -956,8 +981,9 @@
 
       if (!parsed.length) return;
 
-      // Khử trùng để dữ liệu mới (ngày 15, bộ phận mới) cập nhật đè dòng cũ thay vì bị chìm
-      const keyOf = (r) => `${r.date}|${r.model}|${r.line}|${r.process}|${r.startTime}|${r.endTime}|${r.dept}`;
+      // Không dùng dept trong khóa nếu cùng sự kiện bị đổi bộ phận; giữ bản mới nhất
+      const keyOf = (r) =>
+        `${r.date}|${r.model}|${r.line}|${r.process}|${r.startTime}|${r.endTime}|${r.minutes}`;
       const merged = new Map();
       state.store.records.forEach((r) => merged.set(keyOf(r), r));
       parsed.forEach((r) => merged.set(keyOf(r), r));
