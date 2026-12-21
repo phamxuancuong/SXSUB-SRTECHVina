@@ -82,10 +82,19 @@
   function normalizeStore(raw) {
     const src = raw && typeof raw === "object" ? raw : {};
     const list = Array.isArray(src.records) ? src.records : Array.isArray(src.items) ? src.items : [];
-    const isCorruptZipRow = (r) =>
-      /PK\u0003\u0004|docProps\/|xl\/worksheets\/|xl\/theme\/|\[Content_Types\]\.xml/i.test(
-        `${r.date} ${r.model} ${r.line} ${r.process} ${r.reason}`
-      );
+    const isCorruptZipRow = (r) => {
+      const blob = `${r.date} ${r.model} ${r.line} ${r.process} ${r.reason}`;
+      if (
+        /PK\u0003\u0004|docProps\/|xl\/worksheets\/|xl\/theme\/|\[Content_Types\]\.xml|_rels\/|word\/|ppt\//i.test(
+          blob
+        )
+      ) {
+        return true;
+      }
+      // Loại các dòng chứa ký tự thay thế (U+FFFD) hoặc ký tự điều khiển nhị phân
+      const badChars = (blob.match(/[\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F]/g) || []).length;
+      return badChars >= 2;
+    };
     return {
       version: Number(src.version) || 1,
       updatedAt: src.updatedAt || null,
@@ -498,9 +507,18 @@
           ${renderDownloadBtn("lt_model_recent", "model_compare")}
           <div class="lt-recent-head">
             <div class="lt-chip-group">
-              ${(state.recentModels.length ? state.recentModels : pie.slices.filter((x) => !x.isOther).map((x) => x.name))
+              ${[
+                ...new Set([
+                  ...state.recentModels,
+                  ...pie.slices.filter((x) => !x.isOther).map((x) => x.name)
+                ])
+              ]
+                .filter(Boolean)
                 .slice(0, 6)
-                .map((m) => `<button type="button" class="lt-chip ${activeModel === m ? "is-active" : ""}" onclick="window.SR_LOSSTIME.selectModelCompare('${escapeHtml(m)}')">${escapeHtml(m)}</button>`)
+                .map(
+                  (m) =>
+                    `<button type="button" class="lt-chip ${activeModel === m ? "is-active" : ""}" onclick="window.SR_LOSSTIME.selectModelCompare('${escapeHtml(m)}')">${escapeHtml(m)}</button>`
+                )
                 .join("")}
             </div>
             <div class="lt-chip-group">
@@ -524,9 +542,18 @@
           ${renderDownloadBtn("lt_dept_recent", "dept_compare")}
           <div class="lt-recent-head">
             <div class="lt-chip-group">
-              ${(state.recentDepts.length ? state.recentDepts : pie.slices.filter((x) => !x.isOther).map((x) => x.name))
+              ${[
+                ...new Set([
+                  ...state.recentDepts,
+                  ...pie.slices.filter((x) => !x.isOther).map((x) => x.name)
+                ])
+              ]
+                .filter(Boolean)
                 .slice(0, 6)
-                .map((d) => `<button type="button" class="lt-chip ${activeDept === d ? "is-active" : ""}" onclick="window.SR_LOSSTIME.selectDeptCompare('${escapeHtml(d)}')">${escapeHtml(d)}</button>`)
+                .map(
+                  (d) =>
+                    `<button type="button" class="lt-chip ${activeDept === d ? "is-active" : ""}" onclick="window.SR_LOSSTIME.selectDeptCompare('${escapeHtml(d)}')">${escapeHtml(d)}</button>`
+                )
                 .join("")}
             </div>
             <div class="lt-chip-group">
