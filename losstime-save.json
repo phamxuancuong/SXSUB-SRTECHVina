@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T07:02:39.335Z",
+  "updatedAt": "2026-12-21T07:10:33.239Z",
   "records": [
     {
       "date": "2026-12-16",
@@ -108,7 +108,7 @@
       "process": "laser",
       "startTime": "03:00",
       "endTime": "03:15",
-      "minutes": 14,
+      "minutes": 15,
       "dept": "EQM",
       "reason": "rags"
     },
@@ -227,7 +227,7 @@
       "model": "A576",
       "line": "Line 7",
       "process": "chức năng",
-      "startTime": "0.5",
+      "startTime": "00:05",
       "endTime": "0.509722222222222",
       "minutes": 14,
       "dept": "EQM",
