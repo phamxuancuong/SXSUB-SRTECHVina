@@ -542,8 +542,14 @@
 
   function renderDetailHtml() {
     const records = state.store.records;
-    const depts = [...new Set(records.map((r) => r.dept).filter(Boolean))].sort();
-    const models = [...new Set(records.map((r) => r.model).filter(Boolean))].sort();
+    const cleanOption = (v) =>
+      String(v ?? "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 40);
+
+    const depts = [...new Set(records.map((r) => cleanOption(r.dept)).filter(Boolean))].sort();
+    const models = [...new Set(records.map((r) => cleanOption(r.model)).filter(Boolean))].sort();
     const filtered = getFilteredDetailRecords();
     const totalMin = filtered.reduce((s, r) => s + r.minutes, 0);
 
@@ -553,9 +559,14 @@
           <option value="">Tất cả bộ phận</option>
           ${depts.map((d) => `<option value="${escapeHtml(d)}" ${state.detailDept === d ? "selected" : ""}>${escapeHtml(d)}</option>`).join("")}
         </select>
-        <select onchange="window.SR_LOSSTIME.setDetailModel(this.value)">
+        <select class="lt-select-model" onchange="window.SR_LOSSTIME.setDetailModel(this.value)">
           <option value="">Tất cả model</option>
-          ${models.map((m) => `<option value="${escapeHtml(m)}" ${state.detailModel === m ? "selected" : ""}>${escapeHtml(m)}</option>`).join("")}
+          ${models
+            .map((m) => {
+              const shortLabel = m.length > 32 ? `${m.slice(0, 32)}…` : m;
+              return `<option value="${escapeHtml(m)}" title="${escapeHtml(m)}" ${state.detailModel === m ? "selected" : ""}>${escapeHtml(shortLabel)}</option>`;
+            })
+            .join("")}
         </select>
         <input type="text" placeholder="Tìm ngày / line / công đoạn" value="${escapeHtml(state.detailQuery)}" oninput="window.SR_LOSSTIME.setDetailQuery(this.value)" />
         ${
