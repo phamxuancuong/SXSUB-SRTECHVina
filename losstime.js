@@ -243,7 +243,12 @@
           state.syncStatus = "Đã lưu losstime-save.json";
           return true;
         }
-      } catch (_) {}
+        state.syncStatus = `Lỗi lưu server (${resp.status})`;
+        return false;
+      } catch (err) {
+        state.syncStatus = `Lỗi mạng khi lưu: ${err?.message || err}`;
+        return false;
+      }
     }
     state.syncStatus = "Đã lưu cục bộ";
     return false;
@@ -722,6 +727,7 @@
             ? `<button type="button" class="lt-chip" onclick="window.SR_LOSSTIME.clearTimeDrill()">Bỏ lọc thời gian (${escapeHtml(state.detailDateKey || state.detailWeekKey || state.detailMonthKey)})</button>`
             : ""
         }
+        <button type="button" class="lt-chip" onclick="window.SR_LOSSTIME.cleanAnomalies()">Lọc dòng bất thường (&gt;360p)</button>
         <span class="lt-meta">Lưu tại: losstime-save.json | Dòng: ${filtered.length} | Tổng Loss: ${totalMin} phút</span>
       </div>
       <div class="lt-table-wrap" id="lt_detail_table_box">
@@ -967,6 +973,20 @@
       state.detailWeekKey = "";
       state.detailMonthKey = "";
       state.detailDateKey = "";
+      renderView();
+    },
+    cleanAnomalies: async () => {
+      const bad = state.store.records.filter((r) => Number(r.minutes) > 360);
+      if (!bad.length) return;
+      const ok =
+        typeof confirm === "function"
+          ? confirm(`Xóa ${bad.length} dòng bất thường (>360 phút), gồm ${bad.map((x) => `${x.date} ${x.minutes}p`).join(", ")}?`)
+          : true;
+      if (!ok) return;
+
+      state.store.records = state.store.records.filter((r) => Number(r.minutes) <= 360);
+      state.store.updatedAt = new Date().toISOString();
+      await saveServerStore(state.store);
       renderView();
     },
     deleteRecordAt: async (index) => {
