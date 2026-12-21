@@ -159,11 +159,31 @@
     const processName = String(src.process || src.stage || src.cong_doan || "").trim();
     const startTime = normalizeTimeValue(src.startTime || src.start || src.bat_dau || "");
     const endTime = normalizeTimeValue(src.endTime || src.end || src.ket_thuc || "");
-    const rawMinutes = src.minutes ?? src.duration ?? src.so_phut ?? 0;
-    const minutes = calcDurationMinutes(startTime, endTime, rawMinutes);
+
+    const rawVal = src.minutes ?? src.duration ?? src.so_phut;
+    const hasRawMinutes = rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== "";
+    const parsedRaw = hasRawMinutes ? Math.max(0, Math.round(Number(rawVal) || 0)) : null;
+
+    const calcMin = calcDurationMinutes(startTime, endTime, parsedRaw ?? 0);
+    // Ưu tiên số phút có sẵn trong file/dữ liệu; chỉ tính lại khi thiếu số phút
+    const minutes = parsedRaw !== null ? parsedRaw : calcMin;
+    const timeMismatch =
+      parsedRaw !== null && startTime && endTime && Math.abs(calcMin - parsedRaw) > 5;
+
     const dept = String(src.dept || src.department || src.bo_phan || "").trim().toUpperCase();
     const reason = String(src.reason || src.nguyen_nhan || "").trim();
-    return { date, model, line, process: processName, startTime, endTime, minutes, dept, reason };
+    return {
+      date,
+      model,
+      line,
+      process: processName,
+      startTime,
+      endTime,
+      minutes,
+      dept,
+      reason,
+      timeMismatch
+    };
   }
 
   function normalizeStore(raw) {
@@ -745,14 +765,15 @@
                 ? filtered
                     .map((r) => {
                       const idx = state.store.records.indexOf(r);
-                      return `<tr>
+                      const isAnomaly = Number(r.minutes) > 360 || r.timeMismatch;
+                      return `<tr class="${isAnomaly ? "lt-row-anomaly" : ""}">
                         <td>${escapeHtml(r.date)}</td>
                         <td><strong>${escapeHtml(r.model)}</strong></td>
                         <td>${escapeHtml(r.line)}</td>
                         <td>${escapeHtml(r.process)}</td>
                         <td>${escapeHtml(r.startTime)}</td>
                         <td>${escapeHtml(r.endTime)}</td>
-                        <td class="lt-num">${r.minutes}</td>
+                        <td class="lt-num ${isAnomaly ? "lt-num-alert" : ""}">${r.minutes}</td>
                         <td class="lt-dept">${escapeHtml(r.dept)}</td>
                         <td>${escapeHtml(r.reason)}</td>
                         <td>${
@@ -1099,10 +1120,11 @@
       if (!parsed.length) return;
 
       const keyOf = (r) =>
-        `${r.date}|${r.model}|${r.line}|${r.process}|${r.startTime}|${r.endTime}|${r.dept}`;
+        `${r.date}|${r.model}|${r.line}|${r.process}|${r.startTime}|${r.endTime}|${r.dept}|${r.reason}`;
+      const validParsed = parsed.filter((r) => Number(r.minutes) <= 360);
       const merged = new Map();
       state.store.records.forEach((r) => merged.set(keyOf(r), r));
-      parsed.forEach((r) => merged.set(keyOf(r), r));
+      validParsed.forEach((r) => merged.set(keyOf(r), r));
       state.store.records = [...merged.values()].sort((a, b) =>
         `${a.date} ${a.startTime} ${a.model}`.localeCompare(`${b.date} ${b.startTime} ${b.model}`)
       );
