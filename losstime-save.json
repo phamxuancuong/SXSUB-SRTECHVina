@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T07:10:33.239Z",
+  "updatedAt": "2026-12-21T07:16:45.804Z",
   "records": [
     {
       "date": "2026-12-16",
@@ -128,171 +128,6 @@
       "model": "MD S958",
       "line": "MD 2",
       "process": "lvdt",
-      "startTime": "0.427083333333333",
-      "endTime": "0.447916666666667",
-      "minutes": 30,
-      "dept": "CƠ ĐIỆN",
-      "reason": "sdgsdg"
-    },
-    {
-      "date": "2026-12-15",
-      "model": "A186",
-      "line": "Line 2",
-      "process": "TEST ASSY",
-      "startTime": "0.138888888888889",
-      "endTime": "0.173611111111111",
-      "minutes": 50,
-      "dept": "IT",
-      "reason": "SDAGDH"
-    },
-    {
-      "date": "2026-12-15",
-      "model": "MD S956",
-      "line": "MD 3",
-      "process": "lvdt",
-      "startTime": "0.388888888888889",
-      "endTime": "0.402777777777778",
-      "minutes": 20,
-      "dept": "IT",
-      "reason": "DGFDG"
-    },
-    {
-      "date": "2026-12-16",
-      "model": "A576",
-      "line": "Line 7",
-      "process": "DMC",
-      "startTime": "08:00",
-      "endTime": "0.354166666666667",
-      "minutes": 30,
-      "dept": "EQM",
-      "reason": "Kẹt khuôn"
-    },
-    {
-      "date": "2026-12-16",
-      "model": "A576",
-      "line": "Line 7",
-      "process": "TEST ASSY",
-      "startTime": "0.375",
-      "endTime": "0.392361111111111",
-      "minutes": 25,
-      "dept": "IT",
-      "reason": "sdagbsdag"
-    },
-    {
-      "date": "2026-12-16",
-      "model": "MD S958",
-      "line": "MD 3",
-      "process": "lvdt",
-      "startTime": "08:00",
-      "endTime": "0.361805555555556",
-      "minutes": 41,
-      "dept": "EQM",
-      "reason": "gsng"
-    },
-    {
-      "date": "2026-12-17",
-      "model": "MD S956",
-      "line": "MD 2",
-      "process": "lvdt",
-      "startTime": "0.390277777777778",
-      "endTime": "0.418055555555556",
-      "minutes": 40,
-      "dept": "EQM",
-      "reason": "sdgsdg"
-    },
-    {
-      "date": "2026-12-17",
-      "model": "A186",
-      "line": "Line 1",
-      "process": "lắp pin",
-      "startTime": "0.416666666666667",
-      "endTime": "0.444444444444444",
-      "minutes": 40,
-      "dept": "EQM",
-      "reason": "gcc"
-    },
-    {
-      "date": "2026-12-17",
-      "model": "MD S958",
-      "line": "MD 3",
-      "process": "lvdt",
-      "startTime": "08:00",
-      "endTime": "0.34375",
-      "minutes": 15,
-      "dept": "EQM",
-      "reason": "eadg"
-    },
-    {
-      "date": "2026-12-18",
-      "model": "A576",
-      "line": "Line 7",
-      "process": "chức năng",
-      "startTime": "00:05",
-      "endTime": "0.509722222222222",
-      "minutes": 14,
-      "dept": "EQM",
-      "reason": "aggs"
-    },
-    {
-      "date": "2026-12-18",
-      "model": "A186",
-      "line": "Line 3",
-      "process": "lắp pin",
-      "startTime": "0.416666666666667",
-      "endTime": "0.441666666666667",
-      "minutes": 36,
-      "dept": "EQM",
-      "reason": "badgsd"
-    },
-    {
-      "date": "2026-12-18",
-      "model": "MD S958",
-      "line": "MD 3",
-      "process": "laser",
-      "startTime": "0.875",
-      "endTime": "0.890277777777778",
-      "minutes": 22,
-      "dept": "EQM",
-      "reason": "bdsg"
-    },
-    {
-      "date": "2026-12-18",
-      "model": "MD S956",
-      "line": "MD 2",
-      "process": "laser",
-      "startTime": "0.125",
-      "endTime": "0.135416666666667",
-      "minutes": 14,
-      "dept": "EQM",
-      "reason": "rags"
-    },
-    {
-      "date": "2026-12-18",
-      "model": "A576",
-      "line": "Line 7",
-      "process": "chức năng",
-      "startTime": "0.208333333333333",
-      "endTime": "0.260416666666667",
-      "minutes": 75,
-      "dept": "EQM",
-      "reason": "adgsd"
-    },
-    {
-      "date": "2026-12-18",
-      "model": "A576",
-      "line": "Line 7",
-      "process": "TEST ASSY",
-      "startTime": "0.395833333333333",
-      "endTime": "0.434027777777778",
-      "minutes": 55,
-      "dept": "IT",
-      "reason": "adgsd"
-    },
-    {
-      "date": "2026-12-15",
-      "model": "MD S958",
-      "line": "MD 2",
-      "process": "lvdt",
       "startTime": "10:15",
       "endTime": "10:45",
       "minutes": 30,
@@ -320,6 +155,17 @@
       "minutes": 20,
       "dept": "IT",
       "reason": "DGFDG"
+    },
+    {
+      "date": "2026-12-18",
+      "model": "A576",
+      "line": "Line 7",
+      "process": "chức năng",
+      "startTime": "00:05",
+      "endTime": "12:14",
+      "minutes": 729,
+      "dept": "EQM",
+      "reason": "aggs"
     },
     {
       "date": "2026-12-18",
