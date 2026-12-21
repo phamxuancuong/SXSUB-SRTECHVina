@@ -2056,6 +2056,9 @@ body.presentation-active table {
   font-size: 13px;
   background: #ffffff;
   color: #0f172a;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lt-meta,
