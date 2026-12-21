@@ -289,7 +289,8 @@
       if (!key) return { key: "", label: "", value: null, filterType: "", filterValue: "" };
       const total = weekTotals.get(key) || 0;
       const avg = Math.round(total / getWeekDivisor(key));
-      return { key, label: key, value: avg, filterType: "week", filterValue: key };
+      const shortLabel = key.replace(/^\d{4}-/, ""); // VD: 2026-W51 -> W51
+      return { key, label: shortLabel, value: avg, filterType: "week", filterValue: key };
     };
 
     const makeDayCard = (key) => {
@@ -379,23 +380,26 @@
           <span class="lt-chart-title">${escapeHtml(titleText)}</span>
           ${renderDownloadBtn(chartId, chartId)}
         </div>
-        <div class="lt-bars-grid">
+        <div class="lt-ranking-bars">
           ${items
             .map((item) => {
               if (item.value == null) {
                 return `
-                  <div class="lt-bar-col lt-bar-empty">
-                    <div class="lt-bar-track"><div class="lt-empty-vertical">Chưa có dữ liệu</div></div>
-                    <div class="lt-bar-lbl">-</div>
+                  <div class="lt-rbar-col is-empty">
+                    <div class="lt-rbar-val">-</div>
+                    <div class="lt-rbar-slot"><div class="lt-rbar-empty-line"></div></div>
+                    <div class="lt-rbar-lbl">Chưa có dữ liệu</div>
                   </div>
                 `;
               }
-              const pct = Math.max(6, Math.round((item.value / maxVal) * 100));
+              const pct = Math.max(10, Math.round((item.value / maxVal) * 100));
               return `
-                <div class="lt-bar-col" onclick="${onClickFnName}('${escapeHtml(item.filterType || item.key)}','${escapeHtml(item.filterValue || item.key)}')">
-                  <div class="lt-bar-val">${item.value}</div>
-                  <div class="lt-bar-track"><div class="lt-bar-fill" style="height:${pct}%"></div></div>
-                  <div class="lt-bar-lbl">${escapeHtml(item.label)}</div>
+                <div class="lt-rbar-col" onclick="${onClickFnName}('${escapeHtml(item.filterType || item.key)}','${escapeHtml(item.filterValue || item.key)}')">
+                  <div class="lt-rbar-val">${item.value}</div>
+                  <div class="lt-rbar-slot">
+                    <div class="lt-rbar-fill" style="height:${pct}%"></div>
+                  </div>
+                  <div class="lt-rbar-lbl">${escapeHtml(item.label)}</div>
                 </div>
               `;
             })
