@@ -514,9 +514,14 @@ function renderHubScreen() {
       <img src="SX sub.jpg" alt="SẢN XUẤT SUB Logo" class="hub-logo-img"
            onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='logo.jpg';}else if(!this.dataset.fb2){this.dataset.fb2='1';this.src='logo.png';}else{this.style.display='none';}" />
 
-      <div class="hub-sub-banner" onclick="openIntroSxSubPage()">
-        <div class="hub-sub-title">SẢN XUẤT SUB</div>
-        <div class="hub-sub-intro">Giới thiệu</div>
+      <div class="hub-sub-row">
+        <div class="hub-sub-banner hub-sub-intro-btn" onclick="openIntroSxSubPage()">
+          <div class="hub-sub-intro">Giới thiệu</div>
+        </div>
+
+        <div class="hub-sub-banner hub-sub-meeting-btn" onclick="openMeetingPage()">
+          <div class="hub-sub-intro">Meeting</div>
+        </div>
       </div>
 
       <div class="hub-cards-row">
@@ -569,6 +574,20 @@ function renderHubScreen() {
 function openDataSystemFromHub() {
   setDataNavVisible(true);
   switchTab("tab1");
+}
+
+function openMeetingPage() {
+  setDataNavVisible(false);
+  document.getElementById("appMain").innerHTML = `
+    <div class="new-page-card">
+      <div class="new-page-header">
+        <div class="new-page-heading">MEETING</div>
+        <button type="button" class="btn btn-cancel" onclick="renderHubScreen()">← Quay lại</button>
+      </div>
+      <div class="soon-title">Sắp ra mắt</div>
+      <div class="soon-desc">Khu vực Meeting đang được hoàn thiện.</div>
+    </div>
+  `;
 }
 
 function openLichLamViecFromOps() {
@@ -1017,6 +1036,7 @@ document.addEventListener("keydown", function(e) {
     "HỆ THỐNG VẬN HÀNH": "운영 시스템",
     "SẢN XUẤT SUB": "SUB 생산",
     "Giới thiệu": "소개",
+    "Meeting": "회의",
     "Cám ơn bạn đã quan tâm bộ phận Sản Xuất Sub": "SUB 생산 부서에 관심을 가져주셔서 감사합니다",
     "Các dữ liệu đang trong quá trình thiết kế hoàn thiện": "관련 자료는 현재 설계 및 마무리 작업 중입니다",
     "Chúng tôi sẽ sớm hoàn thiện và ra mắt sớm": "빠른 시일 내에 완료하여 선보이겠습니다",
