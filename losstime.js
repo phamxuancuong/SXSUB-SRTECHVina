@@ -670,18 +670,22 @@
 
   function getFilteredDetailRecords() {
     const q = state.detailQuery.trim().toLowerCase();
-    return state.store.records.filter((r) => {
-      if (state.detailDept && r.dept !== state.detailDept) return false;
-      if (state.detailModel && r.model !== state.detailModel) return false;
-      if (state.detailMonthKey && getMonthKeyForDate(r.date) !== state.detailMonthKey) return false;
-      if (state.detailWeekKey && getWeekKeyForDate(r.date) !== state.detailWeekKey) return false;
-      if (state.detailDateKey && r.date !== state.detailDateKey) return false;
-      if (q) {
-        const hay = `${r.date} ${r.model} ${r.line} ${r.process} ${r.dept} ${r.reason}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    return state.store.records
+      .filter((r) => {
+        if (state.detailDept && r.dept !== state.detailDept) return false;
+        if (state.detailModel && r.model !== state.detailModel) return false;
+        if (state.detailMonthKey && getMonthKeyForDate(r.date) !== state.detailMonthKey) return false;
+        if (state.detailWeekKey && getWeekKeyForDate(r.date) !== state.detailWeekKey) return false;
+        if (state.detailDateKey && r.date !== state.detailDateKey) return false;
+        if (q) {
+          const hay = `${r.date} ${r.model} ${r.line} ${r.process} ${r.dept} ${r.reason}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) =>
+        `${a.date} ${a.startTime} ${a.model}`.localeCompare(`${b.date} ${b.startTime} ${b.model}`)
+      );
   }
 
   function renderDetailHtml() {
@@ -1054,13 +1058,14 @@
 
       if (!parsed.length) return;
 
-      // Không dùng dept trong khóa nếu cùng sự kiện bị đổi bộ phận; giữ bản mới nhất
       const keyOf = (r) =>
-        `${r.date}|${r.model}|${r.line}|${r.process}|${r.startTime}|${r.endTime}`;
+        `${r.date}|${r.model}|${r.line}|${r.process}|${r.startTime}|${r.endTime}|${r.dept}`;
       const merged = new Map();
       state.store.records.forEach((r) => merged.set(keyOf(r), r));
       parsed.forEach((r) => merged.set(keyOf(r), r));
-      state.store.records = [...merged.values()];
+      state.store.records = [...merged.values()].sort((a, b) =>
+        `${a.date} ${a.startTime} ${a.model}`.localeCompare(`${b.date} ${b.startTime} ${b.model}`)
+      );
       state.store.updatedAt = new Date().toISOString();
 
       // Xóa bộ lọc cũ để thấy ngay ngày 15 & các bộ phận mới
