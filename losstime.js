@@ -371,26 +371,38 @@
     });
   }
 
-  function renderBarCardsHtml(items, cardPrefix, onClickFnName) {
+  function renderBarCardsHtml(items, chartId, onClickFnName, titleText = "") {
     const maxVal = Math.max(1, ...items.map((x) => (x.value == null ? 0 : x.value)));
-    return `<div class="lt-bars-grid">${items
-      .map((item, idx) => {
-        const boxId = `${cardPrefix}_${idx}`;
-        if (item.value == null) {
-          return `<div class="lt-bar-card lt-bar-empty" id="${boxId}">
-            ${renderDownloadBtn(boxId, `${cardPrefix}_${idx + 1}`)}
-            <div class="lt-empty-vertical">Chưa có dữ liệu</div>
-          </div>`;
-        }
-        const pct = Math.max(6, Math.round((item.value / maxVal) * 100));
-        return `<div class="lt-bar-card" id="${boxId}" onclick="${onClickFnName}('${escapeHtml(item.filterType || item.key)}','${escapeHtml(item.filterValue || item.key)}')">
-          ${renderDownloadBtn(boxId, `${cardPrefix}_${item.label || idx + 1}`)}
-          <div class="lt-bar-val">${item.value}</div>
-          <div class="lt-bar-track"><div class="lt-bar-fill" style="height:${pct}%"></div></div>
-          <div class="lt-bar-lbl">${escapeHtml(item.label)}</div>
-        </div>`;
-      })
-      .join("")}</div>`;
+    return `
+      <div class="lt-chart-card" id="${chartId}">
+        <div class="lt-chart-head">
+          <span class="lt-chart-title">${escapeHtml(titleText)}</span>
+          ${renderDownloadBtn(chartId, chartId)}
+        </div>
+        <div class="lt-bars-grid">
+          ${items
+            .map((item) => {
+              if (item.value == null) {
+                return `
+                  <div class="lt-bar-col lt-bar-empty">
+                    <div class="lt-bar-track"><div class="lt-empty-vertical">Chưa có dữ liệu</div></div>
+                    <div class="lt-bar-lbl">-</div>
+                  </div>
+                `;
+              }
+              const pct = Math.max(6, Math.round((item.value / maxVal) * 100));
+              return `
+                <div class="lt-bar-col" onclick="${onClickFnName}('${escapeHtml(item.filterType || item.key)}','${escapeHtml(item.filterValue || item.key)}')">
+                  <div class="lt-bar-val">${item.value}</div>
+                  <div class="lt-bar-track"><div class="lt-bar-fill" style="height:${pct}%"></div></div>
+                  <div class="lt-bar-lbl">${escapeHtml(item.label)}</div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      </div>
+    `;
   }
 
   function renderPieHtml(pieData, containerId, clickHandler) {
@@ -442,7 +454,7 @@
           </div>
           <span class="lt-hint">Click cột để mở bảng chi tiết tương ứng</span>
         </div>
-        ${renderBarCardsHtml(series, "lt_time_bar", "window.SR_LOSSTIME.drillFromTime")}
+        ${renderBarCardsHtml(series, "lt_time_bar", "window.SR_LOSSTIME.drillFromTime", "Biểu đồ Losstime theo thời gian")}
       `;
     } else if (state.overviewTab === "MODEL") {
       const pie = buildPieData("model", 5);
@@ -467,7 +479,7 @@
               <button type="button" class="lt-chip ${state.modelCompareMode === "WEEK" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setModelCompareMode('WEEK')">Tuần</button>
             </div>
           </div>
-          ${renderBarCardsHtml(cmpSeries, "lt_model_cmp", "window.SR_LOSSTIME.noop")}
+          ${renderBarCardsHtml(cmpSeries, "lt_model_cmp", "window.SR_LOSSTIME.noop", `So sánh Model: ${activeModel}`)}
         </div>
       `;
     } else {
@@ -493,7 +505,7 @@
               <button type="button" class="lt-chip ${state.deptCompareMode === "WEEK" ? "is-active" : ""}" onclick="window.SR_LOSSTIME.setDeptCompareMode('WEEK')">Tuần</button>
             </div>
           </div>
-          ${renderBarCardsHtml(cmpSeries, "lt_dept_cmp", "window.SR_LOSSTIME.noop")}
+          ${renderBarCardsHtml(cmpSeries, "lt_dept_cmp", "window.SR_LOSSTIME.noop", `So sánh Bộ phận: ${activeDept}`)}
         </div>
       `;
     }
@@ -648,7 +660,10 @@
   }
 
   function renderView() {
-    const host = document.getElementById("opsSystemView") || document.getElementById("app") || document.body;
+    const host =
+      document.getElementById("opsSystemView") ||
+      document.getElementById("appMain") ||
+      document.getElementById("app");
     if (!host) return;
 
     const opsBar = OPS_TABS.map(
