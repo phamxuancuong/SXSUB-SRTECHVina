@@ -515,13 +515,8 @@ function renderHubScreen() {
            onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='logo.jpg';}else if(!this.dataset.fb2){this.dataset.fb2='1';this.src='logo.png';}else{this.style.display='none';}" />
 
       <div class="hub-sub-row">
-        <div class="hub-sub-banner hub-sub-intro-btn" onclick="openIntroSxSubPage()">
-          <div class="hub-sub-intro">Giới thiệu</div>
-        </div>
-
-        <div class="hub-sub-banner hub-sub-meeting-btn" onclick="openMeetingPage()">
-          <div class="hub-sub-intro">Meeting</div>
-        </div>
+        <button type="button" class="hub-sub-pill hub-sub-intro-btn" onclick="openIntroSxSubPage()">Giới thiệu</button>
+        <button type="button" class="hub-sub-pill hub-sub-meeting-btn" onclick="openMeetingPage()">Meeting</button>
       </div>
 
       <div class="hub-cards-row">
