@@ -577,7 +577,7 @@
   }
 
   function renderPieHtml(pieData, containerId, clickHandler) {
-    const colors = ["#1e3a8a", "#2563eb", "#0ea5e9", "#14b8a6", "#f59e0b", "#94a3b8"];
+    const colors = ["#4ade80", "#fb923c", "#fca5a5", "#38bdf8", "#fde047", "#cbd5e1"];
     const total = pieData.total || 0;
     let acc = 0;
     const stops = pieData.slices.map((s, i) => {
