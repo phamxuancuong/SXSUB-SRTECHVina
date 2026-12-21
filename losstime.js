@@ -730,15 +730,16 @@
           <thead>
             <tr>
               <th>Ngày</th><th>Model</th><th>Line</th><th>Công đoạn</th>
-              <th>Bắt đầu</th><th>Kết thúc</th><th>Số phút</th><th>Bộ phận</th><th>Nguyên nhân</th>
+              <th>Bắt đầu</th><th>Kết thúc</th><th>Số phút</th><th>Bộ phận</th><th>Nguyên nhân</th><th>Xóa</th>
             </tr>
           </thead>
           <tbody>
             ${
               filtered.length
                 ? filtered
-                    .map(
-                      (r) => `<tr>
+                    .map((r) => {
+                      const idx = state.store.records.indexOf(r);
+                      return `<tr>
                         <td>${escapeHtml(r.date)}</td>
                         <td><strong>${escapeHtml(r.model)}</strong></td>
                         <td>${escapeHtml(r.line)}</td>
@@ -748,10 +749,15 @@
                         <td class="lt-num">${r.minutes}</td>
                         <td class="lt-dept">${escapeHtml(r.dept)}</td>
                         <td>${escapeHtml(r.reason)}</td>
-                      </tr>`
-                    )
+                        <td>${
+                          idx >= 0
+                            ? `<button type="button" class="lt-chip" onclick="window.SR_LOSSTIME.deleteRecordAt(${idx})">Xóa</button>`
+                            : ""
+                        }</td>
+                      </tr>`;
+                    })
                     .join("")
-                : `<tr><td colspan="9" class="lt-empty-row">Chưa có dữ liệu</td></tr>`
+                : `<tr><td colspan="10" class="lt-empty-row">Chưa có dữ liệu</td></tr>`
             }
           </tbody>
         </table>
@@ -961,6 +967,20 @@
       state.detailWeekKey = "";
       state.detailMonthKey = "";
       state.detailDateKey = "";
+      renderView();
+    },
+    deleteRecordAt: async (index) => {
+      if (index < 0 || index >= state.store.records.length) return;
+      const target = state.store.records[index];
+      const ok =
+        typeof confirm === "function"
+          ? confirm(`Xóa dòng ${target.date} | ${target.model} | ${target.minutes} phút?`)
+          : true;
+      if (!ok) return;
+
+      state.store.records.splice(index, 1);
+      state.store.updatedAt = new Date().toISOString();
+      await saveServerStore(state.store);
       renderView();
     },
     setDataMode: (m) => {
