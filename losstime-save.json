@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T08:28:20.341Z",
+  "updatedAt": "2026-12-21T08:29:02.169Z",
   "records": [
     {
       "date": "2026-12-15",
@@ -108,18 +108,6 @@
       "minutes": 40,
       "dept": "EQM",
       "reason": "gcc",
-      "timeMismatch": false
-    },
-    {
-      "date": "2026-12-18",
-      "model": "A576",
-      "line": "Line 7",
-      "process": "chức năng",
-      "startTime": "00:05",
-      "endTime": "12:14",
-      "minutes": 729,
-      "dept": "EQM",
-      "reason": "aggs",
       "timeMismatch": false
     },
     {
