@@ -65,13 +65,15 @@
     return s;
   }
 
-  function normalizeExcelTime(val) {
+  function normalizeTimeValue(val) {
     if (val === null || val === undefined || val === "") return "";
+
     if (val instanceof Date && !isNaN(val.getTime())) {
       const hh = String(val.getUTCHours()).padStart(2, "0");
       const mm = String(val.getUTCMinutes()).padStart(2, "0");
       return `${hh}:${mm}`;
     }
+
     if (typeof val === "number" && Number.isFinite(val)) {
       const frac = ((val % 1) + 1) % 1;
       const totalMin = Math.round(frac * 24 * 60) % (24 * 60);
@@ -79,9 +81,64 @@
       const mm = String(totalMin % 60).padStart(2, "0");
       return `${hh}:${mm}`;
     }
-    const s = String(val).trim();
-    if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(s)) return s.slice(0, 5);
-    return s;
+
+    let s = String(val).trim();
+    if (!s) return "";
+
+    // Hỗ trợ AM/PM hoặc SA/CH (tiếng Việt)
+    let meridiem = "";
+    const pmMatch = /\b(pm|p\.m\.|ch|chiều|toi|tối)\s*$/i.exec(s);
+    const amMatch = /\b(am|a\.m\.|sa|sáng)\s*$/i.exec(s);
+    if (pmMatch) {
+      meridiem = "PM";
+      s = s.slice(0, pmMatch.index).trim();
+    } else if (amMatch) {
+      meridiem = "AM";
+      s = s.slice(0, amMatch.index).trim();
+    }
+
+    // Chuẩn hóa các dạng: 8:00, 08:00:00, 8h30, 8h, 08.30
+    let hh = null;
+    let mm = null;
+    let m = /^(\d{1,2})\s*[:hH.]\s*(\d{1,2})(?:\s*[:mM.]\s*\d{1,2})?$/.exec(s);
+    if (m) {
+      hh = Number(m[1]);
+      mm = Number(m[2]);
+    } else if (/^(\d{1,2})\s*[hH]$/.test(s)) {
+      hh = Number(s.replace(/[^\d]/g, ""));
+      mm = 0;
+    } else if (/^\d{3,4}$/.test(s)) {
+      // Dạng 830 -> 08:30, 1405 -> 14:05
+      hh = Number(s.slice(0, -2));
+      mm = Number(s.slice(-2));
+    }
+
+    if (hh === null || mm === null || !Number.isFinite(hh) || !Number.isFinite(mm)) {
+      return s;
+    }
+
+    if (meridiem === "PM" && hh < 12) hh += 12;
+    if (meridiem === "AM" && hh === 12) hh = 0;
+
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return s;
+    return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  }
+
+  function timeToMinutes(hhmm) {
+    const m = /^(\d{2}):(\d{2})$/.exec(String(hhmm || "").trim());
+    if (!m) return null;
+    return Number(m[1]) * 60 + Number(m[2]);
+  }
+
+  function calcDurationMinutes(startTime, endTime, fallbackMinutes) {
+    const sMin = timeToMinutes(startTime);
+    const eMin = timeToMinutes(endTime);
+    if (sMin !== null && eMin !== null) {
+      let diff = eMin - sMin;
+      if (diff < 0) diff += 24 * 60; // Ca qua đêm
+      return diff;
+    }
+    return Math.max(0, Math.round(Number(fallbackMinutes) || 0));
   }
 
   function normalizeRecord(r) {
@@ -91,9 +148,10 @@
     const model = String(src.model || src.Model || "").trim();
     const line = String(src.line || src.Line || "").trim();
     const processName = String(src.process || src.stage || src.cong_doan || "").trim();
-    const startTime = normalizeExcelTime(src.startTime || src.start || src.bat_dau || "");
-    const endTime = normalizeExcelTime(src.endTime || src.end || src.ket_thuc || "");
-    const minutes = Math.max(0, Math.round(Number(src.minutes ?? src.duration ?? src.so_phut ?? 0) || 0));
+    const startTime = normalizeTimeValue(src.startTime || src.start || src.bat_dau || "");
+    const endTime = normalizeTimeValue(src.endTime || src.end || src.ket_thuc || "");
+    const rawMinutes = src.minutes ?? src.duration ?? src.so_phut ?? 0;
+    const minutes = calcDurationMinutes(startTime, endTime, rawMinutes);
     const dept = String(src.dept || src.department || src.bo_phan || "").trim().toUpperCase();
     const reason = String(src.reason || src.nguyen_nhan || "").trim();
     return { date, model, line, process: processName, startTime, endTime, minutes, dept, reason };
@@ -696,7 +754,8 @@
     const parsed = [];
     lines.forEach((line) => {
       const parts = line.split("|").map((p) => p.trim());
-      if (parts.length >= 7) {
+      if (parts.length >= 6) {
+        const hasExplicitMin = parts.length >= 7 && parts[6] !== "";
         parsed.push(
           normalizeRecord({
             date: parts[0],
@@ -705,7 +764,7 @@
             process: parts[3],
             startTime: parts[4],
             endTime: parts[5],
-            minutes: parts[6],
+            minutes: hasExplicitMin ? parts[6] : undefined,
             dept: parts[7] || "EQM",
             reason: parts.slice(8).join(" | ")
           })
