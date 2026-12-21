@@ -1942,7 +1942,7 @@ body.presentation-active table {
 
 .lt-bar-fill {
   width: 100%;
-  background: linear-gradient(180deg, #2563eb 0%, #1e3a8a 100%);
+  background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
   border-radius: 6px 6px 0 0;
 }
 
@@ -2306,7 +2306,7 @@ body.presentation-active table {
   max-width: 72px;
   min-height: 8px;
   border-radius: 6px 6px 0 0;
-  background: linear-gradient(180deg, #2563eb 0%, #1d3587 100%);
+  background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
   transition: height 0.25s ease;
 }
 
