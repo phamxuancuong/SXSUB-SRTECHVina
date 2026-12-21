@@ -2257,3 +2257,81 @@ body.presentation-active table {
 .lt-bar-col:hover {
   background: #f1f5f9;
 }
+
+.lt-ranking-bars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 18px;
+  height: 250px;
+  padding: 16px 18px 0 18px;
+  border-left: 2px solid #94a3b8;
+  border-bottom: 2px solid #94a3b8;
+}
+
+.lt-rbar-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  cursor: pointer;
+}
+
+.lt-rbar-col.is-empty {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.lt-rbar-val {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin-bottom: 6px;
+}
+
+.lt-rbar-slot {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.lt-rbar-fill {
+  width: 56%;
+  max-width: 72px;
+  min-height: 8px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #2563eb 0%, #1d3587 100%);
+  transition: height 0.25s ease;
+}
+
+.lt-rbar-col:hover:not(.is-empty) .lt-rbar-fill {
+  filter: brightness(1.1);
+}
+
+.lt-rbar-empty-line {
+  width: 48%;
+  height: 4px;
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+.lt-rbar-lbl {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) and (orientation: portrait) {
+  .lt-ranking-bars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    height: 210px;
+    padding: 12px 10px 0 10px;
+  }
+}
