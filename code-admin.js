@@ -587,8 +587,9 @@ async function handleSaveInput() {
     hasAnyEntry = true;
     const v = Number(targetSubSp);
     nextKpi.targets.weekly_targets.SUB[weekSubSp] = v;
-    nextKpi.targets.sub_week = v;
-    nextKpi.targets.latest_target_week = weekSubSp;
+    if (weekSubSp === `W${week}`) {
+      nextKpi.targets.sub_week = v;
+    }
     changedSummary.push(`Mục tiêu SUB ${weekSubSp}: ${v}`);
   }
 
