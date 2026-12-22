@@ -134,12 +134,12 @@ function renderTab3Input() {
               </td>
             </tr>
             <tr>
-              <td class="fw-bold text-left">Tiêu chuẩn QLSX (Tab OTHER)</td>
-              <td>Sơ đồ vận hành QLSX / Tiêu chuẩn / Hiện tại</td>
-              <td colspan="2" style="color:#64748b; font-size:13px; font-weight:600;">Chỉ nhập từ file Excel (Không nhập tay)</td>
+              <td class="fw-bold text-left">Hiệu suất Model (KPI SX SUB)</td>
+              <td>Hiệu suất Model (Wxx)</td>
+              <td colspan="2" style="color:#64748b; font-size:13px; font-weight:600;">Nạp từ file Excel 2026 New Hiệu suất xưởng SUB</td>
               <td>
-                <input type="file" id="file_tieu_chuan_qlsx" accept=".xlsx, .xls" style="display:none;" onchange="handleTieuChuanQlsxUpload(event)" />
-                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_tieu_chuan_qlsx').click()">Chọn file Tiêu chuẩn QLSX</button>
+                <input type="file" id="file_hieu_suat" accept=".xlsx, .xls" style="display:none;" onchange="handleHieuSuatExcelUpload(event)" />
+                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_hieu_suat').click()">Chọn file Hiệu suất</button>
               </td>
             </tr>
           </tbody>
@@ -194,6 +194,120 @@ function loadExistingValuesForDate() {
     const totVal = weeklyTargets.G_TOTAL?.[wTotEl.value];
     tTotEl.value = totVal !== undefined ? totVal : "";
   }
+}
+
+function parseHieuSuatWorkbook(workbook) {
+  const weeks = {};
+  const matchedSheets = (workbook.SheetNames || []).filter(n =>
+    /hiệu suất model/i.test(n)
+  );
+
+  for (const sheetName of matchedSheets) {
+    const ws = workbook.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
+    if (!rows || rows.length < 9) continue;
+
+    const weekMatch = sheetName.match(/(?:^|[\s(])(W\d+)(?:[\s)]|$)/i);
+    const weekCode = weekMatch ? weekMatch[1].toUpperCase() : sheetName.trim();
+
+    const rowStage = rows[5] || [];
+    const rowMetric = rows[6] || [];
+    const stages = [];
+
+    for (let c = 5; c < Math.max(rowStage.length, rowMetric.length); c++) {
+      const metric = String(rowMetric[c] ?? "").trim().toUpperCase();
+      if (metric === "OP" || metric === "UPH" || metric === "NEED") {
+        stages.push({
+          col: c,
+          metric,
+          stage: String(rowStage[c] ?? "").trim()
+        });
+      }
+    }
+
+    const items = [];
+    for (let r = 8; r < rows.length; r++) {
+      const row = rows[r] || [];
+      const model = String(row[1] ?? row[0] ?? "").trim();
+      if (!model) continue;
+
+      const stageValues = {};
+      for (const st of stages) {
+        const val = row[st.col];
+        if (val === null || val === undefined || val === "") continue;
+        if (!stageValues[st.stage]) stageValues[st.stage] = {};
+        stageValues[st.stage][st.metric] = val;
+      }
+      items.push({ model, stages: stageValues });
+    }
+
+    weeks[weekCode] = {
+      sheetName,
+      updatedAt: new Date().toISOString(),
+      items
+    };
+  }
+
+  return weeks;
+}
+
+function handleHieuSuatExcelUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!hasPerm("canImportNewExcel") && !hasPerm("canEditOldData")) {
+    showInputToast("Tài khoản của bạn chưa được cấp quyền nhập dữ liệu Excel.", "error");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: "array", cellDates: true });
+      const parsedWeeks = parseHieuSuatWorkbook(workbook);
+      const weekKeys = Object.keys(parsedWeeks);
+      if (weekKeys.length === 0) {
+        throw new Error("Không tìm thấy sheet 'Hiệu suất model' hợp lệ.");
+      }
+
+      const mergedWeeks = {
+        ...(HIEU_SUAT_DB?.weeks || {}),
+        ...parsedWeeks
+      };
+      const allWeekKeys = Object.keys(mergedWeeks).sort(
+        (a, b) => (parseInt(a.replace(/\D+/g, ""), 10) || 0) - (parseInt(b.replace(/\D+/g, ""), 10) || 0)
+      );
+      const nextHieuSuat = {
+        version: 1,
+        latestWeek: allWeekKeys[allWeekKeys.length - 1] || "",
+        weeks: mergedWeeks
+      };
+
+      HIEU_SUAT_DB = nextHieuSuat;
+      if (typeof HIEU_SUAT_STORAGE_KEY !== "undefined") {
+        localStorage.setItem(HIEU_SUAT_STORAGE_KEY, JSON.stringify(HIEU_SUAT_DB));
+      }
+      if (typeof syncHieuSuatToServer === "function") {
+        await syncHieuSuatToServer(HIEU_SUAT_DB);
+      }
+
+      appendDataHistoryLog(
+        "THÊM DỮ LIỆU",
+        `Import Excel [Hiệu suất Model] từ file ${file.name}`,
+        `Tuần: ${weekKeys.join(", ")}`
+      );
+
+      showInputToast(
+        `Đã đọc dữ liệu Hiệu suất (${weekKeys.join(", ")}) từ file ${file.name}.`,
+        "success"
+      );
+    } catch (err) {
+      showInputToast("Lỗi khi đọc file Hiệu suất Model: " + err.message, "error");
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsArrayBuffer(file);
 }
 
 function handleNhanLucExcelUpload(event) {
