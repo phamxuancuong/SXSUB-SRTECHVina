@@ -600,8 +600,34 @@ async function handleSaveInput() {
     nextKpi.targets.latest_target_week = weekTotalSp;
     changedSummary.push(`Mục tiêu G.TOTAL ${weekTotalSp}: ${v}`);
   }
-...
+
+  if (!hasAnyEntry) {
+    showInputToast("Vui lòng nhập ít nhất một cặp Plan/OK hoặc mục tiêu Sale theo tuần trước khi Lưu.", "error");
+    return;
+  }
+
+  try {
     const wasEditOld = isEditOldUnlocked;
+    await syncToServer("manual", nextDb, nextKpi, NHAN_LUC_DB);
+    isEditOldUnlocked = false;
+    const editNoticeEl = document.getElementById("editNotice");
+    if (editNoticeEl) editNoticeEl.textContent = "";
+    DB = nextDb;
+    KPI_DB = nextKpi;
+    localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
+    localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
+
+    appendDataHistoryLog(
+      wasEditOld ? "SỬA DỮ LIỆU" : "NHẬP TAY",
+      `Lưu dữ liệu ngày ${dateVal}${changedSummary.length ? " (" + changedSummary.join(", ") + ")" : ""}`,
+      `Tuần ${weekSubSp} / W${week}/${year}`
+    );
+
+    showInputToast(`Đã lưu dữ liệu ngày ${dateVal} thành công!`, "success");
+  } catch (err) {
+    showInputToast("Lỗi khi lưu dữ liệu: " + err.message, "error");
+  }
+}
     await syncToServer("manual", nextDb, nextKpi, NHAN_LUC_DB);
     isEditOldUnlocked = false;
     const editNoticeEl = document.getElementById("editNotice");
