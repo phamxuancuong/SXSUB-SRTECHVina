@@ -88,7 +88,7 @@ function renderTab3Input() {
   <td class="fw-bold text-left">Sale Per Son SUB</td>
   <td>SALE PERSON THEO ITEM FILE OK (SUB)</td>
   <td>
-    <select id="week_sub_sp" class="input-cell" style="width:110px; text-align:center;" ${canManual ? "" : "disabled"}>
+    <select id="week_sub_sp" class="input-cell" style="width:110px; text-align:center;" ${canManual ? "" : "disabled"} onchange="loadExistingValuesForDate()">
       <option value="W48">W48</option>
       <option value="W49" selected>W49</option>
       <option value="W50">W50</option>
@@ -108,7 +108,7 @@ function renderTab3Input() {
   <td class="fw-bold text-left">Sale Per Son SUB Total</td>
   <td>SALE PERSON THEO ITEM FILE OK (G.TOTAL)</td>
   <td>
-    <select id="week_total_sp" class="input-cell" style="width:110px; text-align:center;" ${canManual ? "" : "disabled"}>
+    <select id="week_total_sp" class="input-cell" style="width:110px; text-align:center;" ${canManual ? "" : "disabled"} onchange="loadExistingValuesForDate()">
       <option value="W48">W48</option>
       <option value="W49" selected>W49</option>
       <option value="W50">W50</option>
@@ -166,17 +166,33 @@ function showInputToast(msg, type = "success") {
 }
 
 function loadExistingValuesForDate() {
-  if (!isEditOldUnlocked) return;
   const dateVal = document.getElementById("inputDate")?.value;
   if (!dateVal) return;
 
-  ["ontime", "ckd_pcell", "ml_svc"].forEach(k => {
-    const found = (DB[k] || []).find(r => r.date === dateVal);
-    const pEl = document.getElementById(`plan_${k}`);
-    const oEl = document.getElementById(`ok_${k}`);
-    if (pEl) pEl.value = found ? found.plan : "";
-    if (oEl) oEl.value = found ? found.ok : "";
-  });
+  if (isEditOldUnlocked) {
+    ["ontime", "ckd_pcell", "ml_svc"].forEach(k => {
+      const found = (DB[k] || []).find(r => r.date === dateVal);
+      const pEl = document.getElementById(`plan_${k}`);
+      const oEl = document.getElementById(`ok_${k}`);
+      if (pEl) pEl.value = found ? found.plan : "";
+      if (oEl) oEl.value = found ? found.ok : "";
+    });
+  }
+
+  const weeklyTargets = KPI_DB?.targets?.weekly_targets || {};
+  const wSubEl = document.getElementById("week_sub_sp");
+  const tSubEl = document.getElementById("target_sub_sp");
+  const wTotEl = document.getElementById("week_total_sp");
+  const tTotEl = document.getElementById("target_total_sp");
+
+  if (wSubEl && tSubEl) {
+    const subVal = weeklyTargets.SUB?.[wSubEl.value];
+    tSubEl.value = subVal !== undefined ? subVal : "";
+  }
+  if (wTotEl && tTotEl) {
+    const totVal = weeklyTargets.G_TOTAL?.[wTotEl.value];
+    tTotEl.value = totVal !== undefined ? totVal : "";
+  }
 }
 
 function handleNhanLucExcelUpload(event) {
@@ -538,6 +554,24 @@ async function handleSaveInput() {
     }
   });
 
+  let baseDb = DB;
+  let baseKpi = KPI_DB || loadKpiFromStorageOrFallback();
+
+  if (isServerMode) {
+    try {
+      const latestResp = await fetch("/api/data", { headers: getAuthHeaders() });
+      if (latestResp.ok) {
+        const latestPayload = await latestResp.json();
+        if (latestPayload?.db) baseDb = latestPayload.db;
+        if (latestPayload?.kpi) baseKpi = latestPayload.kpi;
+      }
+    } catch (_) {}
+  }
+
+  const nextDb = JSON.parse(JSON.stringify(baseDb));
+  const nextKpi = JSON.parse(JSON.stringify(baseKpi));
+  nextKpi.sections = nextKpi.sections || {};
+
   const weekSubSp = document.getElementById("week_sub_sp")?.value || `W${week}`;
   const targetSubSp = document.getElementById("target_sub_sp")?.value;
   const weekTotalSp = document.getElementById("week_total_sp")?.value || `W${week}`;
@@ -548,11 +582,14 @@ async function handleSaveInput() {
   nextKpi.targets.weekly_targets.SUB = nextKpi.targets.weekly_targets.SUB || {};
   nextKpi.targets.weekly_targets.G_TOTAL = nextKpi.targets.weekly_targets.G_TOTAL || {};
 
+  const changedSummary = [];
+
   if (targetSubSp !== "" && !isNaN(Number(targetSubSp))) {
     hasAnyEntry = true;
     const v = Number(targetSubSp);
     nextKpi.targets.weekly_targets.SUB[weekSubSp] = v;
     nextKpi.targets.sub_week = v;
+    changedSummary.push(`Mục tiêu SUB ${weekSubSp}: ${v}`);
   }
 
   if (targetTotSp !== "" && !isNaN(Number(targetTotSp))) {
@@ -560,31 +597,11 @@ async function handleSaveInput() {
     const v = Number(targetTotSp);
     nextKpi.targets.weekly_targets.G_TOTAL[weekTotalSp] = v;
     nextKpi.targets.total_week = v;
-  }
-
-  const labelDay = dateVal.slice(5);
-  if (valSubSp !== "" && !isNaN(Number(valSubSp))) {
-    hasAnyEntry = true;
-    const spNum = Number(valSubSp);
-    const subList = nextKpi.sections.SUB || [];
-    const idx = subList.findIndex(x => x.colType === "day" && x.date === dateVal);
-    const rec = { colType: "day", year, month, week, date: dateVal, label: labelDay, salesPerson: spNum, labor: 0, qty: 0, st: 0, sales: 0 };
-    if (idx >= 0) subList[idx] = rec; else subList.push(rec);
-    nextKpi.sections.SUB = subList;
-  }
-
-  if (valTotSp !== "" && !isNaN(Number(valTotSp))) {
-    hasAnyEntry = true;
-    const spNum = Number(valTotSp);
-    const gtList = nextKpi.sections.G_TOTAL || [];
-    const idx = gtList.findIndex(x => x.colType === "day" && x.date === dateVal);
-    const rec = { colType: "day", year, month, week, date: dateVal, label: labelDay, salesPerson: spNum, labor: 0, qty: 0, st: 0, sales: 0 };
-    if (idx >= 0) gtList[idx] = rec; else gtList.push(rec);
-    nextKpi.sections.G_TOTAL = gtList;
+    changedSummary.push(`Mục tiêu G.TOTAL ${weekTotalSp}: ${v}`);
   }
 
   if (!hasAnyEntry) {
-    showInputToast("Vui lòng nhập ít nhất một cặp Plan/OK hoặc giá trị KPI trước khi Lưu.", "error");
+    showInputToast("Vui lòng nhập ít nhất một cặp Plan/OK hoặc mục tiêu Sale theo tuần trước khi Lưu.", "error");
     return;
   }
 
@@ -597,7 +614,7 @@ async function handleSaveInput() {
 
     appendDataHistoryLog(
       isEditOldUnlocked ? "SỬA DỮ LIỆU" : "NHẬP TAY",
-      `Lưu dữ liệu ngày ${dateVal}`,
+      `Lưu dữ liệu ngày ${dateVal}${changedSummary.length ? " (" + changedSummary.join(", ") + ")" : ""}`,
       `Tuần W${week}/${year}`
     );
 
