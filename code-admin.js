@@ -628,26 +628,6 @@ async function handleSaveInput() {
     showInputToast("Lỗi khi lưu dữ liệu: " + err.message, "error");
   }
 }
-    await syncToServer("manual", nextDb, nextKpi, NHAN_LUC_DB);
-    isEditOldUnlocked = false;
-    const editNoticeEl = document.getElementById("editNotice");
-    if (editNoticeEl) editNoticeEl.textContent = "";
-    DB = nextDb;
-    KPI_DB = nextKpi;
-    localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
-    localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
-
-    appendDataHistoryLog(
-      wasEditOld ? "SỬA DỮ LIỆU" : "NHẬP TAY",
-      `Lưu dữ liệu ngày ${dateVal}${changedSummary.length ? " (" + changedSummary.join(", ") + ")" : ""}`,
-      `Tuần ${weekSubSp} / W${week}/${year}`
-    );
-
-    showInputToast(`Đã lưu dữ liệu ngày ${dateVal} thành công!`, "success");
-  } catch (err) {
-    showInputToast("Lỗi khi lưu dữ liệu: " + err.message, "error");
-  }
-}
 
 function handleCancelInput() {
   ["ontime", "ckd_pcell", "ml_svc"].forEach(k => {
