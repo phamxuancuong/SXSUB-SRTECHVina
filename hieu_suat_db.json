@@ -1,0 +1,886 @@
+{
+  "version": 1,
+  "latestWeek": "W51",
+  "weeks": {
+    "W32": {
+      "sheetName": "Hiệu suất Model W32",
+      "updatedAt": "2026-12-22T13:07:50.742Z",
+      "items": [
+        {
+          "model": "Pre B6 5G",
+          "stages": {}
+        },
+        {
+          "model": "UB B6",
+          "stages": {}
+        },
+        {
+          "model": "Molding",
+          "stages": {}
+        },
+        {
+          "model": "Molding",
+          "stages": {}
+        },
+        {
+          "model": "BGL",
+          "stages": {}
+        },
+        {
+          "model": "REAR",
+          "stages": {}
+        },
+        {
+          "model": "ATN",
+          "stages": {}
+        },
+        {
+          "model": "Pcell",
+          "stages": {}
+        },
+        {
+          "model": "5G",
+          "stages": {}
+        }
+      ]
+    },
+    "W47": {
+      "sheetName": "Hiệu suất Model (W47)",
+      "updatedAt": "2026-12-22T13:07:50.747Z",
+      "items": [
+        {
+          "model": "Front A276",
+          "stages": {}
+        },
+        {
+          "model": "Front A165",
+          "stages": {}
+        },
+        {
+          "model": "Front A166",
+          "stages": {}
+        },
+        {
+          "model": "Front A175",
+          "stages": {}
+        },
+        {
+          "model": "Front A176",
+          "stages": {}
+        },
+        {
+          "model": "Front A185",
+          "stages": {}
+        },
+        {
+          "model": "Camera S948",
+          "stages": {}
+        },
+        {
+          "model": "Camera S937",
+          "stages": {}
+        },
+        {
+          "model": "Deco F741",
+          "stages": {}
+        },
+        {
+          "model": "Deco F766",
+          "stages": {}
+        },
+        {
+          "model": "Rear A165",
+          "stages": {}
+        },
+        {
+          "model": "Rear A175",
+          "stages": {}
+        },
+        {
+          "model": "Rear A185",
+          "stages": {}
+        },
+        {
+          "model": "Rear S721",
+          "stages": {}
+        },
+        {
+          "model": "Rear S937",
+          "stages": {}
+        },
+        {
+          "model": "Rear S938",
+          "stages": {}
+        },
+        {
+          "model": "Rear  S948",
+          "stages": {}
+        },
+        {
+          "model": "Rear M366",
+          "stages": {}
+        },
+        {
+          "model": "ATN S926",
+          "stages": {}
+        },
+        {
+          "model": "ATN S938",
+          "stages": {}
+        },
+        {
+          "model": "ATN S947",
+          "stages": {}
+        },
+        {
+          "model": "SPK S937",
+          "stages": {}
+        },
+        {
+          "model": "BATT A166",
+          "stages": {}
+        },
+        {
+          "model": "BATT S901",
+          "stages": {}
+        },
+        {
+          "model": "BATT G991",
+          "stages": {}
+        },
+        {
+          "model": "BATT S918",
+          "stages": {}
+        },
+        {
+          "model": "BATT S741",
+          "stages": {}
+        },
+        {
+          "model": "BATTS928",
+          "stages": {}
+        },
+        {
+          "model": "BATTS936",
+          "stages": {}
+        },
+        {
+          "model": "Batt S937",
+          "stages": {}
+        },
+        {
+          "model": "Batt S938",
+          "stages": {}
+        },
+        {
+          "model": "Batt S947",
+          "stages": {}
+        },
+        {
+          "model": "BattS948",
+          "stages": {}
+        },
+        {
+          "model": "BattS956",
+          "stages": {}
+        },
+        {
+          "model": "Molding S936",
+          "stages": {}
+        },
+        {
+          "model": "Molding S936",
+          "stages": {}
+        },
+        {
+          "model": "Molding S938",
+          "stages": {}
+        },
+        {
+          "model": "Molding S938",
+          "stages": {}
+        },
+        {
+          "model": "Molding S948",
+          "stages": {}
+        },
+        {
+          "model": "Molding S948",
+          "stages": {}
+        },
+        {
+          "model": "Molding S958",
+          "stages": {}
+        },
+        {
+          "model": "Molding UB F776",
+          "stages": {}
+        },
+        {
+          "model": "B6-F741 Pre Front",
+          "stages": {}
+        },
+        {
+          "model": "B8-F776 Pre front",
+          "stages": {}
+        },
+        {
+          "model": "B8-F776- UB",
+          "stages": {}
+        }
+      ]
+    },
+    "W48": {
+      "sheetName": "Hiệu suất Model (W48)",
+      "updatedAt": "2026-12-22T13:07:50.749Z",
+      "items": [
+        {
+          "model": "Front A276",
+          "stages": {}
+        },
+        {
+          "model": "Front A166",
+          "stages": {}
+        },
+        {
+          "model": "Front A175",
+          "stages": {}
+        },
+        {
+          "model": "Front A176",
+          "stages": {}
+        },
+        {
+          "model": "Front A185",
+          "stages": {}
+        },
+        {
+          "model": "Camera S948",
+          "stages": {}
+        },
+        {
+          "model": "Camera S937",
+          "stages": {}
+        },
+        {
+          "model": "Deco F741",
+          "stages": {}
+        },
+        {
+          "model": "Deco F766",
+          "stages": {}
+        },
+        {
+          "model": "Rear A165",
+          "stages": {}
+        },
+        {
+          "model": "Rear A175",
+          "stages": {}
+        },
+        {
+          "model": "Rear A185",
+          "stages": {}
+        },
+        {
+          "model": "Rear S721",
+          "stages": {}
+        },
+        {
+          "model": "Rear S937",
+          "stages": {}
+        },
+        {
+          "model": "Rear S938",
+          "stages": {}
+        },
+        {
+          "model": "Rear  S948",
+          "stages": {}
+        },
+        {
+          "model": "ATN S926",
+          "stages": {}
+        },
+        {
+          "model": "ATN S938",
+          "stages": {}
+        },
+        {
+          "model": "ATN S947",
+          "stages": {}
+        },
+        {
+          "model": "SPK S937",
+          "stages": {}
+        },
+        {
+          "model": "BATT A166",
+          "stages": {}
+        },
+        {
+          "model": "BATT S901",
+          "stages": {}
+        },
+        {
+          "model": "BATT G991",
+          "stages": {}
+        },
+        {
+          "model": "BATT S918",
+          "stages": {}
+        },
+        {
+          "model": "BATT S741",
+          "stages": {}
+        },
+        {
+          "model": "BATTS936",
+          "stages": {}
+        },
+        {
+          "model": "Batt S937",
+          "stages": {}
+        },
+        {
+          "model": "Batt S938",
+          "stages": {}
+        },
+        {
+          "model": "Batt S947",
+          "stages": {}
+        },
+        {
+          "model": "BattS948",
+          "stages": {}
+        },
+        {
+          "model": "BattS956",
+          "stages": {}
+        },
+        {
+          "model": "Molding PA2-S936",
+          "stages": {}
+        },
+        {
+          "model": "Molding PA3-S938",
+          "stages": {}
+        },
+        {
+          "model": "Molding M3-S948",
+          "stages": {}
+        },
+        {
+          "model": "Molding ON2-S956",
+          "stages": {}
+        },
+        {
+          "model": "Molding ON4-S958",
+          "stages": {}
+        },
+        {
+          "model": "B6-F741 Pre Front",
+          "stages": {}
+        },
+        {
+          "model": "B8-F776 Pre front",
+          "stages": {}
+        }
+      ]
+    },
+    "W49": {
+      "sheetName": "Hiệu suất Model (W49)",
+      "updatedAt": "2026-12-22T13:07:50.751Z",
+      "items": [
+        {
+          "model": "Front A276",
+          "stages": {}
+        },
+        {
+          "model": "Front A166",
+          "stages": {}
+        },
+        {
+          "model": "Front A175",
+          "stages": {}
+        },
+        {
+          "model": "Front A176",
+          "stages": {}
+        },
+        {
+          "model": "Front A185",
+          "stages": {}
+        },
+        {
+          "model": "Camera S948",
+          "stages": {}
+        },
+        {
+          "model": "Camera S937",
+          "stages": {}
+        },
+        {
+          "model": "Deco F741",
+          "stages": {}
+        },
+        {
+          "model": "Deco F766",
+          "stages": {}
+        },
+        {
+          "model": "Rear A165",
+          "stages": {}
+        },
+        {
+          "model": "Rear A175",
+          "stages": {}
+        },
+        {
+          "model": "Rear A185",
+          "stages": {}
+        },
+        {
+          "model": "Rear S721",
+          "stages": {}
+        },
+        {
+          "model": "Rear S937",
+          "stages": {}
+        },
+        {
+          "model": "Rear S938",
+          "stages": {}
+        },
+        {
+          "model": "Rear  S948",
+          "stages": {}
+        },
+        {
+          "model": "ATN S926",
+          "stages": {}
+        },
+        {
+          "model": "ATN S938",
+          "stages": {}
+        },
+        {
+          "model": "ATN S947",
+          "stages": {}
+        },
+        {
+          "model": "SPK S937",
+          "stages": {}
+        },
+        {
+          "model": "BATT A166",
+          "stages": {}
+        },
+        {
+          "model": "BATT S901",
+          "stages": {}
+        },
+        {
+          "model": "BATT G991",
+          "stages": {}
+        },
+        {
+          "model": "BATT S918",
+          "stages": {}
+        },
+        {
+          "model": "BATT S741",
+          "stages": {}
+        },
+        {
+          "model": "BATTS936",
+          "stages": {}
+        },
+        {
+          "model": "Batt S937",
+          "stages": {}
+        },
+        {
+          "model": "Batt S938",
+          "stages": {}
+        },
+        {
+          "model": "Batt S947",
+          "stages": {}
+        },
+        {
+          "model": "BattS948",
+          "stages": {}
+        },
+        {
+          "model": "BattS956",
+          "stages": {}
+        },
+        {
+          "model": "Molding PA2-S936",
+          "stages": {}
+        },
+        {
+          "model": "Molding PA3-S938",
+          "stages": {}
+        },
+        {
+          "model": "Molding M3-S948",
+          "stages": {}
+        },
+        {
+          "model": "Molding ON2-S956",
+          "stages": {}
+        },
+        {
+          "model": "Molding ON4-S958",
+          "stages": {}
+        },
+        {
+          "model": "B6-F741 Pre Front",
+          "stages": {}
+        },
+        {
+          "model": "B8-F776 Pre front",
+          "stages": {}
+        }
+      ]
+    },
+    "W50": {
+      "sheetName": "Hiệu suất Model (W50)",
+      "updatedAt": "2026-12-22T13:07:50.753Z",
+      "items": [
+        {
+          "model": "Front A276",
+          "stages": {}
+        },
+        {
+          "model": "Front A166",
+          "stages": {}
+        },
+        {
+          "model": "Front A175",
+          "stages": {}
+        },
+        {
+          "model": "Front A176",
+          "stages": {}
+        },
+        {
+          "model": "Front A185",
+          "stages": {}
+        },
+        {
+          "model": "Front A186",
+          "stages": {}
+        },
+        {
+          "model": "Camera S948",
+          "stages": {}
+        },
+        {
+          "model": "Camera S937",
+          "stages": {}
+        },
+        {
+          "model": "Deco F741",
+          "stages": {}
+        },
+        {
+          "model": "Deco F766",
+          "stages": {}
+        },
+        {
+          "model": "Rear A165",
+          "stages": {}
+        },
+        {
+          "model": "Rear A175",
+          "stages": {}
+        },
+        {
+          "model": "Rear A185",
+          "stages": {}
+        },
+        {
+          "model": "Rear S721",
+          "stages": {}
+        },
+        {
+          "model": "Rear S937",
+          "stages": {}
+        },
+        {
+          "model": "Rear S938",
+          "stages": {}
+        },
+        {
+          "model": "Rear  S948",
+          "stages": {}
+        },
+        {
+          "model": "ATN S956-5G",
+          "stages": {}
+        },
+        {
+          "model": "ATN S926",
+          "stages": {}
+        },
+        {
+          "model": "ATN S938",
+          "stages": {}
+        },
+        {
+          "model": "ATN S947",
+          "stages": {}
+        },
+        {
+          "model": "SPK S937",
+          "stages": {}
+        },
+        {
+          "model": "BATT A166",
+          "stages": {}
+        },
+        {
+          "model": "BATT S901",
+          "stages": {}
+        },
+        {
+          "model": "BATT G991",
+          "stages": {}
+        },
+        {
+          "model": "BATT S918",
+          "stages": {}
+        },
+        {
+          "model": "BATT S741",
+          "stages": {}
+        },
+        {
+          "model": "BATTS936",
+          "stages": {}
+        },
+        {
+          "model": "Batt S937",
+          "stages": {}
+        },
+        {
+          "model": "Batt S938",
+          "stages": {}
+        },
+        {
+          "model": "Batt S947",
+          "stages": {}
+        },
+        {
+          "model": "BattS948",
+          "stages": {}
+        },
+        {
+          "model": "BattS956",
+          "stages": {}
+        },
+        {
+          "model": "Molding PA2-S936",
+          "stages": {}
+        },
+        {
+          "model": "Molding PA3-S938",
+          "stages": {}
+        },
+        {
+          "model": "Molding M3-S948",
+          "stages": {}
+        },
+        {
+          "model": "Molding ON2-S956",
+          "stages": {}
+        },
+        {
+          "model": "Molding ON4-S958",
+          "stages": {}
+        },
+        {
+          "model": "B6-F741 Pre Front",
+          "stages": {}
+        },
+        {
+          "model": "B8-F776 Pre front",
+          "stages": {}
+        }
+      ]
+    },
+    "W51": {
+      "sheetName": "Hiệu suất Model (W51)",
+      "updatedAt": "2026-12-22T13:07:50.756Z",
+      "items": [
+        {
+          "model": "Front A276",
+          "stages": {}
+        },
+        {
+          "model": "Front A166",
+          "stages": {}
+        },
+        {
+          "model": "Front A175",
+          "stages": {}
+        },
+        {
+          "model": "Front A176",
+          "stages": {}
+        },
+        {
+          "model": "Front A185",
+          "stages": {}
+        },
+        {
+          "model": "Front A186",
+          "stages": {}
+        },
+        {
+          "model": "Camera S948",
+          "stages": {}
+        },
+        {
+          "model": "Camera S937",
+          "stages": {}
+        },
+        {
+          "model": "Deco F741",
+          "stages": {}
+        },
+        {
+          "model": "Deco F766",
+          "stages": {}
+        },
+        {
+          "model": "Rear A165",
+          "stages": {}
+        },
+        {
+          "model": "Rear A175",
+          "stages": {}
+        },
+        {
+          "model": "Rear A185",
+          "stages": {}
+        },
+        {
+          "model": "Rear S721",
+          "stages": {}
+        },
+        {
+          "model": "Rear S937",
+          "stages": {}
+        },
+        {
+          "model": "Rear S938",
+          "stages": {}
+        },
+        {
+          "model": "Rear  S948",
+          "stages": {}
+        },
+        {
+          "model": "ATN S956-5G",
+          "stages": {}
+        },
+        {
+          "model": "ATN S926",
+          "stages": {}
+        },
+        {
+          "model": "ATN S938",
+          "stages": {}
+        },
+        {
+          "model": "ATN S947",
+          "stages": {}
+        },
+        {
+          "model": "SPK S937",
+          "stages": {}
+        },
+        {
+          "model": "BATT A166",
+          "stages": {}
+        },
+        {
+          "model": "BATT S901",
+          "stages": {}
+        },
+        {
+          "model": "BATT G991",
+          "stages": {}
+        },
+        {
+          "model": "BATT S918",
+          "stages": {}
+        },
+        {
+          "model": "BATT S741",
+          "stages": {}
+        },
+        {
+          "model": "BATTS936",
+          "stages": {}
+        },
+        {
+          "model": "Batt S937",
+          "stages": {}
+        },
+        {
+          "model": "Batt S938",
+          "stages": {}
+        },
+        {
+          "model": "Batt S947",
+          "stages": {}
+        },
+        {
+          "model": "BattS948",
+          "stages": {}
+        },
+        {
+          "model": "BattS956",
+          "stages": {}
+        },
+        {
+          "model": "Molding PA2-S936",
+          "stages": {}
+        },
+        {
+          "model": "Molding PA3-S938",
+          "stages": {}
+        },
+        {
+          "model": "Molding M3-S948",
+          "stages": {}
+        },
+        {
+          "model": "Molding ON2-S956",
+          "stages": {}
+        },
+        {
+          "model": "Molding ON4-S958",
+          "stages": {}
+        },
+        {
+          "model": "Molding ON4-S958",
+          "stages": {}
+        },
+        {
+          "model": "B6-F741 Pre Front",
+          "stages": {}
+        },
+        {
+          "model": "B8-F776 Pre front",
+          "stages": {}
+        }
+      ]
+    }
+  }
+}
