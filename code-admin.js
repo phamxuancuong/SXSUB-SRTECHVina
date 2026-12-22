@@ -85,45 +85,45 @@ function renderTab3Input() {
               </td>
             </tr>
             <tr>
-  <td class="fw-bold text-left">Sale Per Son SUB</td>
-  <td>SALE PERSON THEO ITEM FILE OK (SUB)</td>
-  <td>
-    <select id="week_sub_sp" class="input-cell" style="width:110px; text-align:center;" ${canManual ? "" : "disabled"} onchange="loadExistingValuesForDate()">
-      <option value="W48">W48</option>
-      <option value="W49" selected>W49</option>
-      <option value="W50">W50</option>
-      <option value="W51">W51</option>
-      <option value="W52">W52</option>
-    </select>
-  </td>
-  <td>
-    <input type="number" step="0.01" id="target_sub_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Mục tiêu Sale..." />
-  </td>
-  <td>
-    <input type="file" id="file_sub_sp" accept=".xlsx, .xls" style="display:none;" onchange="handleKpiExcelUpload(event)" />
-    <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_sub_sp').click()">Chọn file Sale Per Son SUB</button>
-  </td>
-</tr>
-<tr>
-  <td class="fw-bold text-left">Sale Per Son SUB Total</td>
-  <td>SALE PERSON THEO ITEM FILE OK (G.TOTAL)</td>
-  <td>
-    <select id="week_total_sp" class="input-cell" style="width:110px; text-align:center;" ${canManual ? "" : "disabled"} onchange="loadExistingValuesForDate()">
-      <option value="W48">W48</option>
-      <option value="W49" selected>W49</option>
-      <option value="W50">W50</option>
-      <option value="W51">W51</option>
-      <option value="W52">W52</option>
-    </select>
-  </td>
-  <td>
-    <input type="number" step="0.01" id="target_total_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Mục tiêu Sale..." />
-  </td>
-  <td>
-    <input type="file" id="file_total_sp" accept=".xlsx, .xls" style="display:none;" onchange="handleKpiExcelUpload(event)" />
-    <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_total_sp').click()">Chọn file Sale Per Son Total</button>
-  </td>
-</tr>
+              <td class="fw-bold text-left">Sale Per Son SUB</td>
+              <td>SALE PERSON THEO ITEM FILE OK (SUB)</td>
+              <td>
+                <select id="week_sub_sp" class="input-cell" style="width:110px; text-align:center;" ${canManual ? "" : "disabled"} onchange="loadExistingValuesForDate()">
+                  <option value="W48">W48</option>
+                  <option value="W49" selected>W49</option>
+                  <option value="W50">W50</option>
+                  <option value="W51">W51</option>
+                  <option value="W52">W52</option>
+                </select>
+              </td>
+              <td>
+                <input type="number" step="0.01" id="target_sub_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Mục tiêu Sale..." />
+              </td>
+              <td>
+                <input type="file" id="file_sub_sp" accept=".xlsx, .xls" style="display:none;" onchange="handleKpiExcelUpload(event)" />
+                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_sub_sp').click()">Chọn file Sale Per Son SUB</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="fw-bold text-left">Sale Per Son SUB Total</td>
+              <td>SALE PERSON THEO ITEM FILE OK (G.TOTAL)</td>
+              <td>
+                <select id="week_total_sp" class="input-cell" style="width:110px; text-align:center;" ${canManual ? "" : "disabled"} onchange="loadExistingValuesForDate()">
+                  <option value="W48">W48</option>
+                  <option value="W49" selected>W49</option>
+                  <option value="W50">W50</option>
+                  <option value="W51">W51</option>
+                  <option value="W52">W52</option>
+                </select>
+              </td>
+              <td>
+                <input type="number" step="0.01" id="target_total_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Mục tiêu Sale..." />
+              </td>
+              <td>
+                <input type="file" id="file_total_sp" accept=".xlsx, .xls" style="display:none;" onchange="handleKpiExcelUpload(event)" />
+                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_total_sp').click()">Chọn file Sale Per Son Total</button>
+              </td>
+            </tr>
             <tr>
               <td class="fw-bold text-left">Nhân lực / Kế hoạch (BPSX & Sale per son)</td>
               <td>Dữ liệu (Tổng nhân lực, ST, Sale per son, Kế hoạch)</td>
@@ -202,20 +202,6 @@ function parseHieuSuatWorkbook(workbook) {
     /hiệu suất model/i.test(n)
   );
 
-  for (const sheetName of matchedSheets) {
-    const ws = workbook.Sheets[sheetName];
-    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
-    if (!rows || rows.length < 9) continue;
-
-    const weekMatch = sheetName.match(/(?:^|[\s(])(W\d+)(?:[\s)]|$)/i);
-    const weekCode = weekMatch ? weekMatch[1].toUpperCase() : sheetName.trim();
-
-    function parseHieuSuatWorkbook(workbook) {
-  const weeks = {};
-  const matchedSheets = (workbook.SheetNames || []).filter(n =>
-    /hiệu suất model/i.test(n)
-  );
-
   const normalizeMetric = (raw) => {
     const t = String(raw ?? "").trim().toUpperCase().replace(/\s+/g, "");
     if (!t) return "";
@@ -233,7 +219,6 @@ function parseHieuSuatWorkbook(workbook) {
     const weekMatch = sheetName.match(/(?:^|[\s(])(W\d+)(?:[\s)]|$)/i);
     const weekCode = weekMatch ? weekMatch[1].toUpperCase() : sheetName.trim();
 
-    // 1. Tìm hàng metric (OP / UPH / NEED) trong 15 dòng đầu
     let metricRowIdx = -1;
     let bestMetricHits = 0;
     const scanLimit = Math.min(rows.length, 15);
@@ -249,7 +234,6 @@ function parseHieuSuatWorkbook(workbook) {
       }
     }
 
-    // Fallback nếu không tìm thấy dòng metric riêng
     if (metricRowIdx === -1) metricRowIdx = 6;
     const stageRowIdx = metricRowIdx > 0 ? metricRowIdx - 1 : 0;
 
@@ -257,7 +241,6 @@ function parseHieuSuatWorkbook(workbook) {
     const rowStageRaw = rows[stageRowIdx] || [];
     const rowStagePrev = stageRowIdx > 0 ? (rows[stageRowIdx - 1] || []) : [];
 
-    // Fill-forward tên công đoạn theo chiều ngang (do merge cell trong Excel)
     const maxCols = Math.max(rowStageRaw.length, rowMetric.length, rowStagePrev.length);
     const filledStage = [];
     let curStage = "";
@@ -283,7 +266,6 @@ function parseHieuSuatWorkbook(workbook) {
       }
     }
 
-    // 2. Xác định cột Model và dòng bắt đầu dữ liệu
     let modelCol = 1;
     for (let r = 0; r < Math.min(rows.length, metricRowIdx + 1); r++) {
       const row = rows[r] || [];
@@ -300,32 +282,6 @@ function parseHieuSuatWorkbook(workbook) {
       const row = rows[r] || [];
       const model = String(row[modelCol] ?? row[1] ?? row[0] ?? "").trim();
       if (!model || /^(total|tổng|sum|grand total|model)$/i.test(model)) continue;
-
-      const stageValues = {};
-      for (const st of stages) {
-        const val = row[st.col];
-        if (val === null || val === undefined || val === "") continue;
-        if (!stageValues[st.stage]) stageValues[st.stage] = {};
-        stageValues[st.stage][st.metric] = val;
-      }
-      items.push({ model, stages: stageValues });
-    }
-
-    weeks[weekCode] = {
-      sheetName,
-      updatedAt: new Date().toISOString(),
-      items
-    };
-  }
-
-  return weeks;
-}
-
-    const items = [];
-    for (let r = 8; r < rows.length; r++) {
-      const row = rows[r] || [];
-      const model = String(row[1] ?? row[0] ?? "").trim();
-      if (!model) continue;
 
       const stageValues = {};
       for (const st of stages) {
@@ -843,6 +799,11 @@ async function handleSaveInput() {
     showInputToast(`Đã lưu dữ liệu ngày ${dateVal} thành công!`, "success");
   } catch (err) {
     showInputToast("Lỗi khi lưu dữ liệu: " + err.message, "error");
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = saveBtn.dataset.origText || "Lưu";
+    }
   }
 }
 
@@ -1032,5 +993,6 @@ async function saveUserPermissions(id) {
   if (resp.ok) renderTabAdmin();
 }
 
-
-if (window.SR_APP) { window.SR_APP.registerModule("dataInputAdmin", { renderInput: renderTab3Input, renderAdmin: renderTabAdmin }); }
+if (window.SR_APP) {
+  window.SR_APP.registerModule("dataInputAdmin", { renderInput: renderTab3Input, renderAdmin: renderTabAdmin });
+}
