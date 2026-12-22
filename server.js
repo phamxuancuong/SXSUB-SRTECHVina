@@ -584,10 +584,22 @@ function mergeManualDb(diskDb = {}, incomingDb = {}) {
 }
 
 function mergeManualKpi(diskKpi = {}, incomingKpi = {}) {
+  const diskTargets = diskKpi.targets || {};
+  const incTargets = incomingKpi.targets || {};
+  const diskWeekly = diskTargets.weekly_targets || {};
+  const incWeekly = incTargets.weekly_targets || {};
+
   const out = {
     version: diskKpi.version || incomingKpi.version || 1,
     sections: { ...(diskKpi.sections || {}) },
-    targets: { ...(diskKpi.targets || {}), ...(incomingKpi.targets || {}) }
+    targets: {
+      ...diskTargets,
+      ...incTargets,
+      weekly_targets: {
+        SUB: { ...(diskWeekly.SUB || {}), ...(incWeekly.SUB || {}) },
+        G_TOTAL: { ...(diskWeekly.G_TOTAL || {}), ...(incWeekly.G_TOTAL || {}) }
+      }
+    }
   };
 
   const incomingSections = incomingKpi.sections || {};
