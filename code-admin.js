@@ -149,6 +149,7 @@ function renderTab3Input() {
       <div id="saveFeedback" class="toast-msg"></div>
     </div>
   `;
+  loadExistingValuesForDate();
 }
 
 function showInputToast(msg, type = "success") {
@@ -587,6 +588,7 @@ async function handleSaveInput() {
     const v = Number(targetSubSp);
     nextKpi.targets.weekly_targets.SUB[weekSubSp] = v;
     nextKpi.targets.sub_week = v;
+    nextKpi.targets.latest_target_week = weekSubSp;
     changedSummary.push(`Mục tiêu SUB ${weekSubSp}: ${v}`);
   }
 
@@ -595,15 +597,11 @@ async function handleSaveInput() {
     const v = Number(targetTotSp);
     nextKpi.targets.weekly_targets.G_TOTAL[weekTotalSp] = v;
     nextKpi.targets.total_week = v;
+    nextKpi.targets.latest_target_week = weekTotalSp;
     changedSummary.push(`Mục tiêu G.TOTAL ${weekTotalSp}: ${v}`);
   }
-
-  if (!hasAnyEntry) {
-    showInputToast("Vui lòng nhập ít nhất một cặp Plan/OK hoặc mục tiêu Sale theo tuần trước khi Lưu.", "error");
-    return;
-  }
-
-  try {
+...
+    const wasEditOld = isEditOldUnlocked;
     await syncToServer("manual", nextDb, nextKpi, NHAN_LUC_DB);
     isEditOldUnlocked = false;
     const editNoticeEl = document.getElementById("editNotice");
@@ -614,9 +612,9 @@ async function handleSaveInput() {
     localStorage.setItem("SR_SUB_KPI_DB", JSON.stringify(KPI_DB));
 
     appendDataHistoryLog(
-      isEditOldUnlocked ? "SỬA DỮ LIỆU" : "NHẬP TAY",
+      wasEditOld ? "SỬA DỮ LIỆU" : "NHẬP TAY",
       `Lưu dữ liệu ngày ${dateVal}${changedSummary.length ? " (" + changedSummary.join(", ") + ")" : ""}`,
-      `Tuần W${week}/${year}`
+      `Tuần ${weekSubSp} / W${week}/${year}`
     );
 
     showInputToast(`Đã lưu dữ liệu ngày ${dateVal} thành công!`, "success");
