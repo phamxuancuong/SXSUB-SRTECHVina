@@ -2,7 +2,7 @@
    TAB 3: NHẬP DỮ LIỆU & IMPORT EXCEL TỔNG / TỪNG MỤC / KPI / NHÂN LỰC
    ========================================================================= */
 function renderTab3Input() {
-  if (isViewOnlyMode()) {
+  if (!CURRENT_USER) {
     openAuthModal("login");
     return;
   }
