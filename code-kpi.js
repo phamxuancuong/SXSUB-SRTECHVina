@@ -297,9 +297,14 @@ function renderTab2KPI() {
   const subStats = getKpiPeriodStats(KPI_DB.sections?.SUB || [], latestYear, latestWeek);
   const totalStats = getKpiPeriodStats(KPI_DB.sections?.G_TOTAL || [], latestYear, latestWeek);
 
+  const targetWeekNum = Number(
+    String(KPI_DB?.targets?.latest_target_week || `W${latestWeek}`).replace(/^W/i, "")
+  ) || latestWeek;
+  const targetWeekKey = `W${targetWeekNum}`;
   const latestWeekKey = `W${latestWeek}`;
-  const subTarget = getKpiWeeklyTarget("SUB", latestWeekKey, 28);
-  const totalTarget = getKpiWeeklyTarget("G_TOTAL", latestWeekKey, 30);
+
+  const subTarget = getKpiWeeklyTarget("SUB", targetWeekKey, getKpiWeeklyTarget("SUB", latestWeekKey, 28));
+  const totalTarget = getKpiWeeklyTarget("G_TOTAL", targetWeekKey, getKpiWeeklyTarget("G_TOTAL", latestWeekKey, 30));
 
   const nextWeekTargetNum = Number(nextWeekTargetText) || 0;
 
@@ -362,7 +367,7 @@ function renderTab2KPI() {
           <thead>
             <tr>
               <th>Hạng mục</th>
-              <th>Mục tiêu (${latestWeekKey})</th>
+              <th>Mục tiêu (${targetWeekKey})</th>
               <th>Kết quả W${latestWeek}</th>
               <th>Tỷ lệ Đạt W${latestWeek}</th>
               <th>MỤC TIÊU W${nextWeek}</th>
