@@ -529,8 +529,23 @@ async function handleSaveInput() {
   const dowNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const dow = dowNames[dt.getDay()];
 
-  const nextDb = JSON.parse(JSON.stringify(DB));
-  const nextKpi = KPI_DB ? JSON.parse(JSON.stringify(KPI_DB)) : loadKpiFromStorageOrFallback();
+  let baseDb = DB;
+  let baseKpi = KPI_DB || loadKpiFromStorageOrFallback();
+
+  if (isServerMode) {
+    try {
+      const latestResp = await fetch("/api/data", { headers: getAuthHeaders() });
+      if (latestResp.ok) {
+        const latestPayload = await latestResp.json();
+        if (latestPayload?.db) baseDb = latestPayload.db;
+        if (latestPayload?.kpi) baseKpi = latestPayload.kpi;
+      }
+    } catch (_) {}
+  }
+
+  const nextDb = JSON.parse(JSON.stringify(baseDb));
+  const nextKpi = JSON.parse(JSON.stringify(baseKpi));
+  nextKpi.sections = nextKpi.sections || {};
 
   let hasAnyEntry = false;
   ["ontime", "ckd_pcell", "ml_svc"].forEach(catKey => {
@@ -553,23 +568,6 @@ async function handleSaveInput() {
       nextDb[catKey] = list;
     }
   });
-
-  let baseDb = DB;
-  let baseKpi = KPI_DB || loadKpiFromStorageOrFallback();
-
-  if (isServerMode) {
-    try {
-      const latestResp = await fetch("/api/data", { headers: getAuthHeaders() });
-      if (latestResp.ok) {
-        const latestPayload = await latestResp.json();
-        if (latestPayload?.db) baseDb = latestPayload.db;
-        if (latestPayload?.kpi) baseKpi = latestPayload.kpi;
-      }
-    } catch (_) {}
-  }
-
-  const nextDb = JSON.parse(JSON.stringify(baseDb));
-  const nextKpi = JSON.parse(JSON.stringify(baseKpi));
   nextKpi.sections = nextKpi.sections || {};
 
   const weekSubSp = document.getElementById("week_sub_sp")?.value || `W${week}`;
@@ -606,7 +604,10 @@ async function handleSaveInput() {
   }
 
   try {
-    await syncToServer(isEditOldUnlocked ? "edit" : "manual", nextDb, nextKpi, NHAN_LUC_DB);
+    await syncToServer("manual", nextDb, nextKpi, NHAN_LUC_DB);
+    isEditOldUnlocked = false;
+    const editNoticeEl = document.getElementById("editNotice");
+    if (editNoticeEl) editNoticeEl.textContent = "";
     DB = nextDb;
     KPI_DB = nextKpi;
     localStorage.setItem("SR_SUB_OFFLINE_DB", JSON.stringify(DB));
