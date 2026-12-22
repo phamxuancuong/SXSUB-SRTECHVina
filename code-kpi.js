@@ -349,7 +349,11 @@ function renderTab2KPI() {
     </tr>
     <tr>
       <td class="fw-bold text-left">Hiệu suất Model</td>
-      <td colspan="6" class="fw-bold" style="color:#0284c7;">Sớm ra mắt</td>
+      <td colspan="6" class="cell-link val-blue" onclick="openHieuSuatModelView()">
+        ${(HIEU_SUAT_DB && HIEU_SUAT_DB.latestWeek)
+          ? `Xem bảng hiệu suất (${HIEU_SUAT_DB.latestWeek})`
+          : "Chưa có dữ liệu Excel - Nhấn để xem / nạp"}
+      </td>
     </tr>
   `;
 
@@ -762,6 +766,115 @@ function renderKpiStatsTable(state) {
               <td class="fw-bold text-left">SALES PERSON</td>
               ${spCols}
             </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function getHieuSuatDbSafe() {
+  if (typeof HIEU_SUAT_DB !== "undefined" && HIEU_SUAT_DB && typeof HIEU_SUAT_DB === "object") {
+    return HIEU_SUAT_DB;
+  }
+  if (
+    typeof HIEU_SUAT_STORAGE_KEY !== "undefined" &&
+    typeof loadJsonFromLocalStorage === "function"
+  ) {
+    return loadJsonFromLocalStorage(HIEU_SUAT_STORAGE_KEY, { latestWeek: "", weeks: {} });
+  }
+  return { latestWeek: "", weeks: {} };
+}
+
+function openHieuSuatModelView(weekCode = "") {
+  const db = getHieuSuatDbSafe();
+  const weeks = db.weeks || {};
+  const keys = Object.keys(weeks).sort(
+    (a, b) => (parseInt(a.replace(/\D+/g, ""), 10) || 0) - (parseInt(b.replace(/\D+/g, ""), 10) || 0)
+  );
+  const activeWeek =
+    weekCode && weeks[weekCode]
+      ? weekCode
+      : (db.latestWeek && weeks[db.latestWeek] ? db.latestWeek : (keys[keys.length - 1] || ""));
+
+  pushView(renderHieuSuatModelView, { weekCode: activeWeek, selectedIdx: null });
+}
+
+function renderHieuSuatModelView(state = {}) {
+  const db = getHieuSuatDbSafe();
+  const weeks = db.weeks || {};
+  const weekKeys = Object.keys(weeks).sort(
+    (a, b) => (parseInt(a.replace(/\D+/g, ""), 10) || 0) - (parseInt(b.replace(/\D+/g, ""), 10) || 0)
+  );
+
+  const activeWeek =
+    state.weekCode && weeks[state.weekCode]
+      ? state.weekCode
+      : (db.latestWeek && weeks[db.latestWeek] ? db.latestWeek : (weekKeys[weekKeys.length - 1] || ""));
+
+  const weekData = weeks[activeWeek];
+  const items = Array.isArray(weekData?.items) ? weekData.items : [];
+
+  const stageNames = [];
+  const stageSet = new Set();
+  items.forEach(it => {
+    Object.keys(it.stages || {}).forEach(st => {
+      if (!stageSet.has(st)) {
+        stageSet.add(st);
+        stageNames.push(st);
+      }
+    });
+  });
+
+  const tabsHtml = weekKeys.length
+    ? weekKeys.map(wk => {
+        const active = wk === activeWeek;
+        return `<button type="button" class="btn ${active ? "btn-ok" : ""}" onclick="openHieuSuatModelView('${wk}')">${wk}</button>`;
+      }).join("")
+    : `<span style="color:#64748b; font-size:13px;">Chưa có tuần dữ liệu nào.</span>`;
+
+  const thStages = stageNames.map(st => `<th>${st} (OP / UPH / NEED)</th>`).join("");
+  const tbodyHtml = items.length
+    ? items.map((it, idx) => {
+        const tds = stageNames.map(st => {
+          const v = (it.stages && it.stages[st]) || {};
+          const op = v.OP ?? "-";
+          const uph = v.UPH ?? "-";
+          const need = v.NEED ?? "-";
+          return `<td>${op} / ${uph} / ${need}</td>`;
+        }).join("");
+        const isSel = state.selectedIdx === idx;
+        return `
+          <tr style="${isSel ? "background:#eff6ff;" : "cursor:pointer;"}" onclick="pushView(renderHieuSuatModelView, { weekCode: '${activeWeek}', selectedIdx: ${idx} })">
+            <td class="fw-bold text-left">${it.model || ""}</td>
+            ${tds}
+          </tr>
+        `;
+      }).join("")
+    : `<tr><td colspan="${1 + stageNames.length}" style="padding:16px; color:#64748b;">Chưa có dữ liệu Hiệu suất Model. Hãy import file Excel ở tab Nhập dữ liệu.</td></tr>`;
+
+  document.getElementById("appMain").innerHTML = `
+    <div class="view-container">
+      <div class="view-header">
+        <div class="view-title">HIỆU SUẤT MODEL ${activeWeek ? `(${activeWeek})` : ""}</div>
+        <button class="btn btn-ok" onclick="popView()">OK</button>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
+        <span style="font-weight:700; color:#334155;">Chọn tuần:</span>
+        ${tabsHtml}
+      </div>
+
+      <div class="table-wrap">
+        <table class="po-detail-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              ${thStages}
+            </tr>
+          </thead>
+          <tbody>
+            ${tbodyHtml}
           </tbody>
         </table>
       </div>
