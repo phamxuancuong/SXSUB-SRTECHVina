@@ -244,69 +244,14 @@ function renderTab2KPI() {
   }
 
   const nextWeek = latestWeek + 1;
-  const nextWeekTargetText = (KPI_DB.targets && KPI_DB.targets.next_week_target) ? KPI_DB.targets.next_week_target : "30";
-
-  const topCategories = [
-    { key: "ontime", label: "Ontime", targetText: "100%" },
-    { key: "ckd_pcell", label: "ML CKD, Pcell", targetText: "100%" },
-    { key: "ml_svc", label: "ML SVC", targetText: "100%" }
-  ];
-
-  const topRowsHtml = topCategories.map(cat => {
-    const valid = getValidRecords(cat.key);
-    const weekRows = valid.filter(r => r.year === latestYear && r.week === latestWeek);
-    const yearRows = valid.filter(r => r.year === latestYear);
-
-    const wPlan = weekRows.reduce((s, r) => s + (r.plan || 0), 0);
-    const wOk = weekRows.reduce((s, r) => s + (r.ok || 0), 0);
-    const wRate = wPlan > 0 ? wOk / wPlan : 0;
-
-    const yPlan = yearRows.reduce((s, r) => s + (r.plan || 0), 0);
-    const yOk = yearRows.reduce((s, r) => s + (r.ok || 0), 0);
-    const yRate = yPlan > 0 ? yOk / yPlan : 0;
-
-    const targetVal = parseFloat(cat.targetText) / 100 || 1;
-    const nextTargetVal = parseFloat(cat.targetText) / 100 || 1;
-
-    const wDelta = targetVal > 0 ? (wRate - targetVal) / targetVal : null;
-    const nextDelta = wRate > 0 ? (nextTargetVal - wRate) / wRate : null;
-
-    const wDeltaInfo = formatDeltaPct(wDelta);
-    const nextDeltaInfo = formatDeltaPct(nextDelta);
-
-    const wCls = getRateClass(wRate);
-    const yCls = getRateClass(yRate);
-
-    return `
-      <tr>
-        <td class="fw-bold text-left">${cat.label}</td>
-        <td class="fw-bold">${cat.targetText}</td>
-        <td class="cell-link ${wCls}" onclick="openCategoryChart('${cat.key}', '${cat.label}', 'overview')">
-          ${formatPct(wRate)}
-        </td>
-        <td class="fw-bold" style="color:${wDeltaInfo.color};">${wDeltaInfo.text}</td>
-        <td class="fw-bold">${cat.targetText}</td>
-        <td class="fw-bold" style="color:${nextDeltaInfo.color};">${nextDeltaInfo.text}</td>
-        <td class="cell-link ${yCls}" onclick="openCategoryChart('${cat.key}', '${cat.label}', 'overview')">
-          ${formatPct(yRate)}
-        </td>
-      </tr>
-    `;
-  }).join("");
-
-  const subStats = getKpiPeriodStats(KPI_DB.sections?.SUB || [], latestYear, latestWeek);
-  const totalStats = getKpiPeriodStats(KPI_DB.sections?.G_TOTAL || [], latestYear, latestWeek);
-
-  const targetWeekNum = Number(
-    String(KPI_DB?.targets?.latest_target_week || `W${latestWeek}`).replace(/^W/i, "")
-  ) || latestWeek;
-  const targetWeekKey = `W${targetWeekNum}`;
   const latestWeekKey = `W${latestWeek}`;
+  const nextWeekKey = `W${nextWeek}`;
 
-  const subTarget = getKpiWeeklyTarget("SUB", targetWeekKey, getKpiWeeklyTarget("SUB", latestWeekKey, 28));
-  const totalTarget = getKpiWeeklyTarget("G_TOTAL", targetWeekKey, getKpiWeeklyTarget("G_TOTAL", latestWeekKey, 30));
+  const subTarget = getKpiWeeklyTarget("SUB", latestWeekKey, 28);
+  const totalTarget = getKpiWeeklyTarget("G_TOTAL", latestWeekKey, 30);
 
-  const nextWeekTargetNum = Number(nextWeekTargetText) || 0;
+  const subNextTarget = getKpiWeeklyTarget("SUB", nextWeekKey, Number(KPI_DB?.targets?.next_week_target) || 30);
+  const totalNextTarget = getKpiWeeklyTarget("G_TOTAL", nextWeekKey, Number(KPI_DB?.targets?.next_week_target) || 30);
 
   const subWDelta = (subStats.wAvg > 0 && subTarget > 0) ? ((subStats.wAvg - subTarget) / subTarget) : null;
   const subNextDelta = (subStats.wAvg > 0 && nextWeekTargetNum > 0) ? ((nextWeekTargetNum - subStats.wAvg) / subStats.wAvg) : null;
