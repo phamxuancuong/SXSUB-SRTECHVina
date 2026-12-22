@@ -606,6 +606,12 @@ async function handleSaveInput() {
     return;
   }
 
+  const saveBtn = document.querySelector(".btn-save");
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.dataset.origText = saveBtn.textContent;
+    saveBtn.textContent = "Đang lưu...";
+  }
   try {
     const wasEditOld = isEditOldUnlocked;
     await syncToServer("manual", nextDb, nextKpi, NHAN_LUC_DB);
