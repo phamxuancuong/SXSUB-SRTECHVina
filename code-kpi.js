@@ -247,17 +247,68 @@ function renderTab2KPI() {
   const latestWeekKey = `W${latestWeek}`;
   const nextWeekKey = `W${nextWeek}`;
 
+  const topCategories = [
+    { key: "ontime", label: "Ontime", targetText: "100%" },
+    { key: "ckd_pcell", label: "ML CKD, Pcell", targetText: "100%" },
+    { key: "ml_svc", label: "ML SVC", targetText: "100%" }
+  ];
+
+  const topRowsHtml = topCategories.map(cat => {
+    const valid = getValidRecords(cat.key);
+    const weekRows = valid.filter(r => r.year === latestYear && r.week === latestWeek);
+    const yearRows = valid.filter(r => r.year === latestYear);
+
+    const wPlan = weekRows.reduce((s, r) => s + (r.plan || 0), 0);
+    const wOk = weekRows.reduce((s, r) => s + (r.ok || 0), 0);
+    const wRate = wPlan > 0 ? wOk / wPlan : 0;
+
+    const yPlan = yearRows.reduce((s, r) => s + (r.plan || 0), 0);
+    const yOk = yearRows.reduce((s, r) => s + (r.ok || 0), 0);
+    const yRate = yPlan > 0 ? yOk / yPlan : 0;
+
+    const targetVal = parseFloat(cat.targetText) / 100 || 1;
+    const nextTargetVal = parseFloat(cat.targetText) / 100 || 1;
+
+    const wDelta = targetVal > 0 ? (wRate - targetVal) / targetVal : null;
+    const nextDelta = wRate > 0 ? (nextTargetVal - wRate) / wRate : null;
+
+    const wDeltaInfo = formatDeltaPct(wDelta);
+    const nextDeltaInfo = formatDeltaPct(nextDelta);
+
+    const wCls = getRateClass(wRate);
+    const yCls = getRateClass(yRate);
+
+    return `
+      <tr>
+        <td class="fw-bold text-left">${cat.label}</td>
+        <td class="fw-bold">${cat.targetText}</td>
+        <td class="cell-link ${wCls}" onclick="openCategoryChart('${cat.key}', '${cat.label}', 'overview')">
+          ${formatPct(wRate)}
+        </td>
+        <td class="fw-bold" style="color:${wDeltaInfo.color};">${wDeltaInfo.text}</td>
+        <td class="fw-bold">${cat.targetText}</td>
+        <td class="fw-bold" style="color:${nextDeltaInfo.color};">${nextDeltaInfo.text}</td>
+        <td class="cell-link ${yCls}" onclick="openCategoryChart('${cat.key}', '${cat.label}', 'overview')">
+          ${formatPct(yRate)}
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  const subStats = getKpiPeriodStats(KPI_DB.sections?.SUB || [], latestYear, latestWeek);
+  const totalStats = getKpiPeriodStats(KPI_DB.sections?.G_TOTAL || [], latestYear, latestWeek);
+
+  const fallbackNextTarget = Number(KPI_DB?.targets?.next_week_target) || 30;
   const subTarget = getKpiWeeklyTarget("SUB", latestWeekKey, 28);
   const totalTarget = getKpiWeeklyTarget("G_TOTAL", latestWeekKey, 30);
-
-  const subNextTarget = getKpiWeeklyTarget("SUB", nextWeekKey, Number(KPI_DB?.targets?.next_week_target) || 30);
-  const totalNextTarget = getKpiWeeklyTarget("G_TOTAL", nextWeekKey, Number(KPI_DB?.targets?.next_week_target) || 30);
+  const subNextTarget = getKpiWeeklyTarget("SUB", nextWeekKey, fallbackNextTarget);
+  const totalNextTarget = getKpiWeeklyTarget("G_TOTAL", nextWeekKey, fallbackNextTarget);
 
   const subWDelta = (subStats.wAvg > 0 && subTarget > 0) ? ((subStats.wAvg - subTarget) / subTarget) : null;
-  const subNextDelta = (subStats.wAvg > 0 && nextWeekTargetNum > 0) ? ((nextWeekTargetNum - subStats.wAvg) / subStats.wAvg) : null;
+  const subNextDelta = (subStats.wAvg > 0 && subNextTarget > 0) ? ((subNextTarget - subStats.wAvg) / subStats.wAvg) : null;
 
   const totWDelta = (totalStats.wAvg > 0 && totalTarget > 0) ? ((totalStats.wAvg - totalTarget) / totalTarget) : null;
-  const totNextDelta = (totalStats.wAvg > 0 && nextWeekTargetNum > 0) ? ((nextWeekTargetNum - totalStats.wAvg) / totalStats.wAvg) : null;
+  const totNextDelta = (totalStats.wAvg > 0 && totalNextTarget > 0) ? ((totalNextTarget - totalStats.wAvg) / totalStats.wAvg) : null;
 
   const subWDeltaInfo = formatDeltaPct(subWDelta);
   const subNextDeltaInfo = formatDeltaPct(subNextDelta);
@@ -277,7 +328,7 @@ function renderTab2KPI() {
         ${subStats.wAvg > 0 ? formatDec(subStats.wAvg, 2) : "-"}
       </td>
       <td class="fw-bold" style="color:${subWDeltaInfo.color};">${subWDeltaInfo.text}</td>
-      <td class="fw-bold">${nextWeekTargetText}</td>
+      <td class="fw-bold">${formatDec(subNextTarget, 0)}</td>
       <td class="fw-bold" style="color:${subNextDeltaInfo.color};">${subNextDeltaInfo.text}</td>
       <td class="cell-link ${subYCls}" onclick="openKpiLineChart('sub_person', 'Sale Per Son SUB', 'overview')">
         ${subStats.yAvg > 0 ? formatDec(subStats.yAvg, 2) : "-"}
@@ -290,7 +341,7 @@ function renderTab2KPI() {
         ${totalStats.wAvg > 0 ? formatDec(totalStats.wAvg, 2) : "-"}
       </td>
       <td class="fw-bold" style="color:${totWDeltaInfo.color};">${totWDeltaInfo.text}</td>
-      <td class="fw-bold">${nextWeekTargetText}</td>
+      <td class="fw-bold">${formatDec(totalNextTarget, 0)}</td>
       <td class="fw-bold" style="color:${totNextDeltaInfo.color};">${totNextDeltaInfo.text}</td>
       <td class="cell-link ${totYCls}" onclick="openKpiLineChart('sub_total', 'Sale Per Son SUB Total', 'overview')">
         ${totalStats.yAvg > 0 ? formatDec(totalStats.yAvg, 2) : "-"}
@@ -312,7 +363,7 @@ function renderTab2KPI() {
           <thead>
             <tr>
               <th>Hạng mục</th>
-              <th>Mục tiêu (${targetWeekKey})</th>
+              <th>Mục tiêu (${latestWeekKey})</th>
               <th>Kết quả W${latestWeek}</th>
               <th>Tỷ lệ Đạt W${latestWeek}</th>
               <th>MỤC TIÊU W${nextWeek}</th>
