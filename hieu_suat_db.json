@@ -4,881 +4,3364 @@
   "weeks": {
     "W32": {
       "sheetName": "Hiệu suất Model W32",
-      "updatedAt": "2026-12-22T13:07:50.742Z",
+      "updatedAt": "2026-12-22T13:29:59.410Z",
       "items": [
         {
-          "model": "Pre B6 5G",
+          "model": "F741",
           "stages": {}
         },
         {
-          "model": "UB B6",
+          "model": "F741",
           "stages": {}
         },
         {
-          "model": "Molding",
+          "model": "F741",
           "stages": {}
         },
         {
-          "model": "Molding",
+          "model": "S926",
           "stages": {}
         },
         {
-          "model": "BGL",
+          "model": "S928",
           "stages": {}
         },
         {
-          "model": "REAR",
+          "model": "S918",
           "stages": {}
         },
         {
-          "model": "ATN",
+          "model": "A155",
           "stages": {}
         },
         {
-          "model": "Pcell",
+          "model": "S926",
           "stages": {}
         },
         {
-          "model": "5G",
+          "model": "Deco F741",
+          "stages": {}
+        },
+        {
+          "model": "S926",
           "stages": {}
         }
       ]
     },
     "W47": {
       "sheetName": "Hiệu suất Model (W47)",
-      "updatedAt": "2026-12-22T13:07:50.747Z",
+      "updatedAt": "2026-12-22T13:29:59.416Z",
       "items": [
         {
-          "model": "Front A276",
+          "model": "Hiệu suất SUB W47",
           "stages": {}
+        },
+        {
+          "model": "Front A576",
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.28
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 2,
+              "UPH": 320,
+              "NEED": 2
+            },
+            "Front 1 (Bonding)": {
+              "OP": 4,
+              "UPH": 320,
+              "NEED": 4
+            },
+            "Pcell": {
+              "OP": 1,
+              "UPH": 500,
+              "NEED": 0.64
+            },
+            "Front 2\n(In Line)": {
+              "OP": 16,
+              "UPH": 320,
+              "NEED": 17.5
+            }
+          }
+        },
+        {
+          "model": "Front A276",
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.242857142857143
+            },
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.36
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 320,
+              "NEED": 1.0625
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 1.78947368421053
+            },
+            "Front 2\n(In Line)": {
+              "OP": 11.5,
+              "UPH": 340,
+              "NEED": 12.5
+            }
+          }
         },
         {
           "model": "Front A165",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 380,
+              "NEED": 1
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12.5,
+              "UPH": 380,
+              "NEED": 13.5
+            }
+          }
         },
         {
           "model": "Front A166",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 380,
+              "NEED": 1
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12.5,
+              "UPH": 380,
+              "NEED": 13.5
+            }
+          }
         },
         {
           "model": "Front A175",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10.5,
+              "UPH": 380,
+              "NEED": 11.5
+            }
+          }
         },
         {
           "model": "Front A176",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10.5,
+              "UPH": 380,
+              "NEED": 11.5
+            }
+          }
         },
         {
           "model": "Front A185",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12,
+              "UPH": 380,
+              "NEED": 13
+            }
+          }
         },
         {
           "model": "Camera S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 500,
+              "NEED": 3
+            }
+          }
         },
         {
           "model": "Camera S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 600,
+              "NEED": 2
+            }
+          }
         },
         {
           "model": "Deco F741",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 300,
+              "NEED": 2
+            }
+          }
         },
         {
           "model": "Deco F766",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 300,
+              "NEED": 2
+            }
+          }
         },
         {
           "model": "Rear A165",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 1200,
+              "NEED": 7
+            }
+          }
         },
         {
           "model": "Rear A175",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 8,
+              "UPH": 650,
+              "NEED": 8.5
+            }
+          }
         },
         {
           "model": "Rear A185",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 8,
+              "UPH": 650,
+              "NEED": 8.5
+            }
+          }
         },
         {
           "model": "Rear S721",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 2000,
+              "NEED": 7
+            }
+          }
         },
         {
           "model": "Rear S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 1600,
+              "NEED": 4.5
+            }
+          }
         },
         {
           "model": "Rear S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1400,
+              "NEED": 3
+            }
+          }
         },
         {
           "model": "Rear  S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1400,
+              "NEED": 3
+            }
+          }
         },
         {
           "model": "Rear M366",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 320,
+              "NEED": 2
+            }
+          }
         },
         {
           "model": "ATN S926",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1200,
+              "NEED": 3
+            }
+          }
         },
         {
           "model": "ATN S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 1600,
+              "NEED": 4
+            }
+          }
         },
         {
           "model": "ATN S947",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1200,
+              "NEED": 3
+            }
+          }
         },
         {
           "model": "SPK S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 650,
+              "NEED": 5
+            }
+          }
         },
         {
           "model": "BATT A166",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.178571428571429
+            },
+            "Batt/ OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "UPH": 340,
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "BATT S901",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "UPH": 340,
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "BATT G991",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.178571428571429
+            },
+            "Batt/ OCV": {
+              "OP": 3,
+              "UPH": 250,
+              "NEED": 3
+            },
+            "Front 2\n(In Line)": {
+              "UPH": 340,
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "BATT S918",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "UPH": 340,
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "BATT S741",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 200,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "BATTS928",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 230,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "BATTS936",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 2,
+              "UPH": 460,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "Batt S937",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 4,
+              "UPH": 460,
+              "NEED": 4
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "Batt S938",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 2,
+              "UPH": 460,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "Batt S947",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 180,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "BattS948",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 2,
+              "UPH": 400,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "BattS956",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 1,
+              "UPH": 200,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0
+            }
+          }
         },
         {
           "model": "Molding S936",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3.4,
+              "UPH": 250,
+              "NEED": 4.4
+            }
+          }
         },
         {
           "model": "Molding S936",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 11.5,
+              "UPH": 300,
+              "NEED": 12.5
+            }
+          }
         },
         {
           "model": "Molding S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 13,
+              "UPH": 300,
+              "NEED": 14
+            }
+          }
         },
         {
           "model": "Molding S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 11,
+              "UPH": 280,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "Molding S958",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 250,
+              "NEED": 8
+            }
+          }
         },
         {
           "model": "Molding UB F776",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3.5,
+              "UPH": 250,
+              "NEED": 4.5
+            }
+          }
         },
         {
           "model": "B6-F741 Pre Front",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 2,
+              "UPH": 200,
+              "NEED": 2
+            },
+            "Front 1 (Bonding)": {
+              "OP": 23,
+              "UPH": 200,
+              "NEED": 23
+            },
+            "Pcell": {
+              "OP": 1,
+              "UPH": 220,
+              "NEED": 0.909090909090909
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10,
+              "UPH": 200,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "B8-F776 Pre front",
-          "stages": {}
+          "stages": {
+            "Batt/ OCV": {
+              "OP": 3,
+              "UPH": 200,
+              "NEED": 3
+            },
+            "Front 1 (Bonding)": {
+              "OP": 26,
+              "UPH": 200,
+              "NEED": 26
+            },
+            "Front 2\n(In Line)": {
+              "OP": 13,
+              "UPH": 200,
+              "NEED": 15
+            }
+          }
         },
         {
           "model": "B8-F776- UB",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 14,
+              "UPH": 300,
+              "NEED": 15
+            }
+          }
         }
       ]
     },
     "W48": {
       "sheetName": "Hiệu suất Model (W48)",
-      "updatedAt": "2026-12-22T13:07:50.749Z",
+      "updatedAt": "2026-12-22T13:29:59.419Z",
       "items": [
         {
-          "model": "Front A276",
+          "model": "Hiệu suất SUB W48",
           "stages": {}
+        },
+        {
+          "model": "Front A576",
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.28
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 2,
+              "UPH": 320,
+              "NEED": 2
+            },
+            "Front 1 (Bonding)": {
+              "OP": 4,
+              "UPH": 320,
+              "NEED": 4
+            },
+            "Pcell": {
+              "OP": 1,
+              "UPH": 500,
+              "NEED": 0.64
+            },
+            "Front 2\n(In Line)": {
+              "OP": 16,
+              "UPH": 320,
+              "NEED": 18
+            }
+          }
+        },
+        {
+          "model": "Front A276",
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.242857142857143
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.36
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 320,
+              "NEED": 1.0625
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 1.78947368421053
+            },
+            "Front 2\n(In Line)": {
+              "OP": 11.5,
+              "UPH": 340,
+              "NEED": 13
+            }
+          }
         },
         {
           "model": "Front A166",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 380,
+              "NEED": 1
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12.5,
+              "UPH": 380,
+              "NEED": 14
+            }
+          }
         },
         {
           "model": "Front A175",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10.5,
+              "UPH": 380,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "Front A176",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10.5,
+              "UPH": 380,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "Front A185",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12,
+              "UPH": 380,
+              "NEED": 13.5
+            }
+          }
         },
         {
           "model": "Camera S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 500,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "Camera S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 600,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Deco F741",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 300,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Deco F766",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 300,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Rear A165",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 1200,
+              "NEED": 7.5
+            }
+          }
         },
         {
           "model": "Rear A175",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 8,
+              "UPH": 650,
+              "NEED": 8.5
+            }
+          }
         },
         {
           "model": "Rear A185",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 8,
+              "UPH": 650,
+              "NEED": 8.5
+            }
+          }
         },
         {
           "model": "Rear S721",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 2000,
+              "NEED": 7.5
+            }
+          }
         },
         {
           "model": "Rear S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 1600,
+              "NEED": 4.5
+            }
+          }
         },
         {
           "model": "Rear S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1400,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "Rear  S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1400,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "ATN S926",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1200,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "ATN S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 1600,
+              "NEED": 4.5
+            }
+          }
         },
         {
           "model": "ATN S947",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1200,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "SPK S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 650,
+              "NEED": 5.5
+            }
+          }
         },
         {
           "model": "BATT A166",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.178571428571429
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 340,
+              "NEED": 4.25
+            }
+          }
         },
         {
           "model": "BATT S901",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 340,
+              "NEED": 4.25
+            }
+          }
         },
         {
           "model": "BATT G991",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.178571428571429
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 3,
+              "UPH": 250,
+              "NEED": 3
+            },
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 340,
+              "NEED": 4.25
+            }
+          }
         },
         {
           "model": "BATT S918",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.357142857142857
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 2.5,
+              "UPH": 500,
+              "NEED": 2.75
+            }
+          }
         },
         {
           "model": "BATT S741",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 200,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "BATTS936",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 460,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Batt S937",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1.5,
+              "UPH": 250,
+              "NEED": 1.5
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Batt S938",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Batt S947",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 180,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "BattS948",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "BattS956",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 200,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Molding PA2-S936",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding PA3-S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding M3-S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding ON2-S956",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 250,
+              "NEED": 8
+            }
+          }
         },
         {
           "model": "Molding ON4-S958",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "B6-F741 Pre Front",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 200,
+              "NEED": 2
+            },
+            "Front 1 (Bonding)": {
+              "OP": 23,
+              "UPH": 200,
+              "NEED": 23
+            },
+            "Pcell": {
+              "OP": 1,
+              "UPH": 220,
+              "NEED": 0.909090909090909
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10,
+              "UPH": 200,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "B8-F776 Pre front",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 3,
+              "UPH": 200,
+              "NEED": 3
+            },
+            "Front 1 (Bonding)": {
+              "OP": 26,
+              "UPH": 200,
+              "NEED": 26
+            },
+            "Front 2\n(In Line)": {
+              "OP": 13,
+              "UPH": 200,
+              "NEED": 15
+            }
+          }
         }
       ]
     },
     "W49": {
       "sheetName": "Hiệu suất Model (W49)",
-      "updatedAt": "2026-12-22T13:07:50.751Z",
+      "updatedAt": "2026-12-22T13:29:59.422Z",
       "items": [
         {
-          "model": "Front A276",
+          "model": "Hiệu suất SUB W49",
           "stages": {}
+        },
+        {
+          "model": "Front A576",
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.28
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 2,
+              "UPH": 320,
+              "NEED": 2
+            },
+            "Front 1 (Bonding)": {
+              "OP": 4,
+              "UPH": 320,
+              "NEED": 4
+            },
+            "Pcell": {
+              "OP": 1,
+              "UPH": 500,
+              "NEED": 0.64
+            },
+            "Front 2\n(In Line)": {
+              "OP": 16,
+              "UPH": 320,
+              "NEED": 18
+            }
+          }
+        },
+        {
+          "model": "Front A276",
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.242857142857143
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.36
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 320,
+              "NEED": 1.0625
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 1.78947368421053
+            },
+            "Front 2\n(In Line)": {
+              "OP": 11.5,
+              "UPH": 340,
+              "NEED": 13
+            }
+          }
         },
         {
           "model": "Front A166",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 380,
+              "NEED": 1
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12.5,
+              "UPH": 380,
+              "NEED": 14
+            }
+          }
         },
         {
           "model": "Front A175",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10.5,
+              "UPH": 380,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "Front A176",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10.5,
+              "UPH": 380,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "Front A185",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12,
+              "UPH": 380,
+              "NEED": 13.5
+            }
+          }
         },
         {
           "model": "Camera S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 500,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "Camera S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 600,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Deco F741",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 300,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Deco F766",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 300,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Rear A165",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 1200,
+              "NEED": 7.5
+            }
+          }
         },
         {
           "model": "Rear A175",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 8,
+              "UPH": 650,
+              "NEED": 8.5
+            }
+          }
         },
         {
           "model": "Rear A185",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 8,
+              "UPH": 650,
+              "NEED": 8.5
+            }
+          }
         },
         {
           "model": "Rear S721",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 2000,
+              "NEED": 7.5
+            }
+          }
         },
         {
           "model": "Rear S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 1600,
+              "NEED": 4.5
+            }
+          }
         },
         {
           "model": "Rear S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1400,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "Rear  S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1400,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "ATN S926",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1200,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "ATN S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 1600,
+              "NEED": 4.5
+            }
+          }
         },
         {
           "model": "ATN S947",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1200,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "SPK S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 650,
+              "NEED": 5.5
+            }
+          }
         },
         {
           "model": "BATT A166",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.178571428571429
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 340,
+              "NEED": 4.25
+            }
+          }
         },
         {
           "model": "BATT S901",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 340,
+              "NEED": 4.25
+            }
+          }
         },
         {
           "model": "BATT G991",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.178571428571429
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 3,
+              "UPH": 250,
+              "NEED": 3
+            },
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 340,
+              "NEED": 4.25
+            }
+          }
         },
         {
           "model": "BATT S918",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.357142857142857
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 2.5,
+              "UPH": 500,
+              "NEED": 2.75
+            }
+          }
         },
         {
           "model": "BATT S741",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 200,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "BATTS936",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 460,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Batt S937",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1.5,
+              "UPH": 250,
+              "NEED": 1.5
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Batt S938",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Batt S947",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 180,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "BattS948",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "BattS956",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 200,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Molding PA2-S936",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding PA3-S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding M3-S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding ON2-S956",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 250,
+              "NEED": 8
+            }
+          }
         },
         {
           "model": "Molding ON4-S958",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "B6-F741 Pre Front",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 200,
+              "NEED": 2
+            },
+            "Front 1 (Bonding)": {
+              "OP": 23,
+              "UPH": 200,
+              "NEED": 23
+            },
+            "Pcell": {
+              "OP": 1,
+              "UPH": 220,
+              "NEED": 0.909090909090909
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10,
+              "UPH": 200,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "B8-F776 Pre front",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 3,
+              "UPH": 200,
+              "NEED": 3
+            },
+            "Front 1 (Bonding)": {
+              "OP": 26,
+              "UPH": 200,
+              "NEED": 26
+            },
+            "Front 2\n(In Line)": {
+              "OP": 13,
+              "UPH": 200,
+              "NEED": 15
+            }
+          }
         }
       ]
     },
     "W50": {
       "sheetName": "Hiệu suất Model (W50)",
-      "updatedAt": "2026-12-22T13:07:50.753Z",
+      "updatedAt": "2026-12-22T13:29:59.424Z",
       "items": [
         {
-          "model": "Front A276",
+          "model": "Hiệu suất SUB W50",
           "stages": {}
+        },
+        {
+          "model": "Front A576",
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.28
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 2,
+              "UPH": 320,
+              "NEED": 2
+            },
+            "Front 1 (Bonding)": {
+              "OP": 4,
+              "UPH": 320,
+              "NEED": 4
+            },
+            "Pcell": {
+              "OP": 1,
+              "UPH": 500,
+              "NEED": 0.64
+            },
+            "Front 2\n(In Line)": {
+              "OP": 16,
+              "UPH": 320,
+              "NEED": 18
+            }
+          }
+        },
+        {
+          "model": "Front A276",
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.242857142857143
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.36
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 320,
+              "NEED": 1.0625
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 1.78947368421053
+            },
+            "Front 2\n(In Line)": {
+              "OP": 11.5,
+              "UPH": 340,
+              "NEED": 13
+            }
+          }
         },
         {
           "model": "Front A166",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 380,
+              "NEED": 1
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12.5,
+              "UPH": 380,
+              "NEED": 14
+            }
+          }
         },
         {
           "model": "Front A175",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10.5,
+              "UPH": 380,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "Front A176",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10.5,
+              "UPH": 380,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "Front A185",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12,
+              "UPH": 380,
+              "NEED": 13.5
+            }
+          }
         },
         {
           "model": "Front A186",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12,
+              "UPH": 380,
+              "NEED": 13.5
+            }
+          }
         },
         {
           "model": "Camera S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 500,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "Camera S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 600,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Deco F741",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 300,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Deco F766",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 300,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Rear A165",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 1200,
+              "NEED": 7.5
+            }
+          }
         },
         {
           "model": "Rear A175",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 8,
+              "UPH": 650,
+              "NEED": 8.5
+            }
+          }
         },
         {
           "model": "Rear A185",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 8,
+              "UPH": 650,
+              "NEED": 8.5
+            }
+          }
         },
         {
           "model": "Rear S721",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 2000,
+              "NEED": 7.5
+            }
+          }
         },
         {
           "model": "Rear S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 1600,
+              "NEED": 4.5
+            }
+          }
         },
         {
           "model": "Rear S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1400,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "Rear  S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1400,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "ATN S956-5G",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 6,
+              "UPH": 1200,
+              "NEED": 6.5
+            }
+          }
         },
         {
           "model": "ATN S926",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1200,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "ATN S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 1600,
+              "NEED": 4.5
+            }
+          }
         },
         {
           "model": "ATN S947",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1200,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "SPK S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 650,
+              "NEED": 5.5
+            }
+          }
         },
         {
           "model": "BATT A166",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.178571428571429
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 340,
+              "NEED": 4.25
+            }
+          }
         },
         {
           "model": "BATT S901",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 340,
+              "NEED": 4.25
+            }
+          }
         },
         {
           "model": "BATT G991",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.178571428571429
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 3,
+              "UPH": 250,
+              "NEED": 3
+            },
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 340,
+              "NEED": 4.25
+            }
+          }
         },
         {
           "model": "BATT S918",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.357142857142857
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 2.5,
+              "UPH": 500,
+              "NEED": 2.75
+            }
+          }
         },
         {
           "model": "BATT S741",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 200,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "BATTS936",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Batt S937",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1.5,
+              "UPH": 250,
+              "NEED": 1.5
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Batt S938",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Batt S947",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 180,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "BattS948",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "BattS956",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 200,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "Molding PA2-S936",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding PA3-S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding M3-S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding ON2-S956",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 250,
+              "NEED": 8
+            }
+          }
         },
         {
           "model": "Molding ON4-S958",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "B6-F741 Pre Front",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 200,
+              "NEED": 2
+            },
+            "Front 1 (Bonding)": {
+              "OP": 23,
+              "UPH": 200,
+              "NEED": 23
+            },
+            "Pcell": {
+              "OP": 1,
+              "UPH": 220,
+              "NEED": 0.909090909090909
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10,
+              "UPH": 200,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "B8-F776 Pre front",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 3,
+              "UPH": 200,
+              "NEED": 3
+            },
+            "Front 1 (Bonding)": {
+              "OP": 26,
+              "UPH": 200,
+              "NEED": 26
+            },
+            "Front 2\n(In Line)": {
+              "OP": 13,
+              "UPH": 200,
+              "NEED": 15
+            }
+          }
         }
       ]
     },
     "W51": {
       "sheetName": "Hiệu suất Model (W51)",
-      "updatedAt": "2026-12-22T13:07:50.756Z",
+      "updatedAt": "2026-12-22T13:29:59.428Z",
       "items": [
         {
-          "model": "Front A276",
+          "model": "Hiệu suất SUB W51",
           "stages": {}
+        },
+        {
+          "model": "Front A576",
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.28
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 2,
+              "UPH": 320,
+              "NEED": 2
+            },
+            "Front 1 (Bonding)": {
+              "OP": 4,
+              "UPH": 320,
+              "NEED": 4
+            },
+            "Pcell": {
+              "OP": 1,
+              "UPH": 500,
+              "NEED": 0.64
+            },
+            "Front 2\n(In Line)": {
+              "OP": 16,
+              "UPH": 320,
+              "NEED": 18
+            }
+          }
+        },
+        {
+          "model": "Front A276",
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.242857142857143
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.36
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 320,
+              "NEED": 1.0625
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 1.78947368421053
+            },
+            "Front 2\n(In Line)": {
+              "OP": 11.5,
+              "UPH": 340,
+              "NEED": 13
+            }
+          }
         },
         {
           "model": "Front A166",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 380,
+              "NEED": 1
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12.5,
+              "UPH": 380,
+              "NEED": 14
+            }
+          }
         },
         {
           "model": "Front A175",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10.5,
+              "UPH": 380,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "Front A176",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10.5,
+              "UPH": 380,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "Front A185",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12,
+              "UPH": 380,
+              "NEED": 13.5
+            }
+          }
         },
         {
           "model": "Front A186",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.271428571428571
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1.52
+            },
+            "Lau cồn + Chuẩn bị": {
+              "OP": 1,
+              "UPH": 650,
+              "NEED": 0.584615384615385
+            },
+            "Front 1 (Bonding)": {
+              "OP": 2,
+              "UPH": 340,
+              "NEED": 2.23529411764706
+            },
+            "Pcell": {
+              "OP": 2,
+              "UPH": 380,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 12,
+              "UPH": 380,
+              "NEED": 13.5
+            }
+          }
         },
         {
           "model": "Camera S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 500,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "Camera S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 600,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Deco F741",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 300,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Deco F766",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 2,
+              "UPH": 300,
+              "NEED": 2.5
+            }
+          }
         },
         {
           "model": "Rear A165",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 1200,
+              "NEED": 7.5
+            }
+          }
         },
         {
           "model": "Rear A175",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 8,
+              "UPH": 650,
+              "NEED": 8.5
+            }
+          }
         },
         {
           "model": "Rear A185",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 8,
+              "UPH": 650,
+              "NEED": 8.5
+            }
+          }
         },
         {
           "model": "Rear S721",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 7,
+              "UPH": 2000,
+              "NEED": 7.5
+            }
+          }
         },
         {
           "model": "Rear S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 1600,
+              "NEED": 4.5
+            }
+          }
         },
         {
           "model": "Rear S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1400,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "Rear  S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1400,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "ATN S956-5G",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 6,
+              "UPH": 700,
+              "NEED": 6.5
+            }
+          }
         },
         {
           "model": "ATN S926",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1200,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "ATN S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 1600,
+              "NEED": 4.5
+            }
+          }
         },
         {
           "model": "ATN S947",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 3,
+              "UPH": 1200,
+              "NEED": 3.5
+            }
+          }
         },
         {
           "model": "SPK S937",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 650,
+              "NEED": 5.5
+            }
+          }
         },
         {
           "model": "BATT A166",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.178571428571429
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 4,
+              "UPH": 340,
+              "NEED": 4.25
+            }
+          }
         },
         {
           "model": "BATT S901",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 2.5,
+              "UPH": 500,
+              "NEED": 2.75
+            }
+          }
         },
         {
           "model": "BATT G991",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.178571428571429
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 3,
+              "UPH": 250,
+              "NEED": 3
+            },
+            "Front 2\n(In Line)": {
+              "OP": 3.67647058823529,
+              "UPH": 340,
+              "NEED": 3.92647058823529
+            }
+          }
         },
         {
           "model": "BATT S918",
-          "stages": {}
+          "stages": {
+            "Plasma": {
+              "OP": 1,
+              "UPH": 1400,
+              "NEED": 0.357142857142857
+            },
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 250,
+              "NEED": 2
+            },
+            "Front 2\n(In Line)": {
+              "OP": 2.5,
+              "UPH": 500,
+              "NEED": 2.75
+            }
+          }
         },
         {
           "model": "BATT S741",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 230,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "OP": 0.3,
+              "NEED": 0.55
+            }
+          }
         },
         {
           "model": "BATTS936",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "OP": 0.3,
+              "NEED": 0.55
+            }
+          }
         },
         {
           "model": "Batt S937",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1.5,
+              "UPH": 250,
+              "NEED": 1.5
+            },
+            "Front 2\n(In Line)": {
+              "OP": 0.3,
+              "NEED": 0.55
+            }
+          }
         },
         {
           "model": "Batt S938",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "OP": 0.3,
+              "NEED": 0.55
+            }
+          }
         },
         {
           "model": "Batt S947",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 180,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "NEED": 0.25
+            }
+          }
         },
         {
           "model": "BattS948",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 250,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "OP": 0.3,
+              "NEED": 0.55
+            }
+          }
         },
         {
           "model": "BattS956",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 1,
+              "UPH": 200,
+              "NEED": 1
+            },
+            "Front 2\n(In Line)": {
+              "OP": 0.3,
+              "NEED": 0.55
+            }
+          }
         },
         {
           "model": "Molding PA2-S936",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding PA3-S938",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "OP": 5,
+              "UPH": 250,
+              "NEED": 6
+            }
+          }
         },
         {
           "model": "Molding M3-S948",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "UPH": 250
+            }
+          }
         },
         {
           "model": "Molding ON2-S956",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "UPH": 250
+            }
+          }
         },
         {
           "model": "Molding ON4-S958",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "UPH": 250
+            }
+          }
         },
         {
           "model": "Molding ON4-S958",
-          "stages": {}
+          "stages": {
+            "Front 2\n(In Line)": {
+              "UPH": 250
+            }
+          }
         },
         {
           "model": "B6-F741 Pre Front",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 2,
+              "UPH": 200,
+              "NEED": 2
+            },
+            "Front 1 (Bonding)": {
+              "OP": 23,
+              "UPH": 200,
+              "NEED": 23
+            },
+            "Pcell": {
+              "OP": 1,
+              "UPH": 220,
+              "NEED": 0.909090909090909
+            },
+            "Front 2\n(In Line)": {
+              "OP": 10,
+              "UPH": 200,
+              "NEED": 12
+            }
+          }
         },
         {
           "model": "B8-F776 Pre front",
-          "stages": {}
+          "stages": {
+            "Tape Batt/ Test OCV": {
+              "OP": 3,
+              "UPH": 200,
+              "NEED": 3
+            },
+            "Front 1 (Bonding)": {
+              "OP": 26,
+              "UPH": 200,
+              "NEED": 26
+            },
+            "Front 2\n(In Line)": {
+              "OP": 13,
+              "UPH": 200,
+              "NEED": 15
+            }
+          }
         }
       ]
     }
