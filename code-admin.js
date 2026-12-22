@@ -210,20 +210,116 @@ function parseHieuSuatWorkbook(workbook) {
     const weekMatch = sheetName.match(/(?:^|[\s(])(W\d+)(?:[\s)]|$)/i);
     const weekCode = weekMatch ? weekMatch[1].toUpperCase() : sheetName.trim();
 
-    const rowStage = rows[5] || [];
-    const rowMetric = rows[6] || [];
-    const stages = [];
+    function parseHieuSuatWorkbook(workbook) {
+  const weeks = {};
+  const matchedSheets = (workbook.SheetNames || []).filter(n =>
+    /hiệu suất model/i.test(n)
+  );
 
-    for (let c = 5; c < Math.max(rowStage.length, rowMetric.length); c++) {
-      const metric = String(rowMetric[c] ?? "").trim().toUpperCase();
-      if (metric === "OP" || metric === "UPH" || metric === "NEED") {
+  const normalizeMetric = (raw) => {
+    const t = String(raw ?? "").trim().toUpperCase().replace(/\s+/g, "");
+    if (!t) return "";
+    if (t === "OP" || t.includes("MAN") || t.includes("NHÂN LỰC")) return "OP";
+    if (t === "UPH" || t.includes("S/P") || t.includes("SP/H")) return "UPH";
+    if (t === "NEED" || t.includes("CẦN") || t.includes("REQ")) return "NEED";
+    return "";
+  };
+
+  for (const sheetName of matchedSheets) {
+    const ws = workbook.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
+    if (!rows || rows.length < 3) continue;
+
+    const weekMatch = sheetName.match(/(?:^|[\s(])(W\d+)(?:[\s)]|$)/i);
+    const weekCode = weekMatch ? weekMatch[1].toUpperCase() : sheetName.trim();
+
+    // 1. Tìm hàng metric (OP / UPH / NEED) trong 15 dòng đầu
+    let metricRowIdx = -1;
+    let bestMetricHits = 0;
+    const scanLimit = Math.min(rows.length, 15);
+    for (let r = 0; r < scanLimit; r++) {
+      const row = rows[r] || [];
+      let hits = 0;
+      for (let c = 1; c < row.length; c++) {
+        if (normalizeMetric(row[c])) hits++;
+      }
+      if (hits > bestMetricHits) {
+        bestMetricHits = hits;
+        metricRowIdx = r;
+      }
+    }
+
+    // Fallback nếu không tìm thấy dòng metric riêng
+    if (metricRowIdx === -1) metricRowIdx = 6;
+    const stageRowIdx = metricRowIdx > 0 ? metricRowIdx - 1 : 0;
+
+    const rowMetric = rows[metricRowIdx] || [];
+    const rowStageRaw = rows[stageRowIdx] || [];
+    const rowStagePrev = stageRowIdx > 0 ? (rows[stageRowIdx - 1] || []) : [];
+
+    // Fill-forward tên công đoạn theo chiều ngang (do merge cell trong Excel)
+    const maxCols = Math.max(rowStageRaw.length, rowMetric.length, rowStagePrev.length);
+    const filledStage = [];
+    let curStage = "";
+    for (let c = 0; c < maxCols; c++) {
+      const s1 = String(rowStageRaw[c] ?? "").trim();
+      const s2 = String(rowStagePrev[c] ?? "").trim();
+      const candidate = s1 || s2;
+      if (candidate && !/^(op|uph|need|model|no\.?|stt)$/i.test(candidate)) {
+        curStage = candidate;
+      }
+      filledStage[c] = curStage || `Cột ${c + 1}`;
+    }
+
+    const stages = [];
+    for (let c = 1; c < maxCols; c++) {
+      const metric = normalizeMetric(rowMetric[c]);
+      if (metric) {
         stages.push({
           col: c,
           metric,
-          stage: String(rowStage[c] ?? "").trim()
+          stage: filledStage[c]
         });
       }
     }
+
+    // 2. Xác định cột Model và dòng bắt đầu dữ liệu
+    let modelCol = 1;
+    for (let r = 0; r < Math.min(rows.length, metricRowIdx + 1); r++) {
+      const row = rows[r] || [];
+      const foundIdx = row.findIndex(v => /model/i.test(String(v ?? "")));
+      if (foundIdx >= 0) {
+        modelCol = foundIdx;
+        break;
+      }
+    }
+
+    const dataStartRow = metricRowIdx + 1;
+    const items = [];
+    for (let r = dataStartRow; r < rows.length; r++) {
+      const row = rows[r] || [];
+      const model = String(row[modelCol] ?? row[1] ?? row[0] ?? "").trim();
+      if (!model || /^(total|tổng|sum|grand total|model)$/i.test(model)) continue;
+
+      const stageValues = {};
+      for (const st of stages) {
+        const val = row[st.col];
+        if (val === null || val === undefined || val === "") continue;
+        if (!stageValues[st.stage]) stageValues[st.stage] = {};
+        stageValues[st.stage][st.metric] = val;
+      }
+      items.push({ model, stages: stageValues });
+    }
+
+    weeks[weekCode] = {
+      sheetName,
+      updatedAt: new Date().toISOString(),
+      items
+    };
+  }
+
+  return weeks;
+}
 
     const items = [];
     for (let r = 8; r < rows.length; r++) {
