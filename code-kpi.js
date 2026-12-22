@@ -200,6 +200,24 @@ function formatDeltaPct(diffRatio) {
   return { text: pctStr, color: "#0f172a" };
 }
 
+function getKpiWeeklyTarget(sectionKey, weekCode, fallbackValue) {
+  const targets = KPI_DB?.targets || {};
+  const weeklyMap = targets.weekly_targets?.[sectionKey];
+  if (weeklyMap && weeklyMap[weekCode] !== undefined && weeklyMap[weekCode] !== "") {
+    const n = Number(weeklyMap[weekCode]);
+    if (!Number.isNaN(n)) return n;
+  }
+  if (sectionKey === "SUB" && targets.sub_week !== undefined && targets.sub_week !== "") {
+    const n = Number(targets.sub_week);
+    if (!Number.isNaN(n)) return n;
+  }
+  if (sectionKey === "G_TOTAL" && targets.total_week !== undefined && targets.total_week !== "") {
+    const n = Number(targets.total_week);
+    if (!Number.isNaN(n)) return n;
+  }
+  return fallbackValue;
+}
+
 function renderTab2KPI() {
   if (!KPI_DB) {
     KPI_DB = loadKpiFromStorageOrFallback();
@@ -279,8 +297,9 @@ function renderTab2KPI() {
   const subStats = getKpiPeriodStats(KPI_DB.sections?.SUB || [], latestYear, latestWeek);
   const totalStats = getKpiPeriodStats(KPI_DB.sections?.G_TOTAL || [], latestYear, latestWeek);
 
-  const subTarget = Number(KPI_DB.targets?.sub_week || 28);
-  const totalTarget = Number(KPI_DB.targets?.total_week || 30);
+  const latestWeekKey = `W${latestWeek}`;
+  const subTarget = getKpiWeeklyTarget("SUB", latestWeekKey, 28);
+  const totalTarget = getKpiWeeklyTarget("G_TOTAL", latestWeekKey, 30);
 
   const nextWeekTargetNum = Number(nextWeekTargetText) || 0;
 
