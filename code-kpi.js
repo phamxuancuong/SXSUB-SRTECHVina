@@ -362,7 +362,7 @@ function renderTab2KPI() {
           <thead>
             <tr>
               <th>Hạng mục</th>
-              <th>Mục tiêu</th>
+              <th>Mục tiêu (${latestWeekKey})</th>
               <th>Kết quả W${latestWeek}</th>
               <th>Tỷ lệ Đạt W${latestWeek}</th>
               <th>MỤC TIÊU W${nextWeek}</th>
