@@ -19,6 +19,7 @@ const HISTORY_FILE = path.join(DATA_DIR, "data_history.json");
 const INTRO_FILE = path.join(DATA_DIR, "intro_sub.json");
 const OPS_FILE = path.join(DATA_DIR, "ops_data.json");
 const DEXUAT_FILE = path.join(DATA_DIR, "dexuat.json");
+const HIEU_SUAT_FILE = path.join(DATA_DIR, "hieu_suat_db.json");
 const LICHLAMVIEC_FILE = path.join(DATA_DIR, "lichlamviecsave.json");
 const LOSSTIME_FILE = path.join(DATA_DIR, "losstime-save.json");
 
@@ -328,6 +329,7 @@ ensureJsonFile(HISTORY_FILE, []);
 ensureJsonFile(INTRO_FILE, { version: 1, sections: [] });
 ensureJsonFile(OPS_FILE, { version: 1, plans: [], reports: [], inventory: [], quality: [], audit: [], news: [] });
 ensureJsonFile(DEXUAT_FILE, { version: 1, items: [] });
+ensureJsonFile(HIEU_SUAT_FILE, { version: 1, latestWeek: "", weeks: {} });
 ensureJsonFile(LICHLAMVIEC_FILE, { version: 1, updatedAt: null, records: [], notes: {} });
 ensureJsonFile(LOSSTIME_FILE, { version: 1, updatedAt: null, records: [] });
 
@@ -1004,6 +1006,7 @@ app.get("/api/data", (req, res) => {
     const intro = fs.existsSync(INTRO_FILE) ? readJson(INTRO_FILE) : { version: 1, sections: [] };
     const ops = fs.existsSync(OPS_FILE) ? readJson(OPS_FILE) : { version: 1, plans: [], reports: [], inventory: [], quality: [], audit: [], news: [] };
     const dexuat = fs.existsSync(DEXUAT_FILE) ? readJson(DEXUAT_FILE) : { version: 1, items: [] };
+    const hieuSuat = fs.existsSync(HIEU_SUAT_FILE) ? readJson(HIEU_SUAT_FILE) : { version: 1, latestWeek: "", weeks: {} };
     const currentUser = getAuthenticatedUser(req);
     res.json({
       db,
@@ -1012,6 +1015,7 @@ app.get("/api/data", (req, res) => {
       intro,
       ops,
       dexuat,
+      hieuSuat,
       user: currentUser ? sanitizeUser(currentUser) : null
     });
   } catch (err) {
@@ -1345,9 +1349,57 @@ app.post("/api/dexuat", async (req, res) => {
   }
 });
 
+app.get("/api/hieu-suat", (req, res) => {
+  try {
+    const hieuSuat = fs.existsSync(HIEU_SUAT_FILE)
+      ? readJson(HIEU_SUAT_FILE)
+      : { version: 1, latestWeek: "", weeks: {} };
+    return res.json({ hieuSuat });
+  } catch (err) {
+    return res.status(500).json({ error: "Không đọc được dữ liệu Hiệu suất Model: " + err.message });
+  }
+});
+
+app.post("/api/hieu-suat", async (req, res) => {
+  try {
+    const user = getAuthenticatedUser(req);
+    if (!user) return res.status(401).json({ error: "Vui lòng đăng nhập tài khoản User." });
+    const payload = req.body && req.body.hieuSuat;
+    if (!payload || typeof payload !== "object") {
+      return res.status(400).json({ error: "Dữ liệu Hiệu suất Model không hợp lệ." });
+    }
+    const weeks = payload.weeks && typeof payload.weeks === "object" ? payload.weeks : {};
+    const keys = Object.keys(weeks).sort(
+      (a, b) => (parseInt(a.replace(/\D+/g, ""), 10) || 0) - (parseInt(b.replace(/\D+/g, ""), 10) || 0)
+    );
+    const normalized = {
+      version: Number(payload.version) || 1,
+      latestWeek: payload.latestWeek || (keys[keys.length - 1] || ""),
+      weeks
+    };
+    await enqueueFileWrite(async () => {
+      writeJsonAtomic(HIEU_SUAT_FILE, normalized);
+      const auth = readAuthDb();
+      appendAuditLog(auth, user.username, "SAVE_HIEU_SUAT", `Lưu hieu_suat_db.json (${keys.length} tuần)`);
+      writeJsonAtomic(AUTH_FILE, auth);
+    });
+    try {
+      await syncFilesToGithub(
+        [{ localPath: HIEU_SUAT_FILE, fileName: "hieu_suat_db.json", message: `Update hieu_suat_db.json (${user.username})` }],
+        user.username
+      );
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - /api/hieu-suat]:", ghErr.message);
+    }
+    return res.json({ ok: true, hieuSuat: normalized });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi lưu hieu_suat_db.json: " + err.message });
+  }
+});
+
 // Chỉ phục vụ logo công khai (nếu cần), KHÔNG mở static toàn bộ __dirname
 // Chặn truy cập trực tiếp các file JSON dữ liệu/tài khoản
-app.get(/^\/(users_auth|data|kpi_data|nhan_luc_db|data_history|intro_sub|ops_data|dexuat|lichlamviecsave|losstime-save)\.json$/i, (req, res) => {
+app.get(/^\/(users_auth|data|kpi_data|nhan_luc_db|data_history|intro_sub|ops_data|dexuat|hieu_suat_db|lichlamviecsave|losstime-save)\.json$/i, (req, res) => {
   return res.status(403).json({ error: "Không cho phép truy cập trực tiếp file dữ liệu." });
 });
 
