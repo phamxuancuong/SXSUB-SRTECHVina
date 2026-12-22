@@ -93123,15 +93123,15 @@
     ]
   },
   "targets": {
-    "sub_week": 34,
-    "total_week": 34,
+    "sub_week": 33,
+    "total_week": 33,
     "next_week_target": "30",
     "weekly_targets": {
       "SUB": {
-        "W49": 34
+        "W49": 33
       },
       "G_TOTAL": {
-        "W49": 34
+        "W49": 33
       }
     },
     "latest_target_week": "W49"
