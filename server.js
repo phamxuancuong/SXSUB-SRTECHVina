@@ -116,6 +116,20 @@ async function getGithubFileInfo(repoPath) {
   }
 }
 
+const githubFileQueues = new Map();
+
+function enqueueGithubFileSync(fileName, taskFn) {
+  const prev = githubFileQueues.get(fileName) || Promise.resolve();
+  const next = prev.then(() => taskFn());
+  const guarded = next.catch(() => {});
+  githubFileQueues.set(fileName, guarded);
+  return next;
+}
+
+function sleepMs(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 async function pushJsonFileToGithub(localFilePath, fileName, commitMessage) {
   if (!isGithubSyncEnabled()) {
     return { skipped: true, reason: "Missing GITHUB_TOKEN or GITHUB_REPO" };
@@ -124,44 +138,54 @@ async function pushJsonFileToGithub(localFilePath, fileName, commitMessage) {
     return { skipped: true, reason: "Local file not found" };
   }
 
-  const repoPath = toRepoPath(fileName);
-  const encodedPath = repoPath
-    .split("/")
-    .map(encodeURIComponent)
-    .join("/");
-  const fileText = fs.readFileSync(localFilePath, "utf8");
-  const base64Content = Buffer.from(fileText, "utf8").toString("base64");
+  return enqueueGithubFileSync(fileName, async () => {
+    const repoPath = toRepoPath(fileName);
+    const encodedPath = repoPath
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/");
+    const fileText = fs.readFileSync(localFilePath, "utf8");
+    const base64Content = Buffer.from(fileText, "utf8").toString("base64");
 
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    const info = await getGithubFileInfo(repoPath);
-    const body = {
-      message: commitMessage || `Update ${fileName} from web app`,
-      content: base64Content,
-      branch: GITHUB_BRANCH
-    };
-    if (info.sha) {
-      body.sha = info.sha;
-    }
+    const maxAttempts = 5;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const info = await getGithubFileInfo(repoPath);
 
-    try {
-      const res = await githubRequest(
-        "PUT",
-        `/repos/${GITHUB_REPO}/contents/${encodedPath}`,
-        body
-      );
-      return {
-        ok: true,
-        fileName,
-        commitSha: res.data && res.data.commit ? res.data.commit.sha : null
-      };
-    } catch (err) {
-      // Nếu xung đột sha (409) do commit đồng thời, thử lấy lại sha và ghi lại 1 lần
-      if (err.statusCode === 409 && attempt === 1) {
-        continue;
+      // Tránh commit thừa nếu nội dung trên GitHub đã giống hệt file local
+      if (info.exists && info.content === fileText) {
+        return { ok: true, fileName, skippedUnchanged: true, sha: info.sha };
       }
-      throw err;
+
+      const body = {
+        message: commitMessage || `Update ${fileName} from web app`,
+        content: base64Content,
+        branch: GITHUB_BRANCH
+      };
+      if (info.sha) {
+        body.sha = info.sha;
+      }
+
+      try {
+        const res = await githubRequest(
+          "PUT",
+          `/repos/${GITHUB_REPO}/contents/${encodedPath}`,
+          body
+        );
+        return {
+          ok: true,
+          fileName,
+          commitSha: res.data && res.data.commit ? res.data.commit.sha : null
+        };
+      } catch (err) {
+        const isConflict = err.statusCode === 409 || err.statusCode === 422;
+        if (isConflict && attempt < maxAttempts) {
+          await sleepMs(250 * attempt);
+          continue;
+        }
+        throw err;
+      }
     }
-  }
+  });
 }
 
 async function syncFilesToGithub(fileSpecs, actorName = "system") {
