@@ -34,6 +34,7 @@ let NHAN_LUC_DB = null;
 let INTRO_DB = null;
 let OPS_DB = null;
 let DEXUAT_DB = null;
+let HIEU_SUAT_DB = null;
 let isServerMode = false;
 let viewStack = [];
 
@@ -43,6 +44,7 @@ const NHAN_LUC_STORAGE_KEY = "SR_SUB_NHAN_LUC_DB";
 const INTRO_STORAGE_KEY = "SR_SUB_INTRO_DB";
 const OPS_STORAGE_KEY = "SR_SUB_OPS_DB";
 const DEXUAT_STORAGE_KEY = "SR_SUB_DEXUAT_DB";
+const HIEU_SUAT_STORAGE_KEY = "SR_SUB_HIEU_SUAT_DB";
 
 let CURRENT_USER = null;
 let ENTRY_MODE = sessionStorage.getItem(ENTRY_MODE_KEY) || "";
@@ -259,7 +261,8 @@ function logoutUser() {
     "SR_SUB_NHAN_LUC_DB",
     "SR_SUB_INTRO_DB",
     "SR_SUB_OPS_DB",
-    "SR_SUB_DEXUAT_DB"
+    "SR_SUB_DEXUAT_DB",
+    "SR_SUB_HIEU_SUAT_DB"
   ];
   for (const k of keysToClear) localStorage.removeItem(k);
   sessionStorage.removeItem(ENTRY_MODE_KEY);
@@ -351,6 +354,28 @@ async function syncDexuatToServer(nextDexuat = DEXUAT_DB) {
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) throw new Error(data.error || "Lưu dữ liệu Cải tiến / Đề xuất thất bại");
+  return true;
+}
+
+async function syncHieuSuatToServer(nextHieuSuat = HIEU_SUAT_DB) {
+  const weeks = (nextHieuSuat && nextHieuSuat.weeks) || {};
+  const keys = Object.keys(weeks).sort(
+    (a, b) => (parseInt(a.replace(/\D+/g, ""), 10) || 0) - (parseInt(b.replace(/\D+/g, ""), 10) || 0)
+  );
+  HIEU_SUAT_DB = {
+    version: Number(nextHieuSuat?.version) || 1,
+    latestWeek: nextHieuSuat?.latestWeek || (keys[keys.length - 1] || ""),
+    weeks
+  };
+  localStorage.setItem(HIEU_SUAT_STORAGE_KEY, JSON.stringify(HIEU_SUAT_DB));
+  if (!isServerMode) return false;
+  const resp = await fetch("/api/hieu-suat", {
+    method: "POST",
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ hieuSuat: HIEU_SUAT_DB })
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.error || "Lưu dữ liệu Hiệu suất Model thất bại");
   return true;
 }
 
@@ -1408,6 +1433,7 @@ async function initApp() {
     INTRO_DB = payload.intro || loadJsonFromLocalStorage(INTRO_STORAGE_KEY, { sections: [] });
     OPS_DB = payload.ops || loadJsonFromLocalStorage(OPS_STORAGE_KEY, { plans: [], reports: [] });
     DEXUAT_DB = payload.dexuat || loadJsonFromLocalStorage(DEXUAT_STORAGE_KEY, { version: 1, items: [] });
+    HIEU_SUAT_DB = payload.hieuSuat || loadJsonFromLocalStorage(HIEU_SUAT_STORAGE_KEY, { version: 1, latestWeek: "", weeks: {} });
 
     CURRENT_USER = payload.user || null;
     if (!CURRENT_USER && getAuthToken()) {
@@ -1438,8 +1464,9 @@ function loadOfflineMode(badge) {
   NHAN_LUC_DB = loadNhanLucFromStorage();
   INTRO_DB = loadJsonFromLocalStorage(INTRO_STORAGE_KEY, { sections: [] });
   OPS_DB = loadJsonFromLocalStorage(OPS_STORAGE_KEY, { plans: [], reports: [] });
-  DEXUAT_DB = loadJsonFromLocalStorage(DEXUAT_STORAGE_KEY, { version: 1, items: [] });
-  isServerMode = false;
+    DEXUAT_DB = loadJsonFromLocalStorage(DEXUAT_STORAGE_KEY, { version: 1, items: [] });
+    HIEU_SUAT_DB = loadJsonFromLocalStorage(HIEU_SUAT_STORAGE_KEY, { version: 1, latestWeek: "", weeks: {} });
+    isServerMode = false;
   startLiveStatusBadge("Online");
   updateAuthUIState();
   const w = document.getElementById("welcomeOverlay");
