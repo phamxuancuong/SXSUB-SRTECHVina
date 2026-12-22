@@ -85,25 +85,45 @@ function renderTab3Input() {
               </td>
             </tr>
             <tr>
-              <td class="fw-bold text-left">Sale Per Son SUB</td>
-              <td>SALE PERSON THEO ITEM FILE OK (SUB)</td>
-              <td><input type="number" step="0.01" id="target_sub_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Mục tiêu..." /></td>
-              <td><input type="number" step="0.01" id="val_sub_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Sales Person..." /></td>
-              <td>
-                <input type="file" id="file_sub_sp" accept=".xlsx, .xls" style="display:none;" onchange="handleKpiExcelUpload(event)" />
-                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_sub_sp').click()">Chọn file Sale Per Son SUB</button>
-              </td>
-            </tr>
-            <tr>
-              <td class="fw-bold text-left">Sale Per Son SUB Total</td>
-              <td>SALE PERSON THEO ITEM FILE OK (G.TOTAL)</td>
-              <td><input type="number" step="0.01" id="target_total_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Mục tiêu..." /></td>
-              <td><input type="number" step="0.01" id="val_total_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Sales Person..." /></td>
-              <td>
-                <input type="file" id="file_total_sp" accept=".xlsx, .xls" style="display:none;" onchange="handleKpiExcelUpload(event)" />
-                <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_total_sp').click()">Chọn file Sale Per Son Total</button>
-              </td>
-            </tr>
+  <td class="fw-bold text-left">Sale Per Son SUB</td>
+  <td>SALE PERSON THEO ITEM FILE OK (SUB)</td>
+  <td>
+    <select id="week_sub_sp" class="input-cell" style="width:110px; text-align:center;" ${canManual ? "" : "disabled"}>
+      <option value="W48">W48</option>
+      <option value="W49" selected>W49</option>
+      <option value="W50">W50</option>
+      <option value="W51">W51</option>
+      <option value="W52">W52</option>
+    </select>
+  </td>
+  <td>
+    <input type="number" step="0.01" id="target_sub_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Mục tiêu Sale..." />
+  </td>
+  <td>
+    <input type="file" id="file_sub_sp" accept=".xlsx, .xls" style="display:none;" onchange="handleKpiExcelUpload(event)" />
+    <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_sub_sp').click()">Chọn file Sale Per Son SUB</button>
+  </td>
+</tr>
+<tr>
+  <td class="fw-bold text-left">Sale Per Son SUB Total</td>
+  <td>SALE PERSON THEO ITEM FILE OK (G.TOTAL)</td>
+  <td>
+    <select id="week_total_sp" class="input-cell" style="width:110px; text-align:center;" ${canManual ? "" : "disabled"}>
+      <option value="W48">W48</option>
+      <option value="W49" selected>W49</option>
+      <option value="W50">W50</option>
+      <option value="W51">W51</option>
+      <option value="W52">W52</option>
+    </select>
+  </td>
+  <td>
+    <input type="number" step="0.01" id="target_total_sp" class="input-cell" ${canManual ? "" : "disabled"} placeholder="Mục tiêu Sale..." />
+  </td>
+  <td>
+    <input type="file" id="file_total_sp" accept=".xlsx, .xls" style="display:none;" onchange="handleKpiExcelUpload(event)" />
+    <button class="btn btn-excel" ${canAnyExcel ? "" : "disabled style='opacity:0.45; cursor:not-allowed;'"} onclick="document.getElementById('file_total_sp').click()">Chọn file Sale Per Son Total</button>
+  </td>
+</tr>
             <tr>
               <td class="fw-bold text-left">Nhân lực / Kế hoạch (BPSX & Sale per son)</td>
               <td>Dữ liệu (Tổng nhân lực, ST, Sale per son, Kế hoạch)</td>
@@ -518,18 +538,28 @@ async function handleSaveInput() {
     }
   });
 
+  const weekSubSp = document.getElementById("week_sub_sp")?.value || `W${week}`;
   const targetSubSp = document.getElementById("target_sub_sp")?.value;
-  const valSubSp = document.getElementById("val_sub_sp")?.value;
+  const weekTotalSp = document.getElementById("week_total_sp")?.value || `W${week}`;
   const targetTotSp = document.getElementById("target_total_sp")?.value;
-  const valTotSp = document.getElementById("val_total_sp")?.value;
 
-  if (targetSubSp !== "") {
+  nextKpi.targets = nextKpi.targets || {};
+  nextKpi.targets.weekly_targets = nextKpi.targets.weekly_targets || { SUB: {}, G_TOTAL: {} };
+  nextKpi.targets.weekly_targets.SUB = nextKpi.targets.weekly_targets.SUB || {};
+  nextKpi.targets.weekly_targets.G_TOTAL = nextKpi.targets.weekly_targets.G_TOTAL || {};
+
+  if (targetSubSp !== "" && !isNaN(Number(targetSubSp))) {
     hasAnyEntry = true;
-    nextKpi.targets.sub_week = Number(targetSubSp);
+    const v = Number(targetSubSp);
+    nextKpi.targets.weekly_targets.SUB[weekSubSp] = v;
+    nextKpi.targets.sub_week = v;
   }
-  if (targetTotSp !== "") {
+
+  if (targetTotSp !== "" && !isNaN(Number(targetTotSp))) {
     hasAnyEntry = true;
-    nextKpi.targets.total_week = Number(targetTotSp);
+    const v = Number(targetTotSp);
+    nextKpi.targets.weekly_targets.G_TOTAL[weekTotalSp] = v;
+    nextKpi.targets.total_week = v;
   }
 
   const labelDay = dateVal.slice(5);
@@ -584,10 +614,14 @@ function handleCancelInput() {
     if (pEl) pEl.value = "";
     if (oEl) oEl.value = "";
   });
-  ["target_sub_sp", "val_sub_sp", "target_total_sp", "val_total_sp"].forEach(id => {
+  ["target_sub_sp", "target_total_sp"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
+  const wSub = document.getElementById("week_sub_sp");
+  const wTot = document.getElementById("week_total_sp");
+  if (wSub) wSub.value = "W49";
+  if (wTot) wTot.value = "W49";
   const fb = document.getElementById("saveFeedback");
   if (fb) fb.style.display = "none";
 }
