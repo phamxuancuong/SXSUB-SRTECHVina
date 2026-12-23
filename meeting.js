@@ -1,25 +1,131 @@
 /* =========================================================================
-   MEETING.JS: MODULE ĐỘC LẬP CHO KHU VỰC MEETING
-   - Tiêu đề trên cùng: MEETING WEEK n (n lấy từ tuần gần nhất của Sale person trong KPI)
-   - 3 tab chính: KPI | HIỆN TRẠNG | CẢI TIẾN + tab nhỏ LỊCH SỬ (xem lại các tuần họp trước)
-   - Lưu / đọc dữ liệu họp qua meeting-save.json (API /api/meeting + localStorage fallback)
-   - Nút trình chiếu ▶ (PowerPoint mode) + chuyển ngôn ngữ VI / KO
+   MEETING.JS v2: MODULE ĐỘC LẬP CHO KHU VỰC MEETING
+   - Tiêu đề: MEETING WEEK n (tự lấy tuần gần nhất của Sale person trong KPI)
+   - Tab 1 (KPI): Chỉ 2 phần Sale (SUB & SUB Total) + Phân tích & Mô phỏng
+   - Tab 2 (HIỆN TRẠNG): LOSSTIME | HIỆU SUẤT MODEL | NHÂN LỰC | KẾ HOẠCH | KHÁC
+   - Tab 3 (CẢI TIẾN): Quản lý đề xuất/cải tiến (đồng bộ DEXUAT_DB nếu có)
+   - Tab phụ (LỊCH SỬ): Xem & nạp lại các phiên họp từ meeting-save.json
+   - Trình chiếu (▶): Fullscreen slide deck có điều hướng ← / → / Esc & nút quay lại
+   - Đa ngôn ngữ: VI / KO đồng bộ với SR_SUB_UI_LANG
    ========================================================================= */
 (function (APP) {
   "use strict";
 
-  const STORAGE_KEY = "SR_SUB_MEETING_SAVE_V1";
+  const STORAGE_KEY = "SR_SUB_MEETING_SAVE_V2";
+  const LANG_KEY = "SR_SUB_UI_LANG";
+
+  const I18N = {
+    vi: {
+      storageFile: "File lưu trữ",
+      tabKpi: "KPI",
+      tabStatus: "HIỆN TRẠNG",
+      tabImprove: "CẢI TIẾN",
+      tabHistory: "Lịch sử",
+      saveMeeting: "Lưu Meeting",
+      presentTitle: "Trình chiếu Meeting",
+      backHub: "Quay lại Hub",
+      backMeeting: "← Quay lại Meeting",
+      kpiTitle: "KPI — 2 PHẦN SALE (SUB & SUB TOTAL)",
+      kpiSubDesc: "Chỉ hiển thị 2 phần Sale person (SUB và SUB Total) để tập trung họp.",
+      openFullKpi: "Mở KPI đầy đủ (nếu cần)",
+      saleSub: "Sale per son SUB",
+      saleTotal: "Sale per son SUB Total",
+      actual: "Thực tế",
+      target: "Mục tiêu",
+      gap: "Chênh lệch",
+      simTitle: "PHÂN TÍCH & MÔ PHỎNG KPI CHƯA ĐẠT",
+      simSubTotal: "Mô phỏng SUB / TOTAL",
+      effDelta: "Cải thiện hiệu suất / UPH",
+      hcDelta: "Biến động nhân lực",
+      lossRec: "Thu hồi Losstime",
+      noteLabel: "Ghi chú kết luận cuộc họp (lưu vào meeting-save.json)",
+      notePlaceholder: "Nhập nguyên nhân chính, hành động, người phụ trách...",
+      subLosstime: "LOSSTIME",
+      subModel: "HIỆU SUẤT MODEL",
+      subHr: "NHÂN LỰC",
+      subPlan: "HIỆU SUẤT KẾ HOẠCH",
+      subOther: "KHÁC",
+      improveTitle: "CẢI TIẾN & ĐỀ XUẤT HÀNH ĐỘNG",
+      improveAddPlaceholder: "Nhập nội dung cải tiến / hành động...",
+      improveAddBtn: "+ Thêm cải tiến",
+      historyTitle: "LỊCH SỬ CÁC TUẦN HỌP (meeting-save.json)",
+      loadSession: "Nạp phiên này",
+      noHistory: "Chưa có phiên họp nào được lưu.",
+      savedServer: "Đã lưu vào meeting-save.json",
+      savedLocal: "Đã lưu local (offline fallback)",
+      exitSlide: "Thoát chiếu",
+      prevSlide: "Trước",
+      nextSlide: "Tiếp"
+    },
+    ko: {
+      storageFile: "저장 파일",
+      tabKpi: "KPI",
+      tabStatus: "현황",
+      tabImprove: "개선",
+      tabHistory: "이력",
+      saveMeeting: "회의 저장",
+      presentTitle: "회의 프레젠테이션",
+      backHub: "허브로 이동",
+      backMeeting: "← 회의로 돌아가기",
+      kpiTitle: "KPI — SALE 2개 항목 (SUB & SUB TOTAL)",
+      kpiSubDesc: "회의 집중을 위해 Sale person 2개 항목(SUB, SUB Total)만 표시합니다.",
+      openFullKpi: "전체 KPI 보기",
+      saleSub: "Sale per son SUB",
+      saleTotal: "Sale per son SUB Total",
+      actual: "실적",
+      target: "목표",
+      gap: "차이",
+      simTitle: "미달 KPI 분석 및 시뮬레이션",
+      simSubTotal: "시뮬레이션 SUB / TOTAL",
+      effDelta: "효율 / UPH 개선",
+      hcDelta: "인원 변동",
+      lossRec: "로스탐 회수",
+      noteLabel: "회의 결론 메모 (meeting-save.json 저장)",
+      notePlaceholder: "주요 원인, 실행 항목, 담당자를 입력하세요...",
+      subLosstime: "로스탐",
+      subModel: "모델 효율",
+      subHr: "인력",
+      subPlan: "계획 달성률",
+      subOther: "기타",
+      improveTitle: "개선 및 실행 제안",
+      improveAddPlaceholder: "개선/실행 항목을 입력하세요...",
+      improveAddBtn: "+ 개선 추가",
+      historyTitle: "이전 회의 이력 (meeting-save.json)",
+      loadSession: "이 세션 불러오기",
+      noHistory: "저장된 회의 이력이 없습니다.",
+      savedServer: "meeting-save.json에 저장됨",
+      savedLocal: "로컬 저장됨 (오프라인 백업)",
+      exitSlide: "종료",
+      prevSlide: "이전",
+      nextSlide: "다음"
+    }
+  };
+
+  const SLIDES = [
+    { key: "kpi_sale",  labelVi: "Slide 1: KPI Sale (SUB & Total)", labelKo: "슬라이드 1: KPI Sale" },
+    { key: "kpi_sim",   labelVi: "Slide 2: Phân tích & Mô phỏng",    labelKo: "슬라이드 2: 분석 및 시뮬레이션" },
+    { key: "losstime",  labelVi: "Slide 3: Hiện trạng - LOSSTIME",    labelKo: "슬라이드 3: 현황 - 로스탐" },
+    { key: "model",     labelVi: "Slide 4: Hiện trạng - Model",       labelKo: "슬라이드 4: 현황 - 모델 효율" },
+    { key: "hr",        labelVi: "Slide 5: Hiện trạng - Nhân lực",    labelKo: "슬라이드 5: 현황 - 인력" },
+    { key: "plan",      labelVi: "Slide 6: Hiện trạng - Kế hoạch",    labelKo: "슬라이드 6: 현황 - 계획 달성률" },
+    { key: "improve",   labelVi: "Slide 7: Cải tiến",                 labelKo: "슬라이드 7: 개선" },
+    { key: "history",   labelVi: "Slide 8: Lịch sử họp",              labelKo: "슬라이드 8: 회의 이력" }
+  ];
 
   const STATE = {
-    mainTab: "kpi",          // "kpi" | "status" | "improve" | "history"
+    lang: (localStorage.getItem(LANG_KEY) === "ko" ? "ko" : "vi"),
+    mainTab: "kpi",           // "kpi" | "status" | "improve" | "history"
     statusSubTab: "losstime", // "losstime" | "model" | "hr" | "plan" | "other"
-    hrSubTab: "tong_quan",    // "tong_quan" | "phan_bo" | "nhan_luc_sx"
+    hrSubTab: "tong_quan",
+    kpiSubView: "summary",    // "summary" | "detail_sub" | "detail_total"
     slideActive: false,
     slideIndex: 0,
     simEffDelta: 3,
     simHeadcountDelta: 0,
     simLossRecovery: 50,
     meetingNote: "",
+    newImproveText: "",
+    localImprovements: [],
     selectedHistoryId: "",
     saveStatusMsg: "",
     db: {
@@ -27,49 +133,26 @@
       updatedAt: null,
       latestWeek: "",
       sessions: [],
-      simulation: {
-        simEffDelta: 3,
-        simHeadcountDelta: 0,
-        simLossRecovery: 50,
-        note: ""
-      }
+      simulation: { simEffDelta: 3, simHeadcountDelta: 0, simLossRecovery: 50, note: "" }
     }
   };
 
-  const SLIDES = [
-    { key: "kpi_table", label: "Slide 1: KPI SẢN XUẤT" },
-    { key: "kpi_sim",   label: "Slide 2: Phân tích & Mô phỏng KPI" },
-    { key: "losstime",  label: "Slide 3: Hiện trạng - LOSSTIME" },
-    { key: "model",     label: "Slide 4: Hiện trạng - HIỆU SUẤT MODEL" },
-    { key: "hr",        label: "Slide 5: Hiện trạng - NHÂN LỰC" },
-    { key: "plan",      label: "Slide 6: Hiện trạng - HIỆU SUẤT KẾ HOẠCH" },
-    { key: "history",   label: "Slide 7: LỊCH SỬ HỌP" },
-    { key: "improve",   label: "Slide 8: CẢI TIẾN" }
-  ];
-
-  function getLang() {
-    return localStorage.getItem("SR_SUB_UI_LANG") === "ko" ? "ko" : "vi";
+  function t(key) {
+    return (I18N[STATE.lang] && I18N[STATE.lang][key]) || I18N.vi[key] || key;
   }
 
-  function setMeetingLang(lang) {
-    if (typeof window.switchLanguageGlobal === "function") {
-      window.switchLanguageGlobal(lang);
-    } else {
-      localStorage.setItem("SR_SUB_UI_LANG", lang);
-    }
-    render();
+  function escHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function extractWeekNum(raw) {
     if (!raw) return 0;
     const m = String(raw).match(/W\s*0*(\d+)/i);
     if (m) return parseInt(m[1], 10) || 0;
-    const d = new Date(raw);
-    if (!isNaN(d.getTime())) {
-      const firstJan = new Date(d.getFullYear(), 0, 1);
-      const days = Math.floor((d - firstJan) / 86400000);
-      return Math.ceil((days + firstJan.getDay() + 1) / 7);
-    }
     return 0;
   }
 
@@ -80,73 +163,42 @@
       ...(Array.isArray(secs.SUB) ? secs.SUB : []),
       ...(Array.isArray(secs.G_TOTAL) ? secs.G_TOTAL : [])
     ];
-
     let bestNum = 0;
-    let bestLabel = "";
-
-    for (const item of pools) {
-      if (!item) continue;
-      const candidates = [item.week, item.label, item.date];
-      for (const c of candidates) {
-        const num = extractWeekNum(c);
-        if (num > bestNum) {
-          bestNum = num;
-          bestLabel = `W${num}`;
-        }
+    for (const it of pools) {
+      if (!it) continue;
+      for (const c of [it.week, it.label, it.date]) {
+        const n = extractWeekNum(c);
+        if (n > bestNum) bestNum = n;
       }
     }
-
-    if (!bestNum && kpi.targets && kpi.targets.weekly_targets) {
-      const keys = Object.keys(kpi.targets.weekly_targets.SUB || {});
-      for (const k of keys) {
-        const num = extractWeekNum(k);
-        if (num > bestNum) {
-          bestNum = num;
-          bestLabel = `W${num}`;
-        }
-      }
-    }
-
     return {
-      weekNum: bestNum || 0,
+      weekNum: bestNum,
       weekCode: bestNum ? `W${bestNum}` : "",
       title: bestNum ? `MEETING WEEK ${bestNum}` : "MEETING WEEK"
     };
   }
 
-  function normalizeMeetingDb(raw) {
-    const base = {
-      version: 1,
-      updatedAt: null,
-      latestWeek: "",
-      sessions: [],
-      simulation: {
-        simEffDelta: 3,
-        simHeadcountDelta: 0,
-        simLossRecovery: 50,
-        note: ""
-      }
-    };
-    if (!raw || typeof raw !== "object") return base;
+  function normalizeDb(raw) {
+    const d = raw && typeof raw === "object" ? raw : {};
     return {
-      version: Number(raw.version) || 1,
-      updatedAt: raw.updatedAt || null,
-      latestWeek: String(raw.latestWeek || ""),
-      sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
+      version: Number(d.version) || 1,
+      updatedAt: d.updatedAt || null,
+      latestWeek: String(d.latestWeek || ""),
+      sessions: Array.isArray(d.sessions) ? d.sessions : [],
       simulation: {
-        simEffDelta: Number(raw.simulation?.simEffDelta ?? 3) || 0,
-        simHeadcountDelta: Number(raw.simulation?.simHeadcountDelta ?? 0) || 0,
-        simLossRecovery: Number(raw.simulation?.simLossRecovery ?? 50) || 0,
-        note: String(raw.simulation?.note || "")
+        simEffDelta: Number(d.simulation?.simEffDelta ?? 3) || 0,
+        simHeadcountDelta: Number(d.simulation?.simHeadcountDelta ?? 0) || 0,
+        simLossRecovery: Number(d.simulation?.simLossRecovery ?? 50) || 0,
+        note: String(d.simulation?.note || "")
       }
     };
   }
 
   async function loadMeetingSave() {
-    let localData = null;
+    let local = null;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) localData = JSON.parse(raw);
+      if (raw) local = JSON.parse(raw);
     } catch (_) {}
 
     if (typeof isServerMode !== "undefined" && isServerMode) {
@@ -154,64 +206,52 @@
         const headers = typeof getAuthHeaders === "function" ? getAuthHeaders() : {};
         const resp = await fetch("/api/meeting", { headers });
         if (resp.ok) {
-          const payload = await resp.json();
-          const serverData = payload && (payload.data || payload.meeting);
-          if (serverData) {
-            STATE.db = normalizeMeetingDb(serverData);
+          const json = await resp.json();
+          const serverData = json && (json.data || json.meeting);
+          if (serverData && (serverData.updatedAt || (serverData.sessions && serverData.sessions.length))) {
+            STATE.db = normalizeDb(serverData);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE.db));
-            syncStateFromDb();
+            syncFromDb();
             return;
           }
         }
       } catch (_) {}
     }
 
-    STATE.db = normalizeMeetingDb(localData);
-    syncStateFromDb();
+    STATE.db = normalizeDb(local);
+    syncFromDb();
   }
 
-  function syncStateFromDb() {
+  function syncFromDb() {
     STATE.simEffDelta = STATE.db.simulation.simEffDelta;
     STATE.simHeadcountDelta = STATE.db.simulation.simHeadcountDelta;
     STATE.simLossRecovery = STATE.db.simulation.simLossRecovery;
     STATE.meetingNote = STATE.db.simulation.note || "";
-    if (!STATE.selectedHistoryId && STATE.db.sessions.length > 0) {
+    if (!STATE.selectedHistoryId && STATE.db.sessions.length) {
       STATE.selectedHistoryId = STATE.db.sessions[0].id;
     }
   }
 
-  function getLatestKpiSummary() {
+  function getSaleSections() {
     const kpi = (typeof KPI_DB !== "undefined" && KPI_DB) || {};
     const secs = kpi.sections || {};
     const targets = kpi.targets || {};
-    const subArr = Array.isArray(secs.SUB) ? secs.SUB : [];
-    const totArr = Array.isArray(secs.G_TOTAL) ? secs.G_TOTAL : [];
+    const subRows = Array.isArray(secs.SUB) ? secs.SUB : [];
+    const totalRows = Array.isArray(secs.G_TOTAL) ? secs.G_TOTAL : [];
 
-    const lastSub = subArr.length ? subArr[subArr.length - 1] : null;
-    const lastTot = totArr.length ? totArr[totArr.length - 1] : null;
+    const lastSub = subRows.length ? subRows[subRows.length - 1] : null;
+    const lastTot = totalRows.length ? totalRows[totalRows.length - 1] : null;
 
     const subActual = Number(lastSub?.salesPerson ?? lastSub?.value ?? 0) || 0;
     const totActual = Number(lastTot?.salesPerson ?? lastTot?.value ?? 0) || 0;
     const subTarget = Number(targets.sub_week ?? targets.next_week_target ?? 28) || 28;
     const totTarget = Number(targets.total_week ?? targets.next_week_target ?? 30) || 30;
-    const headcount = Number(
-      lastSub?.labor ?? lastTot?.labor ??
-      (typeof NHAN_LUC_DB !== "undefined" && NHAN_LUC_DB?.records?.length) ?? 0
-    ) || 0;
 
-    return {
-      subLabel: lastSub?.label || lastSub?.date || "-",
-      totLabel: lastTot?.label || lastTot?.date || "-",
-      subActual,
-      totActual,
-      subTarget,
-      totTarget,
-      headcount
-    };
+    return { subRows, totalRows, lastSub, lastTot, subActual, totActual, subTarget, totTarget };
   }
 
   function computeSimulation() {
-    const s = getLatestKpiSummary();
+    const s = getSaleSections();
     const factor =
       (1 + STATE.simEffDelta / 100) *
       (1 + STATE.simLossRecovery * 0.0005) /
@@ -225,14 +265,14 @@
     };
   }
 
-  async function saveMeetingSnapshot() {
+  async function saveSnapshot() {
     const wk = getLatestSalePersonWeek();
     const sim = computeSimulation();
     const actor = (typeof CURRENT_USER !== "undefined" && CURRENT_USER)
       ? `${CURRENT_USER.fullName || CURRENT_USER.username} (${CURRENT_USER.username})`
       : "Local";
 
-    const sessionRecord = {
+    const session = {
       id: "mtg_" + Date.now(),
       weekNum: wk.weekNum,
       weekCode: wk.weekCode || "W0",
@@ -241,13 +281,10 @@
       actor,
       note: STATE.meetingNote || "",
       kpi: {
-        subLabel: sim.subLabel,
-        totLabel: sim.totLabel,
         subActual: sim.subActual,
         totActual: sim.totActual,
         subTarget: sim.subTarget,
-        totTarget: sim.totTarget,
-        headcount: sim.headcount
+        totTarget: sim.totTarget
       },
       simulation: {
         simEffDelta: STATE.simEffDelta,
@@ -258,16 +295,11 @@
       }
     };
 
-    const nextSessions = [
-      sessionRecord,
-      ...STATE.db.sessions.filter(x => x.weekCode !== sessionRecord.weekCode || x.savedAt.slice(0, 10) !== sessionRecord.savedAt.slice(0, 10))
-    ];
-
     STATE.db = {
       version: 1,
       updatedAt: new Date().toISOString(),
-      latestWeek: sessionRecord.weekCode,
-      sessions: nextSessions,
+      latestWeek: session.weekCode,
+      sessions: [session, ...STATE.db.sessions].slice(0, 60),
       simulation: {
         simEffDelta: STATE.simEffDelta,
         simHeadcountDelta: STATE.simHeadcountDelta,
@@ -275,7 +307,7 @@
         note: STATE.meetingNote || ""
       }
     };
-    STATE.selectedHistoryId = sessionRecord.id;
+    STATE.selectedHistoryId = session.id;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE.db));
 
     if (typeof isServerMode !== "undefined" && isServerMode) {
@@ -288,191 +320,89 @@
           headers,
           body: JSON.stringify({ data: STATE.db })
         });
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) throw new Error(data.error || "Lưu /api/meeting thất bại");
-        STATE.saveStatusMsg = `Đã lưu ${sessionRecord.weekTitle} vào meeting-save.json`;
+        const json = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(json.error || "API error");
+        STATE.saveStatusMsg = `${t("savedServer")} (${session.weekTitle})`;
       } catch (err) {
-        STATE.saveStatusMsg = `Đã lưu local. Server báo: ${err.message}`;
+        STATE.saveStatusMsg = `${t("savedLocal")}: ${err.message}`;
       }
     } else {
-      STATE.saveStatusMsg = `Đã lưu local ${sessionRecord.weekTitle} (chế độ offline)`;
+      STATE.saveStatusMsg = t("savedLocal");
     }
-
     render();
   }
 
-  function renderHeaderBanner() {
+  function applyLang(lang) {
+    STATE.lang = lang === "ko" ? "ko" : "vi";
+    localStorage.setItem(LANG_KEY, STATE.lang);
+    if (typeof window.switchLanguageGlobal === "function") {
+      window.switchLanguageGlobal(STATE.lang);
+    }
+    render();
+  }
+
+  function renderHeaderAndTabs() {
     const wk = getLatestSalePersonWeek();
-    const lang = getLang();
-    const t = (vi, ko) => (lang === "ko" ? ko : vi);
-
-    return `
-      <div style="background:linear-gradient(90deg,#0f172a,#1e3a8a); color:#fff; padding:10px 16px; border-radius:10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div style="font-size:18px; font-weight:900; letter-spacing:0.5px;">
-          ${wk.title}
-        </div>
-        <div style="font-size:12px; opacity:0.9;">
-          ${t("File lưu trữ", "저장 파일")}: <b>meeting-save.json</b>
-          ${STATE.db.updatedAt ? ` | ${new Date(STATE.db.updatedAt).toLocaleString("vi-VN")}` : ""}
-        </div>
-      </div>
-    `;
-  }
-
-  function renderTopBar() {
-    const lang = getLang();
-    const t = (vi, ko) => (lang === "ko" ? ko : vi);
-
-    return `
-      ${renderHeaderBanner()}
-      <div class="new-page-header" style="flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn ${STATE.mainTab === "kpi" ? "btn-ok" : "btn-cancel"}" onclick="window.SR_APP.modules.meeting.setMainTab('kpi')">
-            ${t("KPI", "KPI")}
-          </button>
-          <button type="button" class="btn ${STATE.mainTab === "status" ? "btn-ok" : "btn-cancel"}" onclick="window.SR_APP.modules.meeting.setMainTab('status')">
-            ${t("HIỆN TRẠNG", "현황")}
-          </button>
-          <button type="button" class="btn ${STATE.mainTab === "improve" ? "btn-ok" : "btn-cancel"}" onclick="window.SR_APP.modules.meeting.setMainTab('improve')">
-            ${t("CẢI TIẾN", "개선")}
-          </button>
-          <button type="button" class="mini-auth-btn" style="${STATE.mainTab === "history" ? "background:#1e3a8a; color:#fff; border-color:#1e3a8a;" : ""}" onclick="window.SR_APP.modules.meeting.setMainTab('history')">
-            🕒 ${t("Lịch sử", "이력")} (${STATE.db.sessions.length})
-          </button>
-        </div>
-
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-save" onclick="window.SR_APP.modules.meeting.saveSnapshot()">
-            💾 ${t("Lưu Meeting", "회의 저장")}
-          </button>
-          <button type="button" class="nav-play-btn" title="${t("Trình chiếu Meeting", "회의 프레젠테이션")}" onclick="window.SR_APP.modules.meeting.toggleSlide(true)">▶</button>
-          <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.setLang('vi')">VI</button>
-          <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.setLang('ko')">한국어 (KO)</button>
-          <button type="button" class="btn btn-cancel" onclick="window.SR_APP.modules.meeting.exitToHub()">← ${t("Quay lại", "뒤로 가기")}</button>
-        </div>
-      </div>
-      ${STATE.saveStatusMsg ? `<div style="margin-bottom:10px; padding:8px 12px; border-radius:8px; background:#eff6ff; color:#1e3a8a; font-size:13px; font-weight:700;">${STATE.saveStatusMsg}</div>` : ""}
-    `;
-  }
-
-  function renderSlideBar() {
-    if (!STATE.slideActive) return "";
-    const cur = SLIDES[STATE.slideIndex] || SLIDES[0];
-    return `
-      <div class="slide-toolbar" style="margin-bottom:12px;">
+    const slideBar = STATE.slideActive ? `
+      <div class="slide-toolbar" style="margin-bottom:10px; border-radius:10px;">
         <div class="slide-nav-group">
-          <button type="button" class="slide-btn" onclick="window.SR_APP.modules.meeting.prevSlide()">◀ (←)</button>
-          <span class="slide-indicator">${cur.label} (${STATE.slideIndex + 1}/${SLIDES.length})</span>
-          <button type="button" class="slide-btn" onclick="window.SR_APP.modules.meeting.nextSlide()">(→) ▶</button>
+          <button type="button" class="slide-btn" onclick="window.SR_APP.modules.meeting.prevSlide()">◀ ${t("prevSlide")}</button>
+          <span class="slide-indicator">${STATE.lang === "ko" ? (SLIDES[STATE.slideIndex]?.labelKo || "") : (SLIDES[STATE.slideIndex]?.labelVi || "")} (${STATE.slideIndex + 1}/${SLIDES.length})</span>
+          <button type="button" class="slide-btn" onclick="window.SR_APP.modules.meeting.nextSlide()">${t("nextSlide")} ▶</button>
         </div>
-        <div class="slide-nav-group">
-          <button type="button" class="slide-btn" style="background:#dc2626; border-color:#ef4444;" onclick="window.SR_APP.modules.meeting.toggleSlide(false)">✕ Esc</button>
+        <button type="button" class="slide-btn" style="background:#dc2626; border-color:#ef4444;" onclick="window.SR_APP.modules.meeting.toggleSlide(false)">✕ ${t("exitSlide")} (Esc)</button>
+      </div>
+    ` : "";
+
+    return `
+      ${slideBar}
+      <div style="background:linear-gradient(90deg,#0f172a,#1e3a8a); color:#fff; padding:12px 16px; border-radius:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="font-size:20px; font-weight:900; letter-spacing:0.6px;">${escHtml(wk.title)}</div>
+        <div style="font-size:12px; opacity:0.92;">
+          ${t("storageFile")}: <b>meeting-save.json</b>
+          ${STATE.db.updatedAt ? ` · ${new Date(STATE.db.updatedAt).toLocaleString(STATE.lang === "ko" ? "ko-KR" : "vi-VN")}` : ""}
         </div>
       </div>
+
+      <div class="new-page-header" style="flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn ${STATE.mainTab === "kpi" ? "btn-ok" : "btn-cancel"}" onclick="window.SR_APP.modules.meeting.setMainTab('kpi')">${t("tabKpi")}</button>
+          <button type="button" class="btn ${STATE.mainTab === "status" ? "btn-ok" : "btn-cancel"}" onclick="window.SR_APP.modules.meeting.setMainTab('status')">${t("tabStatus")}</button>
+          <button type="button" class="btn ${STATE.mainTab === "improve" ? "btn-ok" : "btn-cancel"}" onclick="window.SR_APP.modules.meeting.setMainTab('improve')">${t("tabImprove")}</button>
+          <button type="button" class="mini-auth-btn" style="${STATE.mainTab === "history" ? "background:#1e3a8a;color:#fff;border-color:#1e3a8a;" : ""}" onclick="window.SR_APP.modules.meeting.setMainTab('history')">🕒 ${t("tabHistory")} (${STATE.db.sessions.length})</button>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-save" onclick="window.SR_APP.modules.meeting.saveSnapshot()">💾 ${t("saveMeeting")}</button>
+          <button type="button" class="nav-play-btn" title="${t("presentTitle")}" onclick="window.SR_APP.modules.meeting.toggleSlide(true)">▶</button>
+          <button type="button" class="mini-auth-btn" style="${STATE.lang === "vi" ? "background:#0f172a;color:#fff;" : ""}" onclick="window.SR_APP.modules.meeting.setLang('vi')">VI</button>
+          <button type="button" class="mini-auth-btn" style="${STATE.lang === "ko" ? "background:#0f172a;color:#fff;" : ""}" onclick="window.SR_APP.modules.meeting.setLang('ko')">한국어</button>
+          <button type="button" class="btn btn-cancel" onclick="window.SR_APP.modules.meeting.exitToHub()">← ${t("backHub")}</button>
+        </div>
+      </div>
+
+      ${STATE.saveStatusMsg ? `<div style="margin-bottom:12px; padding:8px 12px; border-radius:8px; background:#eff6ff; color:#1e3a8a; font-size:13px; font-weight:700;">${escHtml(STATE.saveStatusMsg)}</div>` : ""}
     `;
   }
 
-  function renderKpiAnalysisAndSimulation() {
-    const sim = computeSimulation();
-    const subPct = sim.subTarget > 0 ? Math.min(130, Math.round((sim.subActual / sim.subTarget) * 100)) : 0;
-    const totPct = sim.totTarget > 0 ? Math.min(130, Math.round((sim.totActual / sim.totTarget) * 100)) : 0;
-
-    const causes = [
-      sim.subGap < 0
-        ? `Sale per son SUB (${sim.subActual}) đang thấp hơn mục tiêu (${sim.subTarget}) ${Math.abs(sim.subGap)}$/người.`
-        : "Sale per son SUB đang đạt/vượt mục tiêu.",
-      sim.totGap < 0
-        ? `Sale per son SUB Total (${sim.totActual}) hụt ${Math.abs(sim.totGap)}$/người so với chuẩn (${sim.totTarget}).`
-        : "Sale per son SUB Total đang đạt/vượt mục tiêu.",
-      "Đòn bẩy ưu tiên: giảm Loss time chuyển model, cân bằng OP/UPH và kiểm soát tỷ lệ nhân lực gián tiếp."
-    ];
-
+  function renderSaleRowsTable(rows, title) {
+    const slice = (rows || []).slice(-12).reverse();
     return `
-      <div class="new-page-card" style="margin-top:16px; border-top:4px solid #0284c7;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <div style="font-size:16px; font-weight:900; color:#1e3a8a;">
-            PHÂN TÍCH &amp; MÔ PHỎNG DOANH THU / KPI CHƯA ĐẠT YÊU CẦU
-          </div>
-          <div style="font-size:12px; color:#475569;">
-            Mốc gần nhất: SUB (${sim.subLabel}) | TOTAL (${sim.totLabel}) | Nhân lực: ${sim.headcount || "-"}
-          </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:14px;">
-          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px;">
-            <div style="font-size:12px; color:#475569; font-weight:700;">SUB hiện tại / Mục tiêu</div>
-            <div style="font-size:20px; font-weight:900; color:${sim.subGap < 0 ? "#dc2626" : "#15803d"};">
-              ${sim.subActual} / ${sim.subTarget} (${sim.subGap >= 0 ? "+" : ""}${sim.subGap})
-            </div>
-            <div style="height:8px; background:#e2e8f0; border-radius:999px; margin-top:8px; overflow:hidden;">
-              <div style="width:${subPct}%; height:100%; background:${sim.subGap < 0 ? "#ef4444" : "#16a34a"};"></div>
-            </div>
-          </div>
-
-          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px;">
-            <div style="font-size:12px; color:#475569; font-weight:700;">SUB Total hiện tại / Mục tiêu</div>
-            <div style="font-size:20px; font-weight:900; color:${sim.totGap < 0 ? "#dc2626" : "#15803d"};">
-              ${sim.totActual} / ${sim.totTarget} (${sim.totGap >= 0 ? "+" : ""}${sim.totGap})
-            </div>
-            <div style="height:8px; background:#e2e8f0; border-radius:999px; margin-top:8px; overflow:hidden;">
-              <div style="width:${totPct}%; height:100%; background:${sim.totGap < 0 ? "#f59e0b" : "#16a34a"};"></div>
-            </div>
-          </div>
-
-          <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:12px;">
-            <div style="font-size:12px; color:#1e3a8a; font-weight:700;">Mô phỏng SUB / TOTAL</div>
-            <div style="font-size:20px; font-weight:900; color:#0284c7;">
-              ${sim.simSub} / ${sim.simTot}
-            </div>
-            <div style="font-size:12px; color:#334155; margin-top:6px;">
-              Chênh lệch chuẩn SUB: <b>${(sim.simSub - sim.subTarget >= 0 ? "+" : "") + (sim.simSub - sim.subTarget).toFixed(2)}</b>
-            </div>
-          </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; background:#f1f5f9; padding:12px; border-radius:10px; margin-bottom:12px;">
-          <label style="font-size:12px; font-weight:700; color:#1e293b;">
-            Cải thiện hiệu suất / UPH: ${STATE.simEffDelta}%
-            <input type="range" min="-10" max="20" step="1" value="${STATE.simEffDelta}"
-              oninput="window.SR_APP.modules.meeting.updateSim('simEffDelta', this.value)" style="width:100%;" />
-          </label>
-          <label style="font-size:12px; font-weight:700; color:#1e293b;">
-            Biến động nhân lực: ${STATE.simHeadcountDelta}%
-            <input type="range" min="-15" max="15" step="1" value="${STATE.simHeadcountDelta}"
-              oninput="window.SR_APP.modules.meeting.updateSim('simHeadcountDelta', this.value)" style="width:100%;" />
-          </label>
-          <label style="font-size:12px; font-weight:700; color:#1e293b;">
-            Thu hồi Losstime: ${STATE.simLossRecovery}%
-            <input type="range" min="0" max="100" step="5" value="${STATE.simLossRecovery}"
-              oninput="window.SR_APP.modules.meeting.updateSim('simLossRecovery', this.value)" style="width:100%;" />
-          </label>
-        </div>
-
-        <div style="margin-bottom:12px;">
-          <label style="display:block; font-size:12px; font-weight:700; color:#1e293b; margin-bottom:4px;">
-            Ghi chú cuộc họp (lưu vào meeting-save.json):
-          </label>
-          <input type="text" value="${(STATE.meetingNote || "").replace(/"/g, "&quot;")}"
-            placeholder="Nhập kết luận / hành động tuần họp..."
-            oninput="window.SR_APP.modules.meeting.updateNote(this.value)"
-            style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;" />
-        </div>
-
+      <div style="background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:12px;">
+        <div style="font-weight:800; color:#1e3a8a; margin-bottom:8px;">${escHtml(title)}</div>
         <div class="table-wrap">
           <table class="po-detail-table">
             <thead>
-              <tr>
-                <th style="width:160px;">Nhóm đánh giá</th>
-                <th>Nhận định &amp; Hành động đề xuất</th>
-              </tr>
+              <tr><th>${STATE.lang === "ko" ? "구분" : "Mốc"}</th><th>Sale/person</th><th>Labor</th></tr>
             </thead>
             <tbody>
-              ${causes.map((c, idx) => `
+              ${slice.length ? slice.map(r => `
                 <tr>
-                  <td class="fw-bold">Điểm ${idx + 1}</td>
-                  <td class="text-left">${c}</td>
+                  <td class="fw-bold">${escHtml(r.label || r.date || r.week || "-")}</td>
+                  <td>${Number(r.salesPerson ?? r.value ?? 0).toFixed(2)}</td>
+                  <td>${r.labor ?? "-"}</td>
                 </tr>
-              `).join("")}
+              `).join("") : `<tr><td colspan="3">-</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -480,199 +410,255 @@
     `;
   }
 
-  function renderIntoHost(host, renderCallback) {
-    if (!host || typeof renderCallback !== "function") return;
-    const origMain = document.getElementById("appMain");
-    const mirror = document.createElement("div");
-    mirror.id = "appMain";
-    origMain.parentNode.insertBefore(mirror, origMain.nextSibling);
-    try {
-      renderCallback();
-      host.innerHTML = mirror.innerHTML;
-    } finally {
-      mirror.remove();
-    }
-  }
+  function renderKpiTab(onlySimulation = false) {
+    const s = computeSimulation();
 
-  function renderKpiTab() {
-    const main = document.getElementById("appMain");
-    main.innerHTML = `
-      <div class="new-page-card">
-        ${renderSlideBar()}
-        ${renderTopBar()}
-        <div class="new-page-heading" style="text-align:center; margin-bottom:10px;">KPI SẢN XUẤT</div>
-        <div id="meetingKpiNativeHost"></div>
-        <div id="meetingKpiSimHost">${renderKpiAnalysisAndSimulation()}</div>
+    if (STATE.kpiSubView === "detail_sub" || STATE.kpiSubView === "detail_total") {
+      const isSub = STATE.kpiSubView === "detail_sub";
+      const rows = isSub ? s.subRows : s.totalRows;
+      document.getElementById("appMain").innerHTML = `
+        <div class="new-page-card">
+          ${renderHeaderAndTabs()}
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+            <div style="font-size:17px; font-weight:900; color:#1e3a8a;">
+              ${isSub ? t("saleSub") : t("saleTotal")}
+            </div>
+            <button type="button" class="btn btn-ok" onclick="window.SR_APP.modules.meeting.setKpiSubView('summary')">
+              ${t("backMeeting")}
+            </button>
+          </div>
+          ${renderSaleRowsTable(rows, isSub ? "SUB Sale per son" : "SUB Total Sale per son")}
+        </div>
+      `;
+      return;
+    }
+
+    const saleCardsHtml = onlySimulation ? "" : `
+      <div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div>
+            <div style="font-size:16px; font-weight:900; color:#0f172a;">${t("kpiTitle")}</div>
+            <div style="font-size:12px; color:#475569;">${t("kpiSubDesc")}</div>
+          </div>
+          <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openFullKpiPage()">
+            ${t("openFullKpi")}
+          </button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
+          <div style="background:#f8fafc; border:2px solid #2563eb; border-radius:12px; padding:14px;">
+            <div style="font-size:13px; font-weight:800; color:#1e3a8a;">1. ${t("saleSub")}</div>
+            <div style="font-size:24px; font-weight:900; color:${s.subGap < 0 ? "#dc2626" : "#15803d"}; margin:6px 0;">
+              ${s.subActual} <span style="font-size:13px; color:#475569;">/ ${t("target")} ${s.subTarget}</span>
+            </div>
+            <div style="font-size:12px; color:#334155; margin-bottom:10px;">
+              ${t("gap")}: <b>${s.subGap >= 0 ? "+" : ""}${s.subGap}</b>
+            </div>
+            <button type="button" class="btn btn-save" onclick="window.SR_APP.modules.meeting.setKpiSubView('detail_sub')">
+              ${STATE.lang === "ko" ? "상세 보기" : "Xem chi tiết SUB"}
+            </button>
+          </div>
+
+          <div style="background:#f8fafc; border:2px solid #0284c7; border-radius:12px; padding:14px;">
+            <div style="font-size:13px; font-weight:800; color:#0369a1;">2. ${t("saleTotal")}</div>
+            <div style="font-size:24px; font-weight:900; color:${s.totGap < 0 ? "#dc2626" : "#15803d"}; margin:6px 0;">
+              ${s.totActual} <span style="font-size:13px; color:#475569;">/ ${t("target")} ${s.totTarget}</span>
+            </div>
+            <div style="font-size:12px; color:#334155; margin-bottom:10px;">
+              ${t("gap")}: <b>${s.totGap >= 0 ? "+" : ""}${s.totGap}</b>
+            </div>
+            <button type="button" class="btn btn-save" onclick="window.SR_APP.modules.meeting.setKpiSubView('detail_total')">
+              ${STATE.lang === "ko" ? "상세 보기" : "Xem chi tiết Total"}
+            </button>
+          </div>
+        </div>
       </div>
     `;
-    renderIntoHost(document.getElementById("meetingKpiNativeHost"), window.renderTab2KPI);
+
+    const simHtml = `
+      <div id="meetingSimBox" style="background:#fff; border:1px solid #cbd5e1; border-top:4px solid #0284c7; border-radius:12px; padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="font-size:15px; font-weight:900; color:#1e3a8a;">${t("simTitle")}</div>
+          <div style="font-size:13px; font-weight:800; color:#0284c7;">${t("simSubTotal")}: ${s.simSub} / ${s.simTot}</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:12px;">
+          <label style="font-size:12px; font-weight:700;">
+            ${t("effDelta")}: ${STATE.simEffDelta}%
+            <input type="range" min="-10" max="20" step="1" value="${STATE.simEffDelta}" style="width:100%;"
+              oninput="window.SR_APP.modules.meeting.updateSim('simEffDelta', this.value)" />
+          </label>
+          <label style="font-size:12px; font-weight:700;">
+            ${t("hcDelta")}: ${STATE.simHeadcountDelta}%
+            <input type="range" min="-15" max="15" step="1" value="${STATE.simHeadcountDelta}" style="width:100%;"
+              oninput="window.SR_APP.modules.meeting.updateSim('simHeadcountDelta', this.value)" />
+          </label>
+          <label style="font-size:12px; font-weight:700;">
+            ${t("lossRec")}: ${STATE.simLossRecovery}%
+            <input type="range" min="0" max="100" step="5" value="${STATE.simLossRecovery}" style="width:100%;"
+              oninput="window.SR_APP.modules.meeting.updateSim('simLossRecovery', this.value)" />
+          </label>
+        </div>
+
+        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">${t("noteLabel")}</label>
+        <input type="text" value="${escHtml(STATE.meetingNote)}" placeholder="${t("notePlaceholder")}"
+          oninput="window.SR_APP.modules.meeting.updateNote(this.value)"
+          style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px;" />
+      </div>
+    `;
+
+    document.getElementById("appMain").innerHTML = `
+      <div class="new-page-card">
+        ${renderHeaderAndTabs()}
+        ${saleCardsHtml}
+        ${simHtml}
+      </div>
+    `;
   }
 
   function renderStatusTab() {
-    const subTabs = [
-      { key: "losstime", label: "LOSSTIME" },
-      { key: "model",    label: "HIỆU SUẤT MODEL" },
-      { key: "hr",       label: "NHÂN LỰC" },
-      { key: "plan",     label: "HIỆU SUẤT KẾ HOẠCH" },
-      { key: "other",    label: "KHÁC" }
+    const subs = [
+      { key: "losstime", label: t("subLosstime") },
+      { key: "model",    label: t("subModel") },
+      { key: "hr",       label: t("subHr") },
+      { key: "plan",     label: t("subPlan") },
+      { key: "other",    label: t("subOther") }
     ];
 
-    const main = document.getElementById("appMain");
-    main.innerHTML = `
-      <div class="new-page-card">
-        ${renderSlideBar()}
-        ${renderTopBar()}
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-          ${subTabs.map(t => `
-            <button type="button" class="btn ${STATE.statusSubTab === t.key ? "btn-save" : "btn-cancel"}"
-              onclick="window.SR_APP.modules.meeting.setStatusSubTab('${t.key}')">${t.label}</button>
-          `).join("")}
-        </div>
-        <div id="meetingStatusHost"></div>
-      </div>
-    `;
-
-    const host = document.getElementById("meetingStatusHost");
-    if (!host) return;
-
+    let body = "";
     if (STATE.statusSubTab === "losstime") {
-      if (window.SR_LOSSTIME && typeof window.SR_LOSSTIME.render === "function") {
-        renderIntoHost(host, () => window.SR_LOSSTIME.render("LOSSTIME"));
-      } else {
-        host.innerHTML = `<div class="soon-desc">Chưa tìm thấy module LOSSTIME.</div>`;
-      }
-      return;
-    }
-
-    if (STATE.statusSubTab === "model") {
-      const db = (typeof HIEU_SUAT_DB !== "undefined" && HIEU_SUAT_DB) || { weeks: {} };
-      const weeks = db.weeks || {};
-      const keys = Object.keys(weeks);
-      const latestKey = db.latestWeek || keys[keys.length - 1] || "";
-      const items = (weeks[latestKey] && Array.isArray(weeks[latestKey].items)) ? weeks[latestKey].items : [];
-      host.innerHTML = `
-        <div style="font-weight:800; color:#1e3a8a; margin-bottom:8px;">
-          HIỆU SUẤT MODEL — Tuần: ${latestKey || "Chưa có dữ liệu"} (${items.length} model)
-        </div>
+      const records = (window.SR_LOSSTIME && Array.isArray(window.SR_LOSSTIME.records)) ? window.SR_LOSSTIME.records : [];
+      body = `
         <div class="table-wrap">
           <table class="po-detail-table">
-            <thead>
-              <tr><th>#</th><th>Model / Line</th><th>Thông tin công đoạn</th></tr>
-            </thead>
+            <thead><tr><th>#</th><th>${STATE.lang === "ko" ? "일자" : "Ngày"}</th><th>${STATE.lang === "ko" ? "라인/항목" : "Line / Hạng mục"}</th><th>Minutes</th></tr></thead>
             <tbody>
-              ${items.length ? items.slice(0, 60).map((it, i) => `
-                <tr>
-                  <td>${i + 1}</td>
-                  <td class="fw-bold text-left">${it.model || it.name || "-"}</td>
-                  <td class="text-left">${JSON.stringify(it.stages || {}).slice(0, 140)}</td>
-                </tr>
-              `).join("") : `<tr><td colspan="3">Chưa có dữ liệu Hiệu suất Model.</td></tr>`}
+              ${records.length ? records.slice(0, 40).map((r, i) => `
+                <tr><td>${i + 1}</td><td>${escHtml(r.date || "-")}</td><td class="text-left">${escHtml(r.line || r.category || r.note || "-")}</td><td>${r.minutes ?? r.loss ?? "-"}</td></tr>
+              `).join("") : `<tr><td colspan="4">${STATE.lang === "ko" ? "로스탐 데이터가 없습니다." : "Chưa có dữ liệu Losstime."}</td></tr>`}
             </tbody>
           </table>
         </div>
       `;
-      return;
+    } else if (STATE.statusSubTab === "model") {
+      const hdb = (typeof HIEU_SUAT_DB !== "undefined" && HIEU_SUAT_DB) || { weeks: {} };
+      const keys = Object.keys(hdb.weeks || {});
+      const wk = hdb.latestWeek || keys[keys.length - 1] || "";
+      const items = (wk && Array.isArray(hdb.weeks[wk]?.items)) ? hdb.weeks[wk].items : [];
+      body = `
+        <div style="font-weight:800; color:#1e3a8a; margin-bottom:8px;">${wk || "-"} (${items.length})</div>
+        <div class="table-wrap">
+          <table class="po-detail-table">
+            <thead><tr><th>#</th><th>Model</th><th>Line</th></tr></thead>
+            <tbody>
+              ${items.length ? items.slice(0, 40).map((it, i) => `
+                <tr><td>${i + 1}</td><td class="text-left fw-bold">${escHtml(it.model || it.name || "-")}</td><td>${escHtml(it.line || "-")}</td></tr>
+              `).join("") : `<tr><td colspan="3">-</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } else if (STATE.statusSubTab === "hr") {
+      const recs = (typeof NHAN_LUC_DB !== "undefined" && Array.isArray(NHAN_LUC_DB?.records)) ? NHAN_LUC_DB.records : [];
+      body = `<div style="padding:12px; background:#f8fafc; border-radius:10px; font-weight:700;">${STATE.lang === "ko" ? "등록된 인력 레코드" : "Bản ghi nhân lực hiện có"}: ${recs.length}</div>`;
+    } else if (STATE.statusSubTab === "plan") {
+      const db = (typeof DB !== "undefined" && DB) || {};
+      const list = Array.isArray(db.ontime) ? db.ontime.slice(-10).reverse() : [];
+      body = `
+        <div class="table-wrap">
+          <table class="po-detail-table">
+            <thead><tr><th>Date</th><th>Plan</th><th>OK</th><th>Rate</th></tr></thead>
+            <tbody>
+              ${list.length ? list.map(r => `
+                <tr><td>${escHtml(r.date || "-")}</td><td>${Number(r.plan || 0).toLocaleString()}</td><td>${Number(r.ok || 0).toLocaleString()}</td><td>${formatPct(r.rate)}</td></tr>
+              `).join("") : `<tr><td colspan="4">-</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } else {
+      body = `<div class="soon-desc">${STATE.lang === "ko" ? "기타 현황 항목" : "Thông tin bổ sung khác."}</div>`;
     }
 
-    if (STATE.statusSubTab === "hr") {
-      host.innerHTML = `
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-          ${[
-            ["tong_quan", "TỔNG QUAN"],
-            ["phan_bo", "PHÂN BỔ NHÓM NHÂN LỰC"],
-            ["nhan_luc_sx", "NHÂN LỰC SẢN XUẤT"]
-          ].map(([k, lbl]) => `
-            <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.setHrSubTab('${k}')">${lbl}</button>
+    document.getElementById("appMain").innerHTML = `
+      <div class="new-page-card">
+        ${renderHeaderAndTabs()}
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          ${subs.map(x => `
+            <button type="button" class="btn ${STATE.statusSubTab === x.key ? "btn-save" : "btn-cancel"}"
+              onclick="window.SR_APP.modules.meeting.setStatusSubTab('${x.key}')">${x.label}</button>
           `).join("")}
         </div>
-        <div id="meetingHrInner"></div>
-      `;
-      renderIntoHost(document.getElementById("meetingHrInner"), () => {
-        if (typeof window.renderTabNhanLucKeHoach === "function") {
-          window.renderTabNhanLucKeHoach({ subTab: STATE.hrSubTab });
-        }
-      });
-      return;
-    }
-
-    if (STATE.statusSubTab === "plan") {
-      renderIntoHost(host, () => {
-        if (typeof window.renderTabNhanLucKeHoach === "function") {
-          window.renderTabNhanLucKeHoach({ subTab: "ke_hoach" });
-        }
-      });
-      return;
-    }
-
-    host.innerHTML = `
-      <div class="soon-title">KHÁC</div>
-      <div class="soon-desc">Khu vực thông tin bổ sung trong HIỆN TRẠNG.</div>
-    `;
-  }
-
-  function renderHistoryTab() {
-    const sessions = STATE.db.sessions || [];
-    const selected = sessions.find(s => s.id === STATE.selectedHistoryId) || sessions[0] || null;
-
-    const main = document.getElementById("appMain");
-    main.innerHTML = `
-      <div class="new-page-card">
-        ${renderSlideBar()}
-        ${renderTopBar()}
-        <div style="font-size:16px; font-weight:900; color:#1e3a8a; margin-bottom:10px;">
-          LỊCH SỬ HỌP CÁC TUẦN TRƯỚC (meeting-save.json)
-        </div>
-        <div class="table-wrap" style="margin-bottom:14px;">
-          <table class="po-detail-table">
-            <thead>
-              <tr>
-                <th>Tuần</th>
-                <th>Thời gian lưu</th>
-                <th>Người lưu</th>
-                <th>SUB / Target</th>
-                <th>TOTAL / Target</th>
-                <th>Mô phỏng SUB</th>
-                <th>Ghi chú</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sessions.length ? sessions.map(s => `
-                <tr style="cursor:pointer; ${selected && selected.id === s.id ? "background:#eff6ff;" : ""}"
-                    onclick="window.SR_APP.modules.meeting.selectHistory('${s.id}')">
-                  <td class="fw-bold">${s.weekTitle || s.weekCode || "-"}</td>
-                  <td>${s.savedAt ? new Date(s.savedAt).toLocaleString("vi-VN") : "-"}</td>
-                  <td>${s.actor || "-"}</td>
-                  <td>${s.kpi?.subActual ?? "-"} / ${s.kpi?.subTarget ?? "-"}</td>
-                  <td>${s.kpi?.totActual ?? "-"} / ${s.kpi?.totTarget ?? "-"}</td>
-                  <td class="fw-bold">${s.simulation?.simSub ?? "-"}</td>
-                  <td class="text-left">${s.note || "-"}</td>
-                </tr>
-              `).join("") : `<tr><td colspan="7" style="padding:16px; color:#64748b;">Chưa có dữ liệu họp nào được lưu.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-
-        ${selected ? `
-          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px; font-size:13px;">
-            <div style="font-weight:900; color:#0f172a; margin-bottom:6px;">
-              Chi tiết phiên: ${selected.weekTitle || selected.weekCode}
-            </div>
-            <div>• Tham số mô phỏng: Hiệu suất ${selected.simulation?.simEffDelta ?? 0}%, Nhân lực ${selected.simulation?.simHeadcountDelta ?? 0}%, Thu hồi Loss ${selected.simulation?.simLossRecovery ?? 0}%</div>
-            <div>• Ghi chú: ${selected.note || "(Không có)"}</div>
-          </div>
-        ` : ""}
+        ${body}
       </div>
     `;
   }
 
   function renderImproveTab() {
-    const items = (typeof DEXUAT_DB !== "undefined" && Array.isArray(DEXUAT_DB?.items)) ? DEXUAT_DB.items : [];
+    const extItems = (typeof DEXUAT_DB !== "undefined" && Array.isArray(DEXUAT_DB?.items)) ? DEXUAT_DB.items : [];
+    const allItems = [
+      ...STATE.localImprovements.map(x => ({ title: x.title, status: x.status || "Open", source: "Meeting" })),
+      ...extItems.map(x => ({ title: x.title || x.name || JSON.stringify(x).slice(0, 80), status: x.status || "DEXUAT", source: "dexuat.json" }))
+    ];
+
     document.getElementById("appMain").innerHTML = `
       <div class="new-page-card">
-        ${renderSlideBar()}
-        ${renderTopBar()}
-        <div class="soon-title">CẢI TIẾN</div>
-        <div class="soon-desc">Tab CẢI TIẾN sẽ được hoàn thiện sau. Hiện có ${items.length} mục đề xuất đã lưu.</div>
+        ${renderHeaderAndTabs()}
+        <div style="font-size:16px; font-weight:900; color:#1e3a8a; margin-bottom:10px;">${t("improveTitle")}</div>
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <input type="text" id="meetingImproveInput" value="${escHtml(STATE.newImproveText)}" placeholder="${t("improveAddPlaceholder")}"
+            oninput="window.SR_APP.modules.meeting.setImproveDraft(this.value)"
+            style="flex:1; min-width:240px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px;" />
+          <button type="button" class="btn btn-ok" onclick="window.SR_APP.modules.meeting.addImproveItem()">${t("improveAddBtn")}</button>
+        </div>
+        <div class="table-wrap">
+          <table class="po-detail-table">
+            <thead><tr><th>#</th><th>${STATE.lang === "ko" ? "내용" : "Nội dung"}</th><th>${STATE.lang === "ko" ? "출처" : "Nguồn"}</th><th>${STATE.lang === "ko" ? "상태" : "Trạng thái"}</th></tr></thead>
+            <tbody>
+              ${allItems.length ? allItems.map((it, i) => `
+                <tr><td>${i + 1}</td><td class="text-left fw-bold">${escHtml(it.title)}</td><td>${escHtml(it.source)}</td><td>${escHtml(it.status)}</td></tr>
+              `).join("") : `<tr><td colspan="4">-</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderHistoryTab() {
+    const sessions = STATE.db.sessions || [];
+    document.getElementById("appMain").innerHTML = `
+      <div class="new-page-card">
+        ${renderHeaderAndTabs()}
+        <div style="font-size:16px; font-weight:900; color:#1e3a8a; margin-bottom:10px;">${t("historyTitle")}</div>
+        <div class="table-wrap">
+          <table class="po-detail-table">
+            <thead>
+              <tr>
+                <th>Week</th>
+                <th>${STATE.lang === "ko" ? "저장일시" : "Thời gian"}</th>
+                <th>SUB / Target</th>
+                <th>TOTAL / Target</th>
+                <th>Sim SUB</th>
+                <th>${STATE.lang === "ko" ? "메모" : "Ghi chú"}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sessions.length ? sessions.map(s => `
+                <tr>
+                  <td class="fw-bold">${escHtml(s.weekTitle || s.weekCode || "-")}</td>
+                  <td>${s.savedAt ? new Date(s.savedAt).toLocaleString(STATE.lang === "ko" ? "ko-KR" : "vi-VN") : "-"}</td>
+                  <td>${s.kpi?.subActual ?? "-"} / ${s.kpi?.subTarget ?? "-"}</td>
+                  <td>${s.kpi?.totActual ?? "-"} / ${s.kpi?.totTarget ?? "-"}</td>
+                  <td class="fw-bold">${s.simulation?.simSub ?? "-"}</td>
+                  <td class="text-left">${escHtml(s.note || "-")}</td>
+                  <td><button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.loadSession('${s.id}')">${t("loadSession")}</button></td>
+                </tr>
+              `).join("") : `<tr><td colspan="7">${t("noHistory")}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
       </div>
     `;
   }
@@ -682,36 +668,24 @@
 
     if (STATE.slideActive) {
       const s = SLIDES[STATE.slideIndex] || SLIDES[0];
-      if (s.key === "kpi_table") { STATE.mainTab = "kpi"; renderKpiTab(); return; }
-      if (s.key === "kpi_sim")   {
-        document.getElementById("appMain").innerHTML = `
-          <div class="new-page-card">${renderSlideBar()}${renderTopBar()}${renderKpiAnalysisAndSimulation()}</div>
-        `;
-        return;
-      }
+      if (s.key === "kpi_sale")  { STATE.mainTab = "kpi"; STATE.kpiSubView = "summary"; renderKpiTab(false); return; }
+      if (s.key === "kpi_sim")   { STATE.mainTab = "kpi"; STATE.kpiSubView = "summary"; renderKpiTab(true); return; }
       if (s.key === "losstime")  { STATE.mainTab = "status"; STATE.statusSubTab = "losstime"; renderStatusTab(); return; }
       if (s.key === "model")     { STATE.mainTab = "status"; STATE.statusSubTab = "model"; renderStatusTab(); return; }
       if (s.key === "hr")        { STATE.mainTab = "status"; STATE.statusSubTab = "hr"; renderStatusTab(); return; }
       if (s.key === "plan")      { STATE.mainTab = "status"; STATE.statusSubTab = "plan"; renderStatusTab(); return; }
-      if (s.key === "history")   { STATE.mainTab = "history"; renderHistoryTab(); return; }
       if (s.key === "improve")   { STATE.mainTab = "improve"; renderImproveTab(); return; }
+      if (s.key === "history")   { STATE.mainTab = "history"; renderHistoryTab(); return; }
     }
 
     if (STATE.mainTab === "status") return renderStatusTab();
-    if (STATE.mainTab === "history") return renderHistoryTab();
     if (STATE.mainTab === "improve") return renderImproveTab();
-    return renderKpiTab();
+    if (STATE.mainTab === "history") return renderHistoryTab();
+    return renderKpiTab(false);
   }
 
-  function handleKeydown(e) {
-    if (!STATE.slideActive) return;
-    if (e.key === "ArrowRight") { e.preventDefault(); nextSlide(); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); }
-    else if (e.key === "Escape") { e.preventDefault(); toggleSlide(false); }
-  }
-
-  function toggleSlide(forceState) {
-    STATE.slideActive = typeof forceState === "boolean" ? forceState : !STATE.slideActive;
+  function toggleSlide(force) {
+    STATE.slideActive = typeof force === "boolean" ? force : !STATE.slideActive;
     document.body.classList.toggle("presentation-active", STATE.slideActive);
     if (STATE.slideActive && document.documentElement.requestFullscreen && !document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
@@ -731,50 +705,79 @@
     render();
   }
 
-  function exitToHub() {
-    STATE.slideActive = false;
-    document.body.classList.remove("presentation-active");
-    if (typeof window.renderHubScreen === "function") window.renderHubScreen();
-  }
-
-  document.addEventListener("keydown", handleKeydown);
+  document.addEventListener("keydown", function (e) {
+    if (!STATE.slideActive) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); nextSlide(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); }
+    else if (e.key === "Escape") { e.preventDefault(); toggleSlide(false); }
+  });
 
   APP.registerModule("meeting", {
     async open(initialState = {}) {
       if (initialState.mainTab) STATE.mainTab = initialState.mainTab;
       if (initialState.statusSubTab) STATE.statusSubTab = initialState.statusSubTab;
+      STATE.kpiSubView = "summary";
       await loadMeetingSave();
       render();
     },
     setMainTab(tab) {
       STATE.mainTab = tab;
+      STATE.kpiSubView = "summary";
       render();
     },
     setStatusSubTab(sub) {
       STATE.statusSubTab = sub;
       render();
     },
-    setHrSubTab(sub) {
-      STATE.hrSubTab = sub;
+    setKpiSubView(view) {
+      STATE.kpiSubView = view;
       render();
     },
-    selectHistory(id) {
-      STATE.selectedHistoryId = id;
-      renderHistoryTab();
+    openFullKpiPage() {
+      STATE.slideActive = false;
+      document.body.classList.remove("presentation-active");
+      if (typeof window.switchTab === "function") window.switchTab("tab2");
     },
     updateSim(field, val) {
       STATE[field] = Number(val) || 0;
-      const host = document.getElementById("meetingKpiSimHost");
-      if (host) host.innerHTML = renderKpiAnalysisAndSimulation();
+      const box = document.getElementById("meetingSimBox");
+      if (box) renderKpiTab(STATE.slideActive && SLIDES[STATE.slideIndex]?.key === "kpi_sim");
     },
     updateNote(val) {
       STATE.meetingNote = String(val || "");
     },
-    saveSnapshot: saveMeetingSnapshot,
-    setLang: setMeetingLang,
+    setImproveDraft(val) {
+      STATE.newImproveText = String(val || "");
+    },
+    addImproveItem() {
+      const txt = STATE.newImproveText.trim();
+      if (!txt) return;
+      STATE.localImprovements.unshift({ title: txt, status: "Open" });
+      STATE.newImproveText = "";
+      renderImproveTab();
+    },
+    loadSession(id) {
+      const s = STATE.db.sessions.find(x => x.id === id);
+      if (!s) return;
+      STATE.selectedHistoryId = id;
+      STATE.simEffDelta = Number(s.simulation?.simEffDelta ?? 3) || 0;
+      STATE.simHeadcountDelta = Number(s.simulation?.simHeadcountDelta ?? 0) || 0;
+      STATE.simLossRecovery = Number(s.simulation?.simLossRecovery ?? 50) || 0;
+      STATE.meetingNote = String(s.note || "");
+      STATE.mainTab = "kpi";
+      STATE.kpiSubView = "summary";
+      STATE.saveStatusMsg = `Loaded ${s.weekTitle || s.weekCode}`;
+      render();
+    },
+    saveSnapshot,
+    setLang: applyLang,
     toggleSlide,
     nextSlide,
     prevSlide,
-    exitToHub
+    exitToHub() {
+      STATE.slideActive = false;
+      document.body.classList.remove("presentation-active");
+      if (typeof window.renderHubScreen === "function") window.renderHubScreen();
+    }
   });
 })(window.SR_APP);
