@@ -1026,7 +1026,8 @@
     }
     @media (max-width: 768px) {
       .hub-cards-row { grid-template-columns: 1fr; gap: 20px; }
-      .hub-sub-title { font-size: 26px; }
+      .hub-sub-row { flex-wrap: wrap; }
+      .hub-sub-pill { font-size: 20px; padding: 8px 16px; }
       .hub-logo-img { height: 150px; }
     }
     .hub-card {
