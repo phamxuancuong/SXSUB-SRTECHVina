@@ -93643,21 +93643,23 @@
     ]
   },
   "targets": {
-    "sub_week": 33,
-    "total_week": 33,
+    "sub_week": 30,
+    "total_week": 35,
     "next_week_target": "30",
     "weekly_targets": {
       "SUB": {
         "W49": 33,
         "W48": 30,
-        "W51": 30
+        "W51": 30,
+        "W52": 30
       },
       "G_TOTAL": {
         "W49": 33,
         "W48": 30,
-        "W51": 34
+        "W51": 34,
+        "W52": 35
       }
     },
-    "latest_target_week": "W49"
+    "latest_target_week": "W52"
   }
 }
