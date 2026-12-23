@@ -471,7 +471,7 @@ function handleHieuSuatExcelUpload(event) {
   reader.onload = async function(e) {
     try {
       const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: "array", cellDates: true });
+      const workbook = XLSX.read(data, { type: "array", cellDates: true, cellStyles: true });
       const parsedWeeks = parseHieuSuatWorkbook(workbook);
       const weekKeys = Object.keys(parsedWeeks);
       if (weekKeys.length === 0) {
