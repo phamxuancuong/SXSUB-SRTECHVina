@@ -1462,6 +1462,14 @@ app.get(/^\/(users_auth|data|kpi_data|nhan_luc_db|data_history|intro_sub|ops_dat
   return res.status(403).json({ error: "Không cho phép truy cập trực tiếp file dữ liệu." });
 });
 
+app.get("/api/code-bundle", (req, res) => {
+  const user = getAuthenticatedUser(req);
+  if (!user) {
+    return res.status(401).json({ error: "Chưa đăng nhập." });
+  }
+  return res.json({ ok: true, role: user.isSuperAdmin ? "admin" : "user" });
+});
+
 app.use(express.static(__dirname, {
   index: false
 }));
@@ -1469,7 +1477,6 @@ app.use(express.static(__dirname, {
 app.get("*", (req, res) => {
   return res.sendFile(path.join(__dirname, "index.html"));
 });
-
 app.listen(PORT, () => {
   console.log(`SR TECH VINA server running at http://localhost:${PORT}`);
   console.log(`Data directory: ${DATA_DIR}`);
