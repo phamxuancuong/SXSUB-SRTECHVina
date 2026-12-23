@@ -1,9 +1,9 @@
 /* =========================================================================
-   MEETING.JS v2: MODULE ĐỘC LẬP CHO KHU VỰC MEETING
+   MEETING.JS v3: MODULE ĐỘC LẬP CHO KHU VỰC MEETING
    - Tiêu đề: MEETING WEEK n (tự lấy tuần gần nhất của Sale person trong KPI)
-   - Tab 1 (KPI): Chỉ 2 phần Sale (SUB & SUB Total) + Phân tích & Mô phỏng
-   - Tab 2 (HIỆN TRẠNG): LOSSTIME | HIỆU SUẤT MODEL | NHÂN LỰC | KẾ HOẠCH | KHÁC
-   - Tab 3 (CẢI TIẾN): Quản lý đề xuất/cải tiến (đồng bộ DEXUAT_DB nếu có)
+   - Tab 1 (KPI): 2 bảng Sale (SUB & SUB Total, 1 số sau dấu phẩy) + click mở chi tiết/biểu đồ + Mô phỏng & Văn bản trình bày
+   - Tab 2 (HIỆN TRẠNG): HIỆU SUẤT MODEL | LOSSTIME | HIỆU SUẤT KẾ HOẠCH | NHÂN LỰC | KHÁC
+   - Tab 3 (CẢI TIẾN): Tạm giữ khung hoàn thiện sau (kèm danh sách đề xuất nếu có)
    - Tab phụ (LỊCH SỬ): Xem & nạp lại các phiên họp từ meeting-save.json
    - Trình chiếu (▶): Fullscreen slide deck có điều hướng ← / → / Esc & nút quay lại
    - Đa ngôn ngữ: VI / KO đồng bộ với SR_SUB_UI_LANG
@@ -16,7 +16,6 @@
 
   const I18N = {
     vi: {
-      storageFile: "File lưu trữ",
       tabKpi: "KPI",
       tabStatus: "HIỆN TRẠNG",
       tabImprove: "CẢI TIẾN",
@@ -25,40 +24,47 @@
       presentTitle: "Trình chiếu Meeting",
       backHub: "Quay lại Hub",
       backMeeting: "← Quay lại Meeting",
-      kpiTitle: "KPI — 2 PHẦN SALE (SUB & SUB TOTAL)",
-      kpiSubDesc: "Chỉ hiển thị 2 phần Sale person (SUB và SUB Total) để tập trung họp.",
-      openFullKpi: "Mở KPI đầy đủ (nếu cần)",
       saleSub: "Sale per son SUB",
       saleTotal: "Sale per son SUB Total",
+      detailSub: "Chi tiết Sale per son SUB",
+      detailTotal: "Chi tiết Sale per son SUB Total",
+      openChart: "Biểu đồ đường",
+      openFullKpi: "KPI đầy đủ",
       actual: "Thực tế",
       target: "Mục tiêu",
       gap: "Chênh lệch",
-      simTitle: "PHÂN TÍCH & MÔ PHỎNG KPI CHƯA ĐẠT",
+      period: "Mốc",
+      labor: "Labor",
+      simTitle: "PHÂN TÍCH & MÔ PHỎNG DOANH THU",
       simSubTotal: "Mô phỏng SUB / TOTAL",
-      effDelta: "Cải thiện hiệu suất / UPH",
-      hcDelta: "Biến động nhân lực",
+      effDelta: "Hiệu suất / UPH",
+      hcDelta: "Nhân lực",
       lossRec: "Thu hồi Losstime",
-      noteLabel: "Ghi chú kết luận cuộc họp (lưu vào meeting-save.json)",
-      notePlaceholder: "Nhập nguyên nhân chính, hành động, người phụ trách...",
-      subLosstime: "LOSSTIME",
+      briefTitle: "Văn bản trình bày",
+      briefPlaceholder: "Nhập nội dung trình bày, nguyên nhân, hành động...",
+      autoBriefBtn: "Tạo văn bản tự động",
       subModel: "HIỆU SUẤT MODEL",
-      subHr: "NHÂN LỰC",
+      subLosstime: "LOSSTIME",
       subPlan: "HIỆU SUẤT KẾ HOẠCH",
+      subHr: "NHÂN LỰC",
       subOther: "KHÁC",
-      improveTitle: "CẢI TIẾN & ĐỀ XUẤT HÀNH ĐỘNG",
-      improveAddPlaceholder: "Nhập nội dung cải tiến / hành động...",
-      improveAddBtn: "+ Thêm cải tiến",
-      historyTitle: "LỊCH SỬ CÁC TUẦN HỌP (meeting-save.json)",
-      loadSession: "Nạp phiên này",
-      noHistory: "Chưa có phiên họp nào được lưu.",
-      savedServer: "Đã lưu vào meeting-save.json",
-      savedLocal: "Đã lưu local (offline fallback)",
+      hrOverview: "TỔNG QUAN",
+      hrDist: "PHÂN BỔ NHÓM NHÂN LỰC",
+      hrProd: "NHÂN LỰC SẢN XUẤT",
+      improveSoonTitle: "Cải tiến",
+      improveSoonDesc: "Sẽ hoàn thiện sau.",
+      improveAddPlaceholder: "Nội dung cải tiến...",
+      improveAddBtn: "+ Thêm",
+      historyTitle: "Lịch sử họp",
+      loadSession: "Nạp phiên",
+      noHistory: "Chưa có dữ liệu.",
+      savedServer: "Đã lưu",
+      savedLocal: "Đã lưu local",
       exitSlide: "Thoát chiếu",
       prevSlide: "Trước",
       nextSlide: "Tiếp"
     },
     ko: {
-      storageFile: "저장 파일",
       tabKpi: "KPI",
       tabStatus: "현황",
       tabImprove: "개선",
@@ -67,34 +73,42 @@
       presentTitle: "회의 프레젠테이션",
       backHub: "허브로 이동",
       backMeeting: "← 회의로 돌아가기",
-      kpiTitle: "KPI — SALE 2개 항목 (SUB & SUB TOTAL)",
-      kpiSubDesc: "회의 집중을 위해 Sale person 2개 항목(SUB, SUB Total)만 표시합니다.",
-      openFullKpi: "전체 KPI 보기",
       saleSub: "Sale per son SUB",
       saleTotal: "Sale per son SUB Total",
+      detailSub: "Sale per son SUB 상세",
+      detailTotal: "Sale per son SUB Total 상세",
+      openChart: "추이 그래프",
+      openFullKpi: "전체 KPI",
       actual: "실적",
       target: "목표",
       gap: "차이",
-      simTitle: "미달 KPI 분석 및 시뮬레이션",
+      period: "구분",
+      labor: "Labor",
+      simTitle: "매출 분석 및 시뮬레이션",
       simSubTotal: "시뮬레이션 SUB / TOTAL",
-      effDelta: "효율 / UPH 개선",
-      hcDelta: "인원 변동",
+      effDelta: "효율 / UPH",
+      hcDelta: "인원",
       lossRec: "로스탐 회수",
-      noteLabel: "회의 결론 메모 (meeting-save.json 저장)",
-      notePlaceholder: "주요 원인, 실행 항목, 담당자를 입력하세요...",
-      subLosstime: "로스탐",
+      briefTitle: "발표 텍스트",
+      briefPlaceholder: "발표 내용, 원인, 조치 사항을 입력하세요...",
+      autoBriefBtn: "자동 생성",
       subModel: "모델 효율",
-      subHr: "인력",
+      subLosstime: "로스탐",
       subPlan: "계획 달성률",
+      subHr: "인력",
       subOther: "기타",
-      improveTitle: "개선 및 실행 제안",
-      improveAddPlaceholder: "개선/실행 항목을 입력하세요...",
-      improveAddBtn: "+ 개선 추가",
-      historyTitle: "이전 회의 이력 (meeting-save.json)",
-      loadSession: "이 세션 불러오기",
-      noHistory: "저장된 회의 이력이 없습니다.",
-      savedServer: "meeting-save.json에 저장됨",
-      savedLocal: "로컬 저장됨 (오프라인 백업)",
+      hrOverview: "종합",
+      hrDist: "인력 그룹 배분",
+      hrProd: "생산 인력",
+      improveSoonTitle: "개선",
+      improveSoonDesc: "추후 완료 예정입니다.",
+      improveAddPlaceholder: "개선 항목...",
+      improveAddBtn: "+ 추가",
+      historyTitle: "회의 이력",
+      loadSession: "불러오기",
+      noHistory: "저장된 이력이 없습니다.",
+      savedServer: "저장 완료",
+      savedLocal: "로컬 저장 완료",
       exitSlide: "종료",
       prevSlide: "이전",
       nextSlide: "다음"
@@ -102,28 +116,29 @@
   };
 
   const SLIDES = [
-    { key: "kpi_sale",  labelVi: "Slide 1: KPI Sale (SUB & Total)", labelKo: "슬라이드 1: KPI Sale" },
-    { key: "kpi_sim",   labelVi: "Slide 2: Phân tích & Mô phỏng",    labelKo: "슬라이드 2: 분석 및 시뮬레이션" },
-    { key: "losstime",  labelVi: "Slide 3: Hiện trạng - LOSSTIME",    labelKo: "슬라이드 3: 현황 - 로스탐" },
-    { key: "model",     labelVi: "Slide 4: Hiện trạng - Model",       labelKo: "슬라이드 4: 현황 - 모델 효율" },
-    { key: "hr",        labelVi: "Slide 5: Hiện trạng - Nhân lực",    labelKo: "슬라이드 5: 현황 - 인력" },
-    { key: "plan",      labelVi: "Slide 6: Hiện trạng - Kế hoạch",    labelKo: "슬라이드 6: 현황 - 계획 달성률" },
+    { key: "kpi_sale",  labelVi: "Slide 1: KPI Sale",                 labelKo: "슬라이드 1: KPI Sale" },
+    { key: "kpi_sim",   labelVi: "Slide 2: Mô phỏng & Trình bày",     labelKo: "슬라이드 2: 시뮬레이션 및 발표" },
+    { key: "model",     labelVi: "Slide 3: Hiệu suất Model",          labelKo: "슬라이드 3: 모델 효율" },
+    { key: "losstime",  labelVi: "Slide 4: Losstime",                 labelKo: "슬라이드 4: 로스탐" },
+    { key: "plan",      labelVi: "Slide 5: Hiệu suất Kế hoạch",       labelKo: "슬라이드 5: 계획 달성률" },
+    { key: "hr",        labelVi: "Slide 6: Nhân lực",                 labelKo: "슬라이드 6: 인력" },
     { key: "improve",   labelVi: "Slide 7: Cải tiến",                 labelKo: "슬라이드 7: 개선" },
-    { key: "history",   labelVi: "Slide 8: Lịch sử họp",              labelKo: "슬라이드 8: 회의 이력" }
+    { key: "history",   labelVi: "Slide 8: Lịch sử",                  labelKo: "슬라이드 8: 이력" }
   ];
 
   const STATE = {
     lang: (localStorage.getItem(LANG_KEY) === "ko" ? "ko" : "vi"),
-    mainTab: "kpi",           // "kpi" | "status" | "improve" | "history"
-    statusSubTab: "losstime", // "losstime" | "model" | "hr" | "plan" | "other"
-    hrSubTab: "tong_quan",
-    kpiSubView: "summary",    // "summary" | "detail_sub" | "detail_total"
+    mainTab: "kpi",            // "kpi" | "status" | "improve" | "history"
+    statusSubTab: "model",     // "model" | "losstime" | "plan" | "hr" | "other"
+    hrSubTab: "tong_quan",     // "tong_quan" | "phan_bo" | "san_xuat"
+    kpiSubView: "summary",     // "summary" | "detail_sub" | "detail_total"
     slideActive: false,
     slideIndex: 0,
     simEffDelta: 3,
     simHeadcountDelta: 0,
     simLossRecovery: 50,
     meetingNote: "",
+    noteTouched: false,
     newImproveText: "",
     localImprovements: [],
     selectedHistoryId: "",
@@ -147,6 +162,12 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function fmt1(n) {
+    const num = Number(n);
+    if (!isFinite(num)) return "0.0";
+    return num.toFixed(1);
   }
 
   function extractWeekNum(raw) {
@@ -226,7 +247,9 @@
     STATE.simEffDelta = STATE.db.simulation.simEffDelta;
     STATE.simHeadcountDelta = STATE.db.simulation.simHeadcountDelta;
     STATE.simLossRecovery = STATE.db.simulation.simLossRecovery;
-    STATE.meetingNote = STATE.db.simulation.note || "";
+    if (!STATE.noteTouched) {
+      STATE.meetingNote = STATE.db.simulation.note || "";
+    }
     if (!STATE.selectedHistoryId && STATE.db.sessions.length) {
       STATE.selectedHistoryId = STATE.db.sessions[0].id;
     }
@@ -258,16 +281,36 @@
       Math.max(0.5, 1 + STATE.simHeadcountDelta / 100);
     return {
       ...s,
-      subGap: +(s.subActual - s.subTarget).toFixed(2),
-      totGap: +(s.totActual - s.totTarget).toFixed(2),
-      simSub: +(s.subActual * factor).toFixed(2),
-      simTot: +(s.totActual * factor).toFixed(2)
+      subGap: +(s.subActual - s.subTarget).toFixed(1),
+      totGap: +(s.totActual - s.totTarget).toFixed(1),
+      simSub: +(s.subActual * factor).toFixed(1),
+      simTot: +(s.totActual * factor).toFixed(1)
     };
+  }
+
+  function buildAutoBriefText() {
+    const wk = getLatestSalePersonWeek();
+    const s = computeSimulation();
+    if (STATE.lang === "ko") {
+      return [
+        `${wk.title} 요약:`,
+        `- Sale per son SUB: ${fmt1(s.subActual)} / 목표 ${fmt1(s.subTarget)} (차이 ${s.subGap >= 0 ? "+" : ""}${fmt1(s.subGap)}) -> 시뮬레이션 ${fmt1(s.simSub)}`,
+        `- Sale per son SUB Total: ${fmt1(s.totActual)} / 목표 ${fmt1(s.totTarget)} (차이 ${s.totGap >= 0 ? "+" : ""}${fmt1(s.totGap)}) -> 시뮬레이션 ${fmt1(s.simTot)}`,
+        `- 가정: 효율 ${STATE.simEffDelta >= 0 ? "+" : ""}${STATE.simEffDelta}%, 인원 ${STATE.simHeadcountDelta >= 0 ? "+" : ""}${STATE.simHeadcountDelta}%, 로스탐 회수 ${STATE.simLossRecovery}%`
+      ].join("\n");
+    }
+    return [
+      `${wk.title} — Tổng hợp doanh thu:`,
+      `- Sale per son SUB: ${fmt1(s.subActual)} / Mục tiêu ${fmt1(s.subTarget)} (Chênh lệch ${s.subGap >= 0 ? "+" : ""}${fmt1(s.subGap)}) → Mô phỏng ${fmt1(s.simSub)}`,
+      `- Sale per son SUB Total: ${fmt1(s.totActual)} / Mục tiêu ${fmt1(s.totTarget)} (Chênh lệch ${s.totGap >= 0 ? "+" : ""}${fmt1(s.totGap)}) → Mô phỏng ${fmt1(s.simTot)}`,
+      `- Kịch bản: Hiệu suất ${STATE.simEffDelta >= 0 ? "+" : ""}${STATE.simEffDelta}%, Nhân lực ${STATE.simHeadcountDelta >= 0 ? "+" : ""}${STATE.simHeadcountDelta}%, Thu hồi Losstime ${STATE.simLossRecovery}%`
+    ].join("\n");
   }
 
   async function saveSnapshot() {
     const wk = getLatestSalePersonWeek();
     const sim = computeSimulation();
+    const noteToSave = STATE.meetingNote || buildAutoBriefText();
     const actor = (typeof CURRENT_USER !== "undefined" && CURRENT_USER)
       ? `${CURRENT_USER.fullName || CURRENT_USER.username} (${CURRENT_USER.username})`
       : "Local";
@@ -279,19 +322,19 @@
       weekTitle: wk.title,
       savedAt: new Date().toISOString(),
       actor,
-      note: STATE.meetingNote || "",
+      note: noteToSave,
       kpi: {
-        subActual: sim.subActual,
-        totActual: sim.totActual,
-        subTarget: sim.subTarget,
-        totTarget: sim.totTarget
+        subActual: +fmt1(sim.subActual),
+        totActual: +fmt1(sim.totActual),
+        subTarget: +fmt1(sim.subTarget),
+        totTarget: +fmt1(sim.totTarget)
       },
       simulation: {
         simEffDelta: STATE.simEffDelta,
         simHeadcountDelta: STATE.simHeadcountDelta,
         simLossRecovery: STATE.simLossRecovery,
-        simSub: sim.simSub,
-        simTot: sim.simTot
+        simSub: +fmt1(sim.simSub),
+        simTot: +fmt1(sim.simTot)
       }
     };
 
@@ -304,7 +347,7 @@
         simEffDelta: STATE.simEffDelta,
         simHeadcountDelta: STATE.simHeadcountDelta,
         simLossRecovery: STATE.simLossRecovery,
-        note: STATE.meetingNote || ""
+        note: noteToSave
       }
     };
     STATE.selectedHistoryId = session.id;
@@ -358,9 +401,8 @@
       ${slideBar}
       <div style="background:linear-gradient(90deg,#0f172a,#1e3a8a); color:#fff; padding:12px 16px; border-radius:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div style="font-size:20px; font-weight:900; letter-spacing:0.6px;">${escHtml(wk.title)}</div>
-        <div style="font-size:12px; opacity:0.92;">
-          ${t("storageFile")}: <b>meeting-save.json</b>
-          ${STATE.db.updatedAt ? ` · ${new Date(STATE.db.updatedAt).toLocaleString(STATE.lang === "ko" ? "ko-KR" : "vi-VN")}` : ""}
+        <div style="font-size:12px; opacity:0.9;">
+          ${STATE.db.updatedAt ? new Date(STATE.db.updatedAt).toLocaleString(STATE.lang === "ko" ? "ko-KR" : "vi-VN") : ""}
         </div>
       </div>
 
@@ -386,20 +428,20 @@
   }
 
   function renderSaleRowsTable(rows, title) {
-    const slice = (rows || []).slice(-12).reverse();
+    const slice = (rows || []).slice(-20).reverse();
     return `
       <div style="background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:12px;">
         <div style="font-weight:800; color:#1e3a8a; margin-bottom:8px;">${escHtml(title)}</div>
         <div class="table-wrap">
           <table class="po-detail-table">
             <thead>
-              <tr><th>${STATE.lang === "ko" ? "구분" : "Mốc"}</th><th>Sale/person</th><th>Labor</th></tr>
+              <tr><th>${t("period")}</th><th>Sale/person</th><th>${t("labor")}</th></tr>
             </thead>
             <tbody>
               ${slice.length ? slice.map(r => `
                 <tr>
                   <td class="fw-bold">${escHtml(r.label || r.date || r.week || "-")}</td>
-                  <td>${Number(r.salesPerson ?? r.value ?? 0).toFixed(2)}</td>
+                  <td class="fw-bold">${fmt1(r.salesPerson ?? r.value ?? 0)}</td>
                   <td>${r.labor ?? "-"}</td>
                 </tr>
               `).join("") : `<tr><td colspan="3">-</td></tr>`}
@@ -421,65 +463,64 @@
           ${renderHeaderAndTabs()}
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
             <div style="font-size:17px; font-weight:900; color:#1e3a8a;">
-              ${isSub ? t("saleSub") : t("saleTotal")}
+              ${isSub ? t("detailSub") : t("detailTotal")}
             </div>
-            <button type="button" class="btn btn-ok" onclick="window.SR_APP.modules.meeting.setKpiSubView('summary')">
-              ${t("backMeeting")}
-            </button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openKpiChart('${isSub ? "sub_person" : "sub_total"}')">${t("openChart")}</button>
+              <button type="button" class="btn btn-ok" onclick="window.SR_APP.modules.meeting.setKpiSubView('summary')">${t("backMeeting")}</button>
+            </div>
           </div>
-          ${renderSaleRowsTable(rows, isSub ? "SUB Sale per son" : "SUB Total Sale per son")}
+          ${renderSaleRowsTable(rows, isSub ? t("saleSub") : t("saleTotal"))}
         </div>
       `;
       return;
     }
 
-    const saleCardsHtml = onlySimulation ? "" : `
+    const saleTableHtml = onlySimulation ? "" : `
       <div style="margin-bottom:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <div>
-            <div style="font-size:16px; font-weight:900; color:#0f172a;">${t("kpiTitle")}</div>
-            <div style="font-size:12px; color:#475569;">${t("kpiSubDesc")}</div>
-          </div>
-          <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openFullKpiPage()">
-            ${t("openFullKpi")}
-          </button>
+        <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+          <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openFullKpiPage()">${t("openFullKpi")}</button>
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
-          <div style="background:#f8fafc; border:2px solid #2563eb; border-radius:12px; padding:14px;">
-            <div style="font-size:13px; font-weight:800; color:#1e3a8a;">1. ${t("saleSub")}</div>
-            <div style="font-size:24px; font-weight:900; color:${s.subGap < 0 ? "#dc2626" : "#15803d"}; margin:6px 0;">
-              ${s.subActual} <span style="font-size:13px; color:#475569;">/ ${t("target")} ${s.subTarget}</span>
-            </div>
-            <div style="font-size:12px; color:#334155; margin-bottom:10px;">
-              ${t("gap")}: <b>${s.subGap >= 0 ? "+" : ""}${s.subGap}</b>
-            </div>
-            <button type="button" class="btn btn-save" onclick="window.SR_APP.modules.meeting.setKpiSubView('detail_sub')">
-              ${STATE.lang === "ko" ? "상세 보기" : "Xem chi tiết SUB"}
-            </button>
-          </div>
-
-          <div style="background:#f8fafc; border:2px solid #0284c7; border-radius:12px; padding:14px;">
-            <div style="font-size:13px; font-weight:800; color:#0369a1;">2. ${t("saleTotal")}</div>
-            <div style="font-size:24px; font-weight:900; color:${s.totGap < 0 ? "#dc2626" : "#15803d"}; margin:6px 0;">
-              ${s.totActual} <span style="font-size:13px; color:#475569;">/ ${t("target")} ${s.totTarget}</span>
-            </div>
-            <div style="font-size:12px; color:#334155; margin-bottom:10px;">
-              ${t("gap")}: <b>${s.totGap >= 0 ? "+" : ""}${s.totGap}</b>
-            </div>
-            <button type="button" class="btn btn-save" onclick="window.SR_APP.modules.meeting.setKpiSubView('detail_total')">
-              ${STATE.lang === "ko" ? "상세 보기" : "Xem chi tiết Total"}
-            </button>
-          </div>
+        <div class="table-wrap">
+          <table class="po-detail-table">
+            <thead>
+              <tr>
+                <th>${t("saleSub")} / ${t("saleTotal")}</th>
+                <th>${t("actual")}</th>
+                <th>${t("target")}</th>
+                <th>${t("gap")}</th>
+                <th>${t("simSubTotal")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="cursor:pointer;" onclick="window.SR_APP.modules.meeting.setKpiSubView('detail_sub')">
+                <td class="text-left fw-bold cell-link val-blue">${t("saleSub")}</td>
+                <td class="fw-bold ${s.subGap < 0 ? "val-red" : "val-green"}">${fmt1(s.subActual)}</td>
+                <td class="fw-bold">${fmt1(s.subTarget)}</td>
+                <td class="fw-bold ${s.subGap < 0 ? "val-red" : "val-green"}">${s.subGap >= 0 ? "+" : ""}${fmt1(s.subGap)}</td>
+                <td class="fw-bold val-blue">${fmt1(s.simSub)}</td>
+              </tr>
+              <tr style="cursor:pointer;" onclick="window.SR_APP.modules.meeting.setKpiSubView('detail_total')">
+                <td class="text-left fw-bold cell-link val-blue">${t("saleTotal")}</td>
+                <td class="fw-bold ${s.totGap < 0 ? "val-red" : "val-green"}">${fmt1(s.totActual)}</td>
+                <td class="fw-bold">${fmt1(s.totTarget)}</td>
+                <td class="fw-bold ${s.totGap < 0 ? "val-red" : "val-green"}">${s.totGap >= 0 ? "+" : ""}${fmt1(s.totGap)}</td>
+                <td class="fw-bold val-blue">${fmt1(s.simTot)}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     `;
 
+    const briefVal = STATE.meetingNote || buildAutoBriefText();
+
     const simHtml = `
-      <div id="meetingSimBox" style="background:#fff; border:1px solid #cbd5e1; border-top:4px solid #0284c7; border-radius:12px; padding:14px;">
+      <div id="meetingSimBox" style="background:#fff; border:1px solid #cbd5e1; border-top:4px solid #0284c7; border-radius:12px; padding:14px; text-align:left;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div style="font-size:15px; font-weight:900; color:#1e3a8a;">${t("simTitle")}</div>
-          <div style="font-size:13px; font-weight:800; color:#0284c7;">${t("simSubTotal")}: ${s.simSub} / ${s.simTot}</div>
+          <div style="font-size:14px; font-weight:900; color:#0284c7;">${t("simSubTotal")}: ${fmt1(s.simSub)} / ${fmt1(s.simTot)}</div>
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:12px;">
@@ -500,17 +541,20 @@
           </label>
         </div>
 
-        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">${t("noteLabel")}</label>
-        <input type="text" value="${escHtml(STATE.meetingNote)}" placeholder="${t("notePlaceholder")}"
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+          <label style="font-size:13px; font-weight:800; color:#0f172a;">${t("briefTitle")}</label>
+          <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.fillAutoBrief()">${t("autoBriefBtn")}</button>
+        </div>
+        <textarea rows="4" placeholder="${t("briefPlaceholder")}"
           oninput="window.SR_APP.modules.meeting.updateNote(this.value)"
-          style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px;" />
+          style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; line-height:1.5;">${escHtml(briefVal)}</textarea>
       </div>
     `;
 
     document.getElementById("appMain").innerHTML = `
       <div class="new-page-card">
         ${renderHeaderAndTabs()}
-        ${saleCardsHtml}
+        ${saleTableHtml}
         ${simHtml}
       </div>
     `;
@@ -518,35 +562,24 @@
 
   function renderStatusTab() {
     const subs = [
-      { key: "losstime", label: t("subLosstime") },
       { key: "model",    label: t("subModel") },
-      { key: "hr",       label: t("subHr") },
+      { key: "losstime", label: t("subLosstime") },
       { key: "plan",     label: t("subPlan") },
+      { key: "hr",       label: t("subHr") },
       { key: "other",    label: t("subOther") }
     ];
 
     let body = "";
-    if (STATE.statusSubTab === "losstime") {
-      const records = (window.SR_LOSSTIME && Array.isArray(window.SR_LOSSTIME.records)) ? window.SR_LOSSTIME.records : [];
-      body = `
-        <div class="table-wrap">
-          <table class="po-detail-table">
-            <thead><tr><th>#</th><th>${STATE.lang === "ko" ? "일자" : "Ngày"}</th><th>${STATE.lang === "ko" ? "라인/항목" : "Line / Hạng mục"}</th><th>Minutes</th></tr></thead>
-            <tbody>
-              ${records.length ? records.slice(0, 40).map((r, i) => `
-                <tr><td>${i + 1}</td><td>${escHtml(r.date || "-")}</td><td class="text-left">${escHtml(r.line || r.category || r.note || "-")}</td><td>${r.minutes ?? r.loss ?? "-"}</td></tr>
-              `).join("") : `<tr><td colspan="4">${STATE.lang === "ko" ? "로스탐 데이터가 없습니다." : "Chưa có dữ liệu Losstime."}</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-      `;
-    } else if (STATE.statusSubTab === "model") {
+    if (STATE.statusSubTab === "model") {
       const hdb = (typeof HIEU_SUAT_DB !== "undefined" && HIEU_SUAT_DB) || { weeks: {} };
       const keys = Object.keys(hdb.weeks || {});
       const wk = hdb.latestWeek || keys[keys.length - 1] || "";
       const items = (wk && Array.isArray(hdb.weeks[wk]?.items)) ? hdb.weeks[wk].items : [];
       body = `
-        <div style="font-weight:800; color:#1e3a8a; margin-bottom:8px;">${wk || "-"} (${items.length})</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+          <div style="font-weight:800; color:#1e3a8a;">${wk || "-"} (${items.length})</div>
+          <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openOpsModule('HIỆU SUẤT MODEL')">${t("subModel")}</button>
+        </div>
         <div class="table-wrap">
           <table class="po-detail-table">
             <thead><tr><th>#</th><th>Model</th><th>Line</th></tr></thead>
@@ -558,26 +591,82 @@
           </table>
         </div>
       `;
-    } else if (STATE.statusSubTab === "hr") {
-      const recs = (typeof NHAN_LUC_DB !== "undefined" && Array.isArray(NHAN_LUC_DB?.records)) ? NHAN_LUC_DB.records : [];
-      body = `<div style="padding:12px; background:#f8fafc; border-radius:10px; font-weight:700;">${STATE.lang === "ko" ? "등록된 인력 레코드" : "Bản ghi nhân lực hiện có"}: ${recs.length}</div>`;
-    } else if (STATE.statusSubTab === "plan") {
-      const db = (typeof DB !== "undefined" && DB) || {};
-      const list = Array.isArray(db.ontime) ? db.ontime.slice(-10).reverse() : [];
+    } else if (STATE.statusSubTab === "losstime") {
+      const records = (window.SR_LOSSTIME && Array.isArray(window.SR_LOSSTIME.records)) ? window.SR_LOSSTIME.records : [];
       body = `
+        <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+          <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openOpsModule('LOSSTIME')">${t("subLosstime")}</button>
+        </div>
         <div class="table-wrap">
           <table class="po-detail-table">
-            <thead><tr><th>Date</th><th>Plan</th><th>OK</th><th>Rate</th></tr></thead>
+            <thead><tr><th>#</th><th>${STATE.lang === "ko" ? "일자" : "Ngày"}</th><th>${STATE.lang === "ko" ? "라인/항목" : "Line / Hạng mục"}</th><th>Minutes</th></tr></thead>
             <tbody>
-              ${list.length ? list.map(r => `
-                <tr><td>${escHtml(r.date || "-")}</td><td>${Number(r.plan || 0).toLocaleString()}</td><td>${Number(r.ok || 0).toLocaleString()}</td><td>${formatPct(r.rate)}</td></tr>
+              ${records.length ? records.slice(0, 40).map((r, i) => `
+                <tr><td>${i + 1}</td><td>${escHtml(r.date || "-")}</td><td class="text-left">${escHtml(r.line || r.category || r.note || "-")}</td><td>${r.minutes ?? r.loss ?? "-"}</td></tr>
               `).join("") : `<tr><td colspan="4">-</td></tr>`}
             </tbody>
           </table>
         </div>
       `;
+    } else if (STATE.statusSubTab === "plan") {
+      if (typeof window.renderTabNhanLucKeHoach === "function") {
+        document.getElementById("appMain").innerHTML = `
+          <div class="new-page-card">
+            ${renderHeaderAndTabs()}
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              ${subs.map(x => `
+                <button type="button" class="btn ${STATE.statusSubTab === x.key ? "btn-save" : "btn-cancel"}"
+                  onclick="window.SR_APP.modules.meeting.setStatusSubTab('${x.key}')">${x.label}</button>
+              `).join("")}
+            </div>
+            <div id="meetingEmbeddedHrPlan"></div>
+          </div>
+        `;
+        const prevMain = document.getElementById("appMain");
+        const host = document.getElementById("meetingEmbeddedHrPlan");
+        host.id = "appMain";
+        window.renderTabNhanLucKeHoach({ subTab: "ke_hoach" });
+        host.id = "meetingEmbeddedHrPlan";
+        prevMain.id = "appMain";
+        return;
+      }
+      body = `<div class="soon-desc">-</div>`;
+    } else if (STATE.statusSubTab === "hr") {
+      const hrTabs = [
+        { key: "tong_quan", label: t("hrOverview") },
+        { key: "phan_bo",   label: t("hrDist") },
+        { key: "san_xuat",  label: t("hrProd") }
+      ];
+      if (typeof window.renderTabNhanLucKeHoach === "function") {
+        document.getElementById("appMain").innerHTML = `
+          <div class="new-page-card">
+            ${renderHeaderAndTabs()}
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              ${subs.map(x => `
+                <button type="button" class="btn ${STATE.statusSubTab === x.key ? "btn-save" : "btn-cancel"}"
+                  onclick="window.SR_APP.modules.meeting.setStatusSubTab('${x.key}')">${x.label}</button>
+              `).join("")}
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+              ${hrTabs.map(h => `
+                <button type="button" class="mini-auth-btn" style="${STATE.hrSubTab === h.key ? "background:#1e3a8a;color:#fff;" : ""}"
+                  onclick="window.SR_APP.modules.meeting.setHrSubTab('${h.key}')">${h.label}</button>
+              `).join("")}
+            </div>
+            <div id="meetingEmbeddedHr"></div>
+          </div>
+        `;
+        const prevMain = document.getElementById("appMain");
+        const host = document.getElementById("meetingEmbeddedHr");
+        host.id = "appMain";
+        window.renderTabNhanLucKeHoach({ subTab: STATE.hrSubTab });
+        host.id = "meetingEmbeddedHr";
+        prevMain.id = "appMain";
+        return;
+      }
+      body = `<div class="soon-desc">-</div>`;
     } else {
-      body = `<div class="soon-desc">${STATE.lang === "ko" ? "기타 현황 항목" : "Thông tin bổ sung khác."}</div>`;
+      body = `<div class="soon-desc">${t("subOther")}</div>`;
     }
 
     document.getElementById("appMain").innerHTML = `
@@ -604,23 +693,26 @@
     document.getElementById("appMain").innerHTML = `
       <div class="new-page-card">
         ${renderHeaderAndTabs()}
-        <div style="font-size:16px; font-weight:900; color:#1e3a8a; margin-bottom:10px;">${t("improveTitle")}</div>
-        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
-          <input type="text" id="meetingImproveInput" value="${escHtml(STATE.newImproveText)}" placeholder="${t("improveAddPlaceholder")}"
+        <div class="soon-title">${t("improveSoonTitle")}</div>
+        <div class="soon-desc" style="margin-bottom:16px;">${t("improveSoonDesc")}</div>
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; max-width:720px; margin-left:auto; margin-right:auto;">
+          <input type="text" value="${escHtml(STATE.newImproveText)}" placeholder="${t("improveAddPlaceholder")}"
             oninput="window.SR_APP.modules.meeting.setImproveDraft(this.value)"
-            style="flex:1; min-width:240px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px;" />
+            style="flex:1; min-width:220px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px;" />
           <button type="button" class="btn btn-ok" onclick="window.SR_APP.modules.meeting.addImproveItem()">${t("improveAddBtn")}</button>
         </div>
-        <div class="table-wrap">
-          <table class="po-detail-table">
-            <thead><tr><th>#</th><th>${STATE.lang === "ko" ? "내용" : "Nội dung"}</th><th>${STATE.lang === "ko" ? "출처" : "Nguồn"}</th><th>${STATE.lang === "ko" ? "상태" : "Trạng thái"}</th></tr></thead>
-            <tbody>
-              ${allItems.length ? allItems.map((it, i) => `
-                <tr><td>${i + 1}</td><td class="text-left fw-bold">${escHtml(it.title)}</td><td>${escHtml(it.source)}</td><td>${escHtml(it.status)}</td></tr>
-              `).join("") : `<tr><td colspan="4">-</td></tr>`}
-            </tbody>
-          </table>
-        </div>
+        ${allItems.length ? `
+          <div class="table-wrap">
+            <table class="po-detail-table">
+              <thead><tr><th>#</th><th>${STATE.lang === "ko" ? "내용" : "Nội dung"}</th><th>${STATE.lang === "ko" ? "출처" : "Nguồn"}</th></tr></thead>
+              <tbody>
+                ${allItems.map((it, i) => `
+                  <tr><td>${i + 1}</td><td class="text-left fw-bold">${escHtml(it.title)}</td><td>${escHtml(it.source)}</td></tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : ""}
       </div>
     `;
   }
@@ -630,7 +722,7 @@
     document.getElementById("appMain").innerHTML = `
       <div class="new-page-card">
         ${renderHeaderAndTabs()}
-        <div style="font-size:16px; font-weight:900; color:#1e3a8a; margin-bottom:10px;">${t("historyTitle")}</div>
+        <div style="font-size:16px; font-weight:900; color:#1e3a8a; margin-bottom:10px; text-align:left;">${t("historyTitle")}</div>
         <div class="table-wrap">
           <table class="po-detail-table">
             <thead>
@@ -640,7 +732,7 @@
                 <th>SUB / Target</th>
                 <th>TOTAL / Target</th>
                 <th>Sim SUB</th>
-                <th>${STATE.lang === "ko" ? "메모" : "Ghi chú"}</th>
+                <th>${STATE.lang === "ko" ? "메모" : "Nội dung"}</th>
                 <th></th>
               </tr>
             </thead>
@@ -649,9 +741,9 @@
                 <tr>
                   <td class="fw-bold">${escHtml(s.weekTitle || s.weekCode || "-")}</td>
                   <td>${s.savedAt ? new Date(s.savedAt).toLocaleString(STATE.lang === "ko" ? "ko-KR" : "vi-VN") : "-"}</td>
-                  <td>${s.kpi?.subActual ?? "-"} / ${s.kpi?.subTarget ?? "-"}</td>
-                  <td>${s.kpi?.totActual ?? "-"} / ${s.kpi?.totTarget ?? "-"}</td>
-                  <td class="fw-bold">${s.simulation?.simSub ?? "-"}</td>
+                  <td>${fmt1(s.kpi?.subActual ?? 0)} / ${fmt1(s.kpi?.subTarget ?? 0)}</td>
+                  <td>${fmt1(s.kpi?.totActual ?? 0)} / ${fmt1(s.kpi?.totTarget ?? 0)}</td>
+                  <td class="fw-bold">${fmt1(s.simulation?.simSub ?? 0)}</td>
                   <td class="text-left">${escHtml(s.note || "-")}</td>
                   <td><button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.loadSession('${s.id}')">${t("loadSession")}</button></td>
                 </tr>
@@ -670,10 +762,10 @@
       const s = SLIDES[STATE.slideIndex] || SLIDES[0];
       if (s.key === "kpi_sale")  { STATE.mainTab = "kpi"; STATE.kpiSubView = "summary"; renderKpiTab(false); return; }
       if (s.key === "kpi_sim")   { STATE.mainTab = "kpi"; STATE.kpiSubView = "summary"; renderKpiTab(true); return; }
-      if (s.key === "losstime")  { STATE.mainTab = "status"; STATE.statusSubTab = "losstime"; renderStatusTab(); return; }
       if (s.key === "model")     { STATE.mainTab = "status"; STATE.statusSubTab = "model"; renderStatusTab(); return; }
-      if (s.key === "hr")        { STATE.mainTab = "status"; STATE.statusSubTab = "hr"; renderStatusTab(); return; }
+      if (s.key === "losstime")  { STATE.mainTab = "status"; STATE.statusSubTab = "losstime"; renderStatusTab(); return; }
       if (s.key === "plan")      { STATE.mainTab = "status"; STATE.statusSubTab = "plan"; renderStatusTab(); return; }
+      if (s.key === "hr")        { STATE.mainTab = "status"; STATE.statusSubTab = "hr"; renderStatusTab(); return; }
       if (s.key === "improve")   { STATE.mainTab = "improve"; renderImproveTab(); return; }
       if (s.key === "history")   { STATE.mainTab = "history"; renderHistoryTab(); return; }
     }
@@ -717,6 +809,7 @@
       if (initialState.mainTab) STATE.mainTab = initialState.mainTab;
       if (initialState.statusSubTab) STATE.statusSubTab = initialState.statusSubTab;
       STATE.kpiSubView = "summary";
+      STATE.noteTouched = false;
       await loadMeetingSave();
       render();
     },
@@ -729,14 +822,37 @@
       STATE.statusSubTab = sub;
       render();
     },
+    setHrSubTab(sub) {
+      STATE.hrSubTab = sub;
+      renderStatusTab();
+    },
     setKpiSubView(view) {
       STATE.kpiSubView = view;
       render();
+    },
+    openKpiChart(kpiType) {
+      STATE.slideActive = false;
+      document.body.classList.remove("presentation-active");
+      if (typeof window.renderKpiLineChart === "function") {
+        if (typeof window.setDataNavVisible === "function") window.setDataNavVisible(true);
+        window.renderKpiLineChart({
+          kpiType,
+          kpiLabel: kpiType === "sub_total" ? "Sale Per Son SUB Total" : "Sale Per Son SUB",
+          mode: "overview",
+          fromDate: "",
+          toDate: ""
+        });
+      }
     },
     openFullKpiPage() {
       STATE.slideActive = false;
       document.body.classList.remove("presentation-active");
       if (typeof window.switchTab === "function") window.switchTab("tab2");
+    },
+    openOpsModule(moduleName) {
+      STATE.slideActive = false;
+      document.body.classList.remove("presentation-active");
+      if (typeof window.openOpsSystemFromHub === "function") window.openOpsSystemFromHub(moduleName);
     },
     updateSim(field, val) {
       STATE[field] = Number(val) || 0;
@@ -744,7 +860,13 @@
       if (box) renderKpiTab(STATE.slideActive && SLIDES[STATE.slideIndex]?.key === "kpi_sim");
     },
     updateNote(val) {
+      STATE.noteTouched = true;
       STATE.meetingNote = String(val || "");
+    },
+    fillAutoBrief() {
+      STATE.noteTouched = true;
+      STATE.meetingNote = buildAutoBriefText();
+      renderKpiTab(STATE.slideActive && SLIDES[STATE.slideIndex]?.key === "kpi_sim");
     },
     setImproveDraft(val) {
       STATE.newImproveText = String(val || "");
@@ -763,10 +885,11 @@
       STATE.simEffDelta = Number(s.simulation?.simEffDelta ?? 3) || 0;
       STATE.simHeadcountDelta = Number(s.simulation?.simHeadcountDelta ?? 0) || 0;
       STATE.simLossRecovery = Number(s.simulation?.simLossRecovery ?? 50) || 0;
+      STATE.noteTouched = true;
       STATE.meetingNote = String(s.note || "");
       STATE.mainTab = "kpi";
       STATE.kpiSubView = "summary";
-      STATE.saveStatusMsg = `Loaded ${s.weekTitle || s.weekCode}`;
+      STATE.saveStatusMsg = `${s.weekTitle || s.weekCode}`;
       render();
     },
     saveSnapshot,
