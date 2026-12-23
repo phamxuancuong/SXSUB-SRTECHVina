@@ -950,9 +950,8 @@ function renderHieuSuatModelView(state = {}) {
 
   const weekData = weeks[activeWeek];
   const rawSummary = weekData?.summaryRow || null;
-  const visibleSummaryRow = rawSummary && !rawSummary.hidden ? rawSummary : null;
+  const summaryRow = rawSummary && !rawSummary.hidden ? rawSummary : null;
   const items = (Array.isArray(weekData?.items) ? weekData.items : []).filter(it => !it.hidden);
-  const summaryRow = weekData?.summaryRow || null;
 
   const tabsHtml = weekKeys.length
     ? weekKeys.map(wk => {
