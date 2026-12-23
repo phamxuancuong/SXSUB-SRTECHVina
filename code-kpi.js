@@ -797,7 +797,7 @@ function fmtHsPct(v) {
   const n = Number(v);
   if (!Number.isFinite(n)) return String(v);
   const pct = n <= 1.5 && n >= 0 ? n * 100 : n;
-  return `${pct.toFixed(1)}%`;
+  return `${Math.round(pct)}%`;
 }
 
 function openHieuSuatModelView(weekCode = "") {
@@ -949,7 +949,9 @@ function renderHieuSuatModelView(state = {}) {
       : (db.latestWeek && weeks[db.latestWeek] ? db.latestWeek : (weekKeys[weekKeys.length - 1] || ""));
 
   const weekData = weeks[activeWeek];
-  const items = Array.isArray(weekData?.items) ? weekData.items : [];
+  const rawSummary = weekData?.summaryRow || null;
+  const summaryRow = rawSummary && !rawSummary.hidden ? rawSummary : null;
+  const items = (Array.isArray(weekData?.items) ? weekData.items : []).filter(it => !it.hidden);
   const summaryRow = weekData?.summaryRow || null;
 
   const tabsHtml = weekKeys.length
