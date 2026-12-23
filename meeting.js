@@ -1,15 +1,11 @@
 /* =========================================================================
-   MEETING.JS v4: MODULE ĐỘC LẬP CHO KHU VỰC MEETING
+   MEETING.JS v5: MODULE ĐỘC LẬP CHO KHU VỰC MEETING
    - Tiêu đề: MEETING WEEK n (tự lấy tuần gần nhất của Sale person trong KPI)
-   - Tab 1 (KPI): Bảng 2 mục Sale (Mục tiêu, Đạt tuần này, Tỷ lệ đạt, Mục tiêu tuần sau,
-     Tỷ lệ mục tiêu, Sale năm nay) + click mở chi tiết/biểu đồ
-     + Mô phỏng theo Sale & Tỷ lệ đạt + Văn bản trình bày khoa học
+   - Tab 1 (KPI): Bảng 2 mục Sale (Tỷ lệ mục tiêu = % tăng mục tiêu tuần sau so với sale tuần này)
+     + Mô phỏng doanh thu (có cột tỷ lệ đạt mô phỏng + hàng dưới mô phỏng mục tiêu tăng tuần sau)
+     + Văn bản trình bày
    - Tab 2 (HIỆN TRẠNG): HIỆU SUẤT MODEL | LOSSTIME | HIỆU SUẤT KẾ HOẠCH | NHÂN LỰC | KHÁC
-     (giữ nguyên trong khung Meeting, không bị đẩy sang tab hệ thống)
-   - Tab 3 (CẢI TIẾN): Tạm giữ khung hoàn thiện sau
-   - Tab phụ (LỊCH SỬ): Xem & nạp lại các phiên họp từ meeting-save.json
-   - Trình chiếu (▶): Fullscreen slide deck có điều hướng ← / → / Esc & nút quay lại
-   - Đa ngôn ngữ: VI / KO đồng bộ với SR_SUB_UI_LANG
+     (hiển thị biểu đồ SVG ngay trong Meeting, giữ nguyên trong khung Meeting)
    ========================================================================= */
 (function (APP) {
   "use strict";
@@ -41,10 +37,11 @@
       colYearSale: "Sale năm hiện tại",
       period: "Mốc",
       labor: "Labor",
-      simTitle: "MÔ PHỎNG DOANH THU & TỶ LỆ ĐẠT",
+      simTitle: "MÔ PHỎNG DOANH THU",
       simSaleAdj: "Điều chỉnh Sale",
-      simNextTargetAdj: "Điều chỉnh mục tiêu tuần sau",
-      simResult: "Mô phỏng SUB / TOTAL",
+      simSimAchRate: "Tỷ lệ đạt mô phỏng",
+      simNextTargetRow: "Mô phỏng mục tiêu tăng của tuần sau",
+      simNextTargetAdj: "% tăng mục tiêu tuần sau",
       briefTitle: "Văn bản trình bày",
       autoBriefBtn: "Tạo tự động",
       copyBriefBtn: "Sao chép",
@@ -91,14 +88,15 @@
       colActualCur: "당주 실적",
       colAchRate: "달성률",
       colTargetNext: "차주 목표",
-      colTargetRate: "목표 대비율",
+      colTargetRate: "목표 증가율",
       colYearSale: "연간 누적 Sale",
       period: "구분",
       labor: "Labor",
-      simTitle: "매출 및 달성률 시뮬레이션",
+      simTitle: "매출 시뮬레이션",
       simSaleAdj: "Sale 조정",
-      simNextTargetAdj: "차주 목표 조정",
-      simResult: "시뮬레이션 SUB / TOTAL",
+      simSimAchRate: "시뮬레이션 달성률",
+      simNextTargetRow: "차주 목표 증가 시뮬레이션",
+      simNextTargetAdj: "차주 목표 증가 %",
       briefTitle: "발표 텍스트",
       autoBriefBtn: "자동 생성",
       copyBriefBtn: "복사",
@@ -141,14 +139,14 @@
 
   const STATE = {
     lang: (localStorage.getItem(LANG_KEY) === "ko" ? "ko" : "vi"),
-    mainTab: "kpi",            // "kpi" | "status" | "improve" | "history"
-    statusSubTab: "model",     // "model" | "losstime" | "plan" | "hr" | "other"
-    hrSubTab: "tong_quan",     // "tong_quan" | "phan_bo" | "san_xuat"
-    kpiSubView: "summary",     // "summary" | "detail_sub" | "detail_total"
+    mainTab: "kpi",
+    statusSubTab: "model",
+    hrSubTab: "tong_quan",
+    kpiSubView: "summary",
     slideActive: false,
     slideIndex: 0,
-    simSaleDelta: 0,         // % điều chỉnh Sale hiện tại
-    simNextTargetDelta: 0,   // % điều chỉnh mục tiêu tuần sau
+    simSaleDelta: 0,
+    simNextTargetDelta: 0,
     meetingNote: "",
     noteTouched: false,
     newImproveText: "",
@@ -180,6 +178,12 @@
     const num = Number(n);
     if (!isFinite(num)) return "0.0";
     return num.toFixed(1);
+  }
+
+  function fmtSignedPct(n) {
+    const num = Number(n);
+    if (!isFinite(num)) return "0.0%";
+    return `${num >= 0 ? "+" : ""}${num.toFixed(1)}%`;
   }
 
   function extractWeekNum(raw) {
@@ -302,26 +306,27 @@
     const subAchRate = subTarget > 0 ? (subActual / subTarget) * 100 : 0;
     const totAchRate = totTarget > 0 ? (totActual / totTarget) * 100 : 0;
 
-    const subTargetRate = subTarget > 0 ? (subNextTarget / subTarget) * 100 : 100;
-    const totTargetRate = totTarget > 0 ? (totNextTarget / totTarget) * 100 : 100;
+    // % tăng của mục tiêu tuần tới so với sale đạt được tuần hiện tại
+    const subTargetGrowthRate = subActual > 0 ? ((subNextTarget - subActual) / subActual) * 100 : 0;
+    const totTargetGrowthRate = totActual > 0 ? ((totNextTarget - totActual) / totActual) * 100 : 0;
 
     const subYear = Number(kpi.yearSale?.SUB ?? targets.sub_year ?? computeYearSale(subRows, subActual)) || 0;
     const totYear = Number(kpi.yearSale?.G_TOTAL ?? targets.total_year ?? computeYearSale(totalRows, totActual)) || 0;
 
     const saleFactor = 1 + STATE.simSaleDelta / 100;
-    const targetFactor = 1 + STATE.simNextTargetDelta / 100;
+    const nextTargetFactor = 1 + STATE.simNextTargetDelta / 100;
 
     const simSub = +(subActual * saleFactor).toFixed(1);
     const simTot = +(totActual * saleFactor).toFixed(1);
 
-    const simSubNextTarget = +(subNextTarget * targetFactor).toFixed(1);
-    const simTotNextTarget = +(totNextTarget * targetFactor).toFixed(1);
-
     const simSubAchRate = subTarget > 0 ? (simSub / subTarget) * 100 : 0;
     const simTotAchRate = totTarget > 0 ? (simTot / totTarget) * 100 : 0;
 
-    const simSubVsNextRate = simSubNextTarget > 0 ? (simSub / simSubNextTarget) * 100 : 0;
-    const simTotVsNextRate = simTotNextTarget > 0 ? (simTot / simTotNextTarget) * 100 : 0;
+    const simSubNextTarget = +(subNextTarget * nextTargetFactor).toFixed(1);
+    const simTotNextTarget = +(totNextTarget * nextTargetFactor).toFixed(1);
+
+    const simSubNextGrowth = subActual > 0 ? ((simSubNextTarget - subActual) / subActual) * 100 : 0;
+    const simTotNextGrowth = totActual > 0 ? ((simTotNextTarget - totActual) / totActual) * 100 : 0;
 
     return {
       subRows, totalRows,
@@ -329,12 +334,12 @@
       subActual, totActual,
       subAchRate, totAchRate,
       subNextTarget, totNextTarget,
-      subTargetRate, totTargetRate,
+      subTargetGrowthRate, totTargetGrowthRate,
       subYear, totYear,
       simSub, simTot,
-      simSubNextTarget, simTotNextTarget,
       simSubAchRate, simTotAchRate,
-      simSubVsNextRate, simTotVsNextRate
+      simSubNextTarget, simTotNextTarget,
+      simSubNextGrowth, simTotNextGrowth
     };
   }
 
@@ -344,17 +349,64 @@
     if (STATE.lang === "ko") {
       return [
         `${wk.title} 경영 요약`,
-        `1) SUB: 목표 ${fmt1(m.subTarget)} / 실적 ${fmt1(m.subActual)} (${fmt1(m.subAchRate)}%) | 차주 목표 ${fmt1(m.subNextTarget)} (${fmt1(m.subTargetRate)}%) | 연간 ${fmt1(m.subYear)}`,
-        `2) SUB Total: 목표 ${fmt1(m.totTarget)} / 실적 ${fmt1(m.totActual)} (${fmt1(m.totAchRate)}%) | 차주 목표 ${fmt1(m.totNextTarget)} (${fmt1(m.totTargetRate)}%) | 연간 ${fmt1(m.totYear)}`,
-        `3) 시뮬레이션 (Sale ${STATE.simSaleDelta >= 0 ? "+" : ""}${STATE.simSaleDelta}%, 차주 목표 ${STATE.simNextTargetDelta >= 0 ? "+" : ""}${STATE.simNextTargetDelta}%): SUB ${fmt1(m.simSub)} (${fmt1(m.simSubAchRate)}%), Total ${fmt1(m.simTot)} (${fmt1(m.simTotAchRate)}%)`
+        `• SUB: 목표 ${fmt1(m.subTarget)} | 실적 ${fmt1(m.subActual)} (${fmt1(m.subAchRate)}%) | 차주 목표 ${fmt1(m.subNextTarget)} (증가율 ${fmtSignedPct(m.subTargetGrowthRate)}) | 연간 ${fmt1(m.subYear)}`,
+        `• SUB Total: 목표 ${fmt1(m.totTarget)} | 실적 ${fmt1(m.totActual)} (${fmt1(m.totAchRate)}%) | 차주 목표 ${fmt1(m.totNextTarget)} (증가율 ${fmtSignedPct(m.totTargetGrowthRate)}) | 연간 ${fmt1(m.totYear)}`,
+        `• 시뮬레이션: Sale ${fmtSignedPct(STATE.simSaleDelta)} -> SUB ${fmt1(m.simSub)} (${fmt1(m.simSubAchRate)}%), Total ${fmt1(m.simTot)} (${fmt1(m.simTotAchRate)}%) | 차주 목표 +${STATE.simNextTargetDelta}% -> SUB ${fmt1(m.simSubNextTarget)} (${fmtSignedPct(m.simSubNextGrowth)}), Total ${fmt1(m.simTotNextTarget)} (${fmtSignedPct(m.simTotNextGrowth)})`
       ].join("\n");
     }
     return [
       `${wk.title} — Báo cáo doanh thu trọng tâm`,
-      `• SUB: Mục tiêu ${fmt1(m.subTarget)} | Đạt ${fmt1(m.subActual)} (${fmt1(m.subAchRate)}%) | Mục tiêu tuần sau ${fmt1(m.subNextTarget)} (${fmt1(m.subTargetRate)}%) | Năm nay ${fmt1(m.subYear)}`,
-      `• SUB Total: Mục tiêu ${fmt1(m.totTarget)} | Đạt ${fmt1(m.totActual)} (${fmt1(m.totAchRate)}%) | Mục tiêu tuần sau ${fmt1(m.totNextTarget)} (${fmt1(m.totTargetRate)}%) | Năm nay ${fmt1(m.totYear)}`,
-      `• Kịch bản mô phỏng (Sale ${STATE.simSaleDelta >= 0 ? "+" : ""}${STATE.simSaleDelta}%, Mục tiêu tuần sau ${STATE.simNextTargetDelta >= 0 ? "+" : ""}${STATE.simNextTargetDelta}%): SUB đạt ${fmt1(m.simSub)} (${fmt1(m.simSubAchRate)}% mục tiêu hiện tại, ${fmt1(m.simSubVsNextRate)}% mục tiêu tuần sau) · Total đạt ${fmt1(m.simTot)} (${fmt1(m.simTotAchRate)}% mục tiêu hiện tại, ${fmt1(m.simTotVsNextRate)}% mục tiêu tuần sau)`
+      `• SUB: Mục tiêu ${fmt1(m.subTarget)} | Đạt ${fmt1(m.subActual)} (${fmt1(m.subAchRate)}%) | Mục tiêu tuần sau ${fmt1(m.subNextTarget)} (Tăng ${fmtSignedPct(m.subTargetGrowthRate)}) | Năm nay ${fmt1(m.subYear)}`,
+      `• SUB Total: Mục tiêu ${fmt1(m.totTarget)} | Đạt ${fmt1(m.totActual)} (${fmt1(m.totAchRate)}%) | Mục tiêu tuần sau ${fmt1(m.totNextTarget)} (Tăng ${fmtSignedPct(m.totTargetGrowthRate)}) | Năm nay ${fmt1(m.totYear)}`,
+      `• Mô phỏng: Sale ${fmtSignedPct(STATE.simSaleDelta)} → SUB ${fmt1(m.simSub)} (${fmt1(m.simSubAchRate)}%), Total ${fmt1(m.simTot)} (${fmt1(m.simTotAchRate)}%) | Mục tiêu tuần sau ${fmtSignedPct(STATE.simNextTargetDelta)} → SUB ${fmt1(m.simSubNextTarget)} (${fmtSignedPct(m.simSubNextGrowth)}), Total ${fmt1(m.simTotNextTarget)} (${fmtSignedPct(m.simTotNextGrowth)})`
     ].join("\n");
+  }
+
+  function renderSvgLineChart(points, color = "#1e3a8a", title = "") {
+    const clean = (points || []).slice(-16).map((p, idx) => ({
+      label: String(p.label ?? idx + 1),
+      value: Number(p.value) || 0
+    }));
+    if (!clean.length) {
+      return `<div class="soon-desc">-</div>`;
+    }
+    const w = 780;
+    const h = 210;
+    const padL = 44;
+    const padR = 18;
+    const padT = 22;
+    const padB = 34;
+    const vals = clean.map(d => d.value);
+    const minV = Math.min(...vals);
+    const maxV = Math.max(...vals);
+    const span = maxV - minV || 1;
+
+    const coords = clean.map((d, i) => {
+      const x = padL + (clean.length === 1 ? (w - padL - padR) / 2 : (i / (clean.length - 1)) * (w - padL - padR));
+      const y = padT + (1 - (d.value - minV) / span) * (h - padT - padB);
+      return { x, y, ...d };
+    });
+
+    const polyline = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const area = `${padL},${h - padB} ${polyline} ${coords[coords.length - 1].x.toFixed(1)},${h - padB}`;
+
+    return `
+      <div style="background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:12px;">
+        ${title ? `<div style="font-weight:800; color:#0f172a; margin-bottom:6px; text-align:left;">${escHtml(title)}</div>` : ""}
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="#cbd5e1" stroke-width="1" />
+          <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#cbd5e1" stroke-width="1" />
+          <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="10" fill="#64748b">${fmt1(maxV)}</text>
+          <text x="${padL - 6}" y="${h - padB}" text-anchor="end" font-size="10" fill="#64748b">${fmt1(minV)}</text>
+          <polygon points="${area}" fill="${color}" opacity="0.12" />
+          <polyline fill="none" stroke="${color}" stroke-width="2.5" points="${polyline}" />
+          ${coords.map(c => `
+            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="${color}" />
+            <text x="${c.x.toFixed(1)}" y="${h - 12}" text-anchor="middle" font-size="9" fill="#475569">${escHtml(c.label.slice(-5))}</text>
+          `).join("")}
+        </svg>
+      </div>
+    `;
   }
 
   async function saveSnapshot() {
@@ -382,6 +434,8 @@
         totAchRate: +fmt1(m.totAchRate),
         subNextTarget: +fmt1(m.subNextTarget),
         totNextTarget: +fmt1(m.totNextTarget),
+        subTargetGrowthRate: +fmt1(m.subTargetGrowthRate),
+        totTargetGrowthRate: +fmt1(m.totTargetGrowthRate),
         subYear: +fmt1(m.subYear),
         totYear: +fmt1(m.totYear)
       },
@@ -524,6 +578,7 @@
               <button type="button" class="btn btn-ok" onclick="window.SR_APP.modules.meeting.setKpiSubView('summary')">${t("backMeeting")}</button>
             </div>
           </div>
+          ${renderSvgLineChart(rows.map(r => ({ label: r.label || r.date || r.week || "", value: r.salesPerson ?? r.value ?? 0 })), isSub ? "#2563eb" : "#0284c7", isSub ? t("saleSub") : t("saleTotal"))}
           ${renderSaleRowsTable(rows, isSub ? t("saleSub") : t("saleTotal"))}
         </div>
       `;
@@ -556,7 +611,7 @@
                 <td class="fw-bold ${m.subAchRate < 100 ? "val-red" : "val-green"}">${fmt1(m.subActual)}</td>
                 <td class="fw-bold ${m.subAchRate < 100 ? "val-red" : "val-green"}">${fmt1(m.subAchRate)}%</td>
                 <td class="fw-bold">${fmt1(m.subNextTarget)}</td>
-                <td class="fw-bold val-blue">${fmt1(m.subTargetRate)}%</td>
+                <td class="fw-bold val-blue">${fmtSignedPct(m.subTargetGrowthRate)}</td>
                 <td class="fw-bold">${fmt1(m.subYear)}</td>
               </tr>
               <tr style="cursor:pointer;" onclick="window.SR_APP.modules.meeting.setKpiSubView('detail_total')">
@@ -565,7 +620,7 @@
                 <td class="fw-bold ${m.totAchRate < 100 ? "val-red" : "val-green"}">${fmt1(m.totActual)}</td>
                 <td class="fw-bold ${m.totAchRate < 100 ? "val-red" : "val-green"}">${fmt1(m.totAchRate)}%</td>
                 <td class="fw-bold">${fmt1(m.totNextTarget)}</td>
-                <td class="fw-bold val-blue">${fmt1(m.totTargetRate)}%</td>
+                <td class="fw-bold val-blue">${fmtSignedPct(m.totTargetGrowthRate)}</td>
                 <td class="fw-bold">${fmt1(m.totYear)}</td>
               </tr>
             </tbody>
@@ -579,7 +634,7 @@
 
     const simHtml = `
       <div id="meetingSimBox" style="background:#fff; border:1px solid #cbd5e1; border-top:4px solid #0284c7; border-radius:12px; padding:14px; text-align:left;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div style="font-size:15px; font-weight:900; color:#1e3a8a;">${t("simTitle")}</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             ${presets.map(p => `
@@ -589,29 +644,51 @@
           </div>
         </div>
 
+        <div class="table-wrap" style="margin-bottom:12px;">
+          <table class="po-detail-table">
+            <thead>
+              <tr>
+                <th>KPI</th>
+                <th>${t("simSaleAdj")}</th>
+                <th>${t("simSimAchRate")}</th>
+                <th>${t("colTargetNext")}</th>
+                <th>${t("colTargetRate")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-left fw-bold">${t("saleSub")}</td>
+                <td class="fw-bold val-blue">${fmt1(m.simSub)} (${fmtSignedPct(STATE.simSaleDelta)})</td>
+                <td class="fw-bold ${m.simSubAchRate < 100 ? "val-red" : "val-green"}">${fmt1(m.simSubAchRate)}%</td>
+                <td class="fw-bold">${fmt1(m.simSubNextTarget)}</td>
+                <td class="fw-bold val-blue">${fmtSignedPct(m.simSubNextGrowth)}</td>
+              </tr>
+              <tr>
+                <td class="text-left fw-bold">${t("saleTotal")}</td>
+                <td class="fw-bold val-blue">${fmt1(m.simTot)} (${fmtSignedPct(STATE.simSaleDelta)})</td>
+                <td class="fw-bold ${m.simTotAchRate < 100 ? "val-red" : "val-green"}">${fmt1(m.simTotAchRate)}%</td>
+                <td class="fw-bold">${fmt1(m.simTotNextTarget)}</td>
+                <td class="fw-bold val-blue">${fmtSignedPct(m.simTotNextGrowth)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin-bottom:12px;">
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
             <div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:4px;">
-              ${t("simSaleAdj")}: <span style="color:#0284c7;">${STATE.simSaleDelta >= 0 ? "+" : ""}${STATE.simSaleDelta}%</span>
+              ${t("simSaleAdj")}: <span style="color:#0284c7;">${fmtSignedPct(STATE.simSaleDelta)}</span>
             </div>
             <input type="range" min="-20" max="30" step="1" value="${STATE.simSaleDelta}" style="width:100%;"
               oninput="window.SR_APP.modules.meeting.updateSim('simSaleDelta', this.value)" />
-            <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:6px; font-weight:700;">
-              <span>SUB: ${fmt1(m.simSub)} (${fmt1(m.simSubAchRate)}%)</span>
-              <span>TOTAL: ${fmt1(m.simTot)} (${fmt1(m.simTotAchRate)}%)</span>
-            </div>
           </div>
 
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
             <div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:4px;">
-              ${t("simNextTargetAdj")}: <span style="color:#1e3a8a;">${STATE.simNextTargetDelta >= 0 ? "+" : ""}${STATE.simNextTargetDelta}%</span>
+              ${t("simNextTargetRow")} (${t("simNextTargetAdj")}: <span style="color:#1e3a8a;">${fmtSignedPct(STATE.simNextTargetDelta)}</span>)
             </div>
             <input type="range" min="-20" max="30" step="1" value="${STATE.simNextTargetDelta}" style="width:100%;"
               oninput="window.SR_APP.modules.meeting.updateSim('simNextTargetDelta', this.value)" />
-            <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:6px; font-weight:700;">
-              <span>SUB vs Next: ${fmt1(m.simSubVsNextRate)}%</span>
-              <span>TOTAL vs Next: ${fmt1(m.simTotVsNextRate)}%</span>
-            </div>
           </div>
         </div>
 
@@ -654,61 +731,41 @@
       const keys = Object.keys(hdb.weeks || {});
       const wk = hdb.latestWeek || keys[keys.length - 1] || "";
       const items = (wk && Array.isArray(hdb.weeks[wk]?.items)) ? hdb.weeks[wk].items : [];
+      const chartPts = items.slice(0, 16).map((it, idx) => ({
+        label: it.model || it.name || `M${idx + 1}`,
+        value: Number(it.efficiency ?? it.uph ?? it.rate ?? idx + 1) || 0
+      }));
       body = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
           <div style="font-weight:800; color:#1e3a8a;">${wk || "-"} (${items.length})</div>
           <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openOpsModule('HIỆU SUẤT MODEL')">${t("openNativeTab")}</button>
         </div>
-        <div class="table-wrap">
-          <table class="po-detail-table">
-            <thead><tr><th>#</th><th>Model</th><th>Line</th></tr></thead>
-            <tbody>
-              ${items.length ? items.slice(0, 40).map((it, i) => `
-                <tr><td>${i + 1}</td><td class="text-left fw-bold">${escHtml(it.model || it.name || "-")}</td><td>${escHtml(it.line || "-")}</td></tr>
-              `).join("") : `<tr><td colspan="3">-</td></tr>`}
-            </tbody>
-          </table>
-        </div>
+        ${renderSvgLineChart(chartPts, "#1e3a8a", t("subModel"))}
       `;
     } else if (STATE.statusSubTab === "losstime") {
       const records = (window.SR_LOSSTIME && Array.isArray(window.SR_LOSSTIME.records)) ? window.SR_LOSSTIME.records : [];
+      const chartPts = records.slice(0, 16).reverse().map((r, idx) => ({
+        label: r.date || `L${idx + 1}`,
+        value: Number(r.minutes ?? r.loss ?? 0) || 0
+      }));
       body = `
         <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
           <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openOpsModule('LOSSTIME')">${t("openNativeTab")}</button>
         </div>
-        <div class="table-wrap">
-          <table class="po-detail-table">
-            <thead><tr><th>#</th><th>${STATE.lang === "ko" ? "일자" : "Ngày"}</th><th>${STATE.lang === "ko" ? "라인/항목" : "Line / Hạng mục"}</th><th>Minutes</th></tr></thead>
-            <tbody>
-              ${records.length ? records.slice(0, 40).map((r, i) => `
-                <tr><td>${i + 1}</td><td>${escHtml(r.date || "-")}</td><td class="text-left">${escHtml(r.line || r.category || r.note || "-")}</td><td>${r.minutes ?? r.loss ?? "-"}</td></tr>
-              `).join("") : `<tr><td colspan="4">-</td></tr>`}
-            </tbody>
-          </table>
-        </div>
+        ${renderSvgLineChart(chartPts, "#dc2626", t("subLosstime"))}
       `;
     } else if (STATE.statusSubTab === "plan") {
       const db = (typeof DB !== "undefined" && DB) || {};
-      const list = Array.isArray(db.ontime) ? db.ontime.slice(-20).reverse() : [];
+      const list = Array.isArray(db.ontime) ? db.ontime.slice(-16) : [];
+      const chartPts = list.map((r, idx) => ({
+        label: r.date || `P${idx + 1}`,
+        value: Number(r.rate ?? (r.plan > 0 ? (r.ok / r.plan) * 100 : 0)) || 0
+      }));
       body = `
         <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
           <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openHrPlanTab('ke_hoach')">${t("openNativeTab")}</button>
         </div>
-        <div class="table-wrap">
-          <table class="po-detail-table">
-            <thead><tr><th>Date</th><th>Plan</th><th>OK</th><th>Rate</th></tr></thead>
-            <tbody>
-              ${list.length ? list.map(r => `
-                <tr>
-                  <td class="fw-bold">${escHtml(r.date || "-")}</td>
-                  <td>${Number(r.plan || 0).toLocaleString()}</td>
-                  <td>${Number(r.ok || 0).toLocaleString()}</td>
-                  <td class="fw-bold">${typeof formatPct === "function" ? formatPct(r.rate) : fmt1(r.rate) + "%"}</td>
-                </tr>
-              `).join("") : `<tr><td colspan="4">-</td></tr>`}
-            </tbody>
-          </table>
-        </div>
+        ${renderSvgLineChart(chartPts, "#0284c7", t("subPlan"))}
       `;
     } else if (STATE.statusSubTab === "hr") {
       const hrTabs = [
@@ -718,35 +775,10 @@
       ];
       const hrDb = (typeof NHAN_LUC_DB !== "undefined" && NHAN_LUC_DB) || {};
       const records = Array.isArray(hrDb.records) ? hrDb.records : [];
-      const groups = Array.isArray(hrDb.groups) ? hrDb.groups : [];
-
-      let hrTable = "";
-      if (STATE.hrSubTab === "phan_bo" && groups.length) {
-        hrTable = `
-          <div class="table-wrap">
-            <table class="po-detail-table">
-              <thead><tr><th>#</th><th>Nhóm</th><th>Số lượng</th></tr></thead>
-              <tbody>
-                ${groups.map((g, i) => `<tr><td>${i + 1}</td><td class="text-left fw-bold">${escHtml(g.name || g.group || "-")}</td><td>${g.count ?? g.total ?? "-"}</td></tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
-      } else {
-        hrTable = `
-          <div class="table-wrap">
-            <table class="po-detail-table">
-              <thead><tr><th>#</th><th>${STATE.lang === "ko" ? "구분" : "Hạng mục"}</th><th>${STATE.lang === "ko" ? "값" : "Giá trị"}</th></tr></thead>
-              <tbody>
-                ${records.length ? records.slice(0, 40).map((r, i) => `
-                  <tr><td>${i + 1}</td><td class="text-left fw-bold">${escHtml(r.name || r.line || r.date || "-")}</td><td>${r.value ?? r.count ?? r.total ?? "-"}</td></tr>
-                `).join("") : `<tr><td colspan="3">${STATE.lang === "ko" ? "데이터 없음" : "Chưa có dữ liệu"} (${STATE.hrSubTab})</td></tr>`}
-              </tbody>
-            </table>
-          </div>
-        `;
-      }
-
+      const chartPts = records.slice(-16).map((r, idx) => ({
+        label: r.date || r.name || `H${idx + 1}`,
+        value: Number(r.total ?? r.count ?? r.value ?? 0) || 0
+      }));
       body = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -757,7 +789,7 @@
           </div>
           <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openHrPlanTab(STATE.hrSubTab)">${t("openNativeTab")}</button>
         </div>
-        ${hrTable}
+        ${renderSvgLineChart(chartPts, "#15803d", `${t("subHr")} — ${hrTabs.find(x => x.key === STATE.hrSubTab)?.label || ""}`)}
       `;
     } else {
       body = `<div class="soon-desc">${t("subOther")}</div>`;
