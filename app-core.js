@@ -5,6 +5,9 @@ window.SR_APP = {
   modules: {},
   registerModule(name, api) {
     this.modules[name] = api;
+  },
+  setDataNavVisible(isVisible) {
+    setDataNavVisible(isVisible);
   }
 };
 
