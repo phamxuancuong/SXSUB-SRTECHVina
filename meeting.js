@@ -1,10 +1,10 @@
 /* =========================================================================
-   MEETING.JS v19:
+   MEETING.JS v20:
    - Giữ nguyên KPI, mô phỏng, lưu tuần, VI/KO, nút Home vàng 34x34px,
      slide 1..8 động & "Update sau"
-   - Vá 1: drillIntoKpiSaleDetail() đi sâu mở thẳng biểu đồ trong KPI SX SUB
-   - Vá 2: openRealStatusView("model") ưu tiên khớp tab Hiệu suất trong
-     hệ thống vận hành trước khi fallback về KPI
+   - Vá 1: Thêm slide biểu đồ Sale SUB & Sale SUB Total ngay sau Mô phỏng
+   - Vá 2: Hiện trạng hiệu suất mở đúng phần "xem bảng hiệu suất" trong tab KPI SX Sub
+   - Vá 3: Giữ thanh tiêu đề/điều hướng slide nổi khi chuyển sang các hiện trạng
    ========================================================================= */
 (function (APP) {
   "use strict";
@@ -311,12 +311,14 @@
 
   function buildSlides() {
     const slides = [
-      { key: "kpi_sale",      labelVi: "1. KPI sale",                   labelKo: "1. KPI Sale",         subTab: null },
-      { key: "kpi_sim",       labelVi: "2. Mô phỏng & trình bày",       labelKo: "2. 시뮬레이션 및 발표", subTab: null },
-      { key: "status_model",  labelVi: "3. Hiện trạng hiệu suất model", labelKo: "3. 모델 효율 현황",    subTab: "model" },
-      { key: "status_loss",   labelVi: "4. Hiện trạng losstime",        labelKo: "4. 로스탐 현황",       subTab: "losstime" },
-      { key: "status_plan",   labelVi: "5. Hiện trạng hiệu suất KH",    labelKo: "5. 계획 달성률 현황",  subTab: "plan" },
-      { key: "status_hr",     labelVi: "6. Hiện trạng nhân lực",        labelKo: "6. 인력 현황",         subTab: "hr" }
+      { key: "kpi_sale",       labelVi: "1. KPI sale",                   labelKo: "1. KPI Sale",            subTab: null },
+      { key: "kpi_sim",        labelVi: "2. Mô phỏng & trình bày",       labelKo: "2. 시뮬레이션 및 발표",    subTab: null },
+      { key: "kpi_chart_sub",  labelVi: "2a. Biểu đồ Sale SUB",          labelKo: "2a. Sale SUB 차트",      subTab: null, kpiType: "sub_person" },
+      { key: "kpi_chart_tot",  labelVi: "2b. Biểu đồ Sale SUB Total",    labelKo: "2b. Sale Total 차트",    subTab: null, kpiType: "sub_total" },
+      { key: "status_model",   labelVi: "3. Hiện trạng hiệu suất model", labelKo: "3. 모델 효율 현황",       subTab: "model" },
+      { key: "status_loss",    labelVi: "4. Hiện trạng losstime",        labelKo: "4. 로스탐 현황",          subTab: "losstime" },
+      { key: "status_plan",    labelVi: "5. Hiện trạng hiệu suất KH",    labelKo: "5. 계획 달성률 현황",     subTab: "plan" },
+      { key: "status_hr",      labelVi: "6. Hiện trạng nhân lực",        labelKo: "6. 인력 현황",            subTab: "hr" }
     ];
 
     const others = getOtherStatusItems();
@@ -463,10 +465,50 @@
     if (inlineBtn && inlineBtn.parentElement) inlineBtn.parentElement.removeChild(inlineBtn);
   }
 
+  function removeSlideOverlayHeader() {
+    const topBar = document.getElementById("meetingSlideTopOverlay");
+    if (topBar && topBar.parentElement) topBar.parentElement.removeChild(topBar);
+  }
+
+  function ensureSlideOverlayHeader(slides) {
+    if (!STATE.slideActive) {
+      removeSlideOverlayHeader();
+      return;
+    }
+    const wk = getActiveWeekInfo();
+    const list = Array.isArray(slides) ? slides : buildSlides();
+    const cur = list[STATE.slideIndex] || list[0];
+    const title = STATE.lang === "ko" ? (cur?.labelKo || "") : (cur?.labelVi || "");
+
+    let bar = document.getElementById("meetingSlideTopOverlay");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "meetingSlideTopOverlay";
+      document.body.appendChild(bar);
+    }
+
+    bar.style.cssText = [
+      "position:fixed", "top:8px", "left:50%", "transform:translateX(-50%)",
+      "z-index:9998", "display:flex", "align-items:center", "gap:10px",
+      "padding:6px 12px", "border-radius:10px",
+      "background:rgba(15,23,42,0.92)", "color:#ffffff",
+      "box-shadow:0 6px 18px rgba(15,23,42,0.28)", "font-size:12px", "font-weight:800"
+    ].join(";");
+
+    bar.innerHTML = `
+      <span style="opacity:0.85;">${escHtml(wk.title)}</span>
+      <span style="opacity:0.4;">|</span>
+      <button type="button" onclick="window.SR_APP.modules.meeting.prevSlide()" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:700;">◀</button>
+      <span>${escHtml(title)} (${STATE.slideIndex + 1}/${list.length})</span>
+      <button type="button" onclick="window.SR_APP.modules.meeting.nextSlide()" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:700;">▶</button>
+      <button type="button" onclick="window.SR_APP.modules.meeting.toggleSlide(false)" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:700;">✕</button>
+    `;
+  }
+
   function findCreatorBadgeRect() {
     const els = Array.from(document.querySelectorAll("div, span, p, footer, small, a, button"));
     for (const el of els) {
-      if (!el || el.id === "meetingFloatingHomeBtn") continue;
+      if (!el || el.id === "meetingFloatingHomeBtn" || el.id === "meetingSlideTopOverlay") continue;
       if (el.children && el.children.length > 2) continue;
       const txt = (el.textContent || "").trim();
       if (!/creat(ed)?\s*by\s*:/i.test(txt)) continue;
@@ -547,59 +589,62 @@
     render();
   }
 
-  function openOpsEfficiencyModule() {
-    const kpiMod = window.SR_APP && window.SR_APP.modules && window.SR_APP.modules.kpi;
-    if (typeof window.openOpsEfficiencyFromMeeting === "function") {
-      window.openOpsEfficiencyFromMeeting();
-      return true;
+  function clickKpiEfficiencyTableLink() {
+    const selectors = [
+      "[data-kpi-tab='efficiency']", "[data-kpi-section='efficiency']",
+      "#btnOpenEfficiencyTable", "#toggleEfficiencyTable", ".kpi-efficiency-link"
+    ];
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (el && el.offsetParent !== null) { el.click(); return true; }
     }
-    if (kpiMod && typeof kpiMod.openEfficiency === "function") {
-      kpiMod.openEfficiency();
-      return true;
-    }
-
-    if (typeof window.openOpsSystemFromHub === "function") {
-      const candidates = [
-        "HIỆU SUẤT",
-        "Hiệu suất",
-        "HIỆU SUẤT MODEL",
-        "MODEL_EFFICIENCY",
-        "EFFICIENCY"
-      ];
-      for (const name of candidates) {
-        try {
-          const res = window.openOpsSystemFromHub(name);
-          if (res !== false) return true;
-        } catch (_) {}
-      }
-    }
-
-    const els = Array.from(document.querySelectorAll("button, a, [role='tab'], .tab-btn, .sub-tab-btn, .nav-tab, .ops-tab"));
-    const target = els.find(el => {
+    const els = Array.from(document.querySelectorAll("button, a, span, div, [role='button'], [role='tab']"));
+    const match = els.find(el => {
       if (!el.offsetParent) return false;
-      const txt = (el.textContent || "").trim();
-      if (/meeting|ranking|nhân lực|kế hoạch|losstime|kpi sx sub/i.test(txt)) return false;
-      return /^(hiệu suất|efficiency|performance)$/i.test(txt);
+      if (el.children && el.children.length > 2) return false;
+      const txt = (el.textContent || "").trim().toLowerCase();
+      return /xem\s*bảng\s*hiệu\s*suất|bảng\s*hiệu\s*suất|hiệu\s*suất\s*model/.test(txt);
     });
-    if (target) {
-      target.click();
+    if (match) { match.click(); return true; }
+    return false;
+  }
+
+  function openKpiSubEfficiencyTable() {
+    clearNavTimers();
+    const kpiMod = window.SR_APP && window.SR_APP.modules && window.SR_APP.modules.kpi;
+    if (typeof window.openKpiEfficiencyTableFromMeeting === "function") {
+      window.openKpiEfficiencyTableFromMeeting();
       return true;
     }
-    return false;
+    if (kpiMod && typeof kpiMod.openEfficiencyTable === "function") {
+      kpiMod.openEfficiencyTable();
+      return true;
+    }
+    if (typeof window.switchTab === "function") {
+      window.switchTab("tab2");
+    }
+
+    let clicked = false;
+    const host = document.getElementById("appMain") || document.body;
+    navObserver = new MutationObserver(() => {
+      if (clicked) return;
+      if (clickKpiEfficiencyTableLink()) { clicked = true; clearNavTimers(); }
+    });
+    navObserver.observe(host, { childList: true, subtree: true });
+
+    [80, 200, 400, 750, 1200].forEach(ms => {
+      navTimers.push(setTimeout(() => {
+        if (clicked) return;
+        if (clickKpiEfficiencyTableLink()) { clicked = true; clearNavTimers(); }
+      }, ms));
+    });
+    return true;
   }
 
   function openRealStatusView(subTab) {
     if (typeof window.setDataNavVisible === "function") window.setDataNavVisible(true);
 
-    if (subTab === "model") {
-      if (openOpsEfficiencyModule()) return true;
-      if (typeof window.switchTab === "function") {
-        window.switchTab("tab2");
-        [80, 220, 480].forEach(ms => navTimers.push(setTimeout(openOpsEfficiencyModule, ms)));
-        return true;
-      }
-      return false;
-    }
+    if (subTab === "model") return openKpiSubEfficiencyTable();
 
     if (subTab === "hr" || subTab === "plan") {
       if (typeof window.renderTabNhanLucKeHoach === "function") {
@@ -607,7 +652,6 @@
         return true;
       }
     }
-
     if (subTab === "losstime" && typeof window.openOpsSystemFromHub === "function") {
       window.openOpsSystemFromHub("LOSSTIME");
       return true;
@@ -619,6 +663,7 @@
     const prevSlideActive = STATE.slideActive;
     const prevSlideIndex = STATE.slideIndex;
     STATE.slideActive = false;
+    removeSlideOverlayHeader();
     document.body.classList.remove("presentation-active");
     STATE.inMeetingSession = true;
     STATE.returnContext = {
@@ -652,24 +697,7 @@
 
     for (const sel of attrSelectors) {
       const el = document.querySelector(sel);
-      if (el && el.offsetParent !== null) {
-        el.click();
-        return true;
-      }
-    }
-
-    const clickable = Array.from(document.querySelectorAll("tr, td, button, a, [onclick], .cell-link, .kpi-clickable"));
-    for (const el of clickable) {
-      if (!el.offsetParent) continue;
-      const oc = String(el.getAttribute("onclick") || "");
-      if (isTotal && /total|g_total/i.test(oc) && /chart|modal|detail|sale/i.test(oc)) {
-        el.click();
-        return true;
-      }
-      if (!isTotal && /\bsub\b|person/i.test(oc) && !/total/i.test(oc) && /chart|modal|detail|sale/i.test(oc)) {
-        el.click();
-        return true;
-      }
+      if (el && el.offsetParent !== null) { el.click(); return true; }
     }
 
     const rows = Array.from(document.querySelectorAll("table tbody tr"));
@@ -680,18 +708,14 @@
         : ((txt.includes("per son sub") || txt.includes("sub")) && !txt.includes("total"));
       if (!hit) continue;
       const linkCell = tr.querySelector(".cell-link, [data-chart], button, a, td:nth-child(2), td:nth-child(3), td:first-child");
-      if (linkCell) {
-        linkCell.click();
-        return true;
-      }
+      if (linkCell) { linkCell.click(); return true; }
       tr.click();
       return true;
     }
-
     return false;
   }
 
-  function drillIntoKpiSaleDetail(kpiType) {
+  function drillIntoKpiSaleDetail(kpiType, keepSlideOverlay = false) {
     clearNavTimers();
 
     if (typeof window.openKpiSaleChartFromMeeting === "function") {
@@ -721,6 +745,7 @@
       if (tryClickSaleChartInDom(kpiType)) {
         clicked = true;
         clearNavTimers();
+        if (keepSlideOverlay) ensureSlideOverlayHeader();
       }
     });
     navObserver.observe(host, { childList: true, subtree: true });
@@ -731,6 +756,7 @@
         if (tryClickSaleChartInDom(kpiType)) {
           clicked = true;
           clearNavTimers();
+          if (keepSlideOverlay) ensureSlideOverlayHeader();
         }
       }, ms));
     });
@@ -1022,11 +1048,25 @@
       const slides = buildSlides();
       if (STATE.slideIndex >= slides.length) STATE.slideIndex = 0;
       const s = slides[STATE.slideIndex] || slides[0];
+      ensureSlideOverlayHeader(slides);
 
-      if (s.key === "kpi_sale")     { STATE.mainTab = "kpi";     return renderKpiTab(false, slides); }
-      if (s.key === "kpi_sim")      { STATE.mainTab = "kpi";     return renderKpiTab(true, slides); }
-      if (s.key === "status_other") { STATE.mainTab = "status";  return renderOtherSlideCard(s.otherItem, slides); }
-      if (s.key === "improve_item") { STATE.mainTab = "improve"; return renderImproveSlideCard(s.improveItem, slides); }
+      if (s.key === "kpi_sale")      { STATE.mainTab = "kpi";     return renderKpiTab(false, slides); }
+      if (s.key === "kpi_sim")       { STATE.mainTab = "kpi";     return renderKpiTab(true, slides); }
+      if (s.key === "kpi_chart_sub" || s.key === "kpi_chart_tot") {
+        STATE.mainTab = "kpi";
+        STATE.returnContext = {
+          mainTab: "kpi",
+          statusSubTab: STATE.statusSubTab,
+          selectedWeekNum: STATE.selectedWeekNum,
+          slideActive: true,
+          slideIndex: STATE.slideIndex
+        };
+        drillIntoKpiSaleDetail(s.kpiType, true);
+        ensurePersistentMeetingHomeButton();
+        return;
+      }
+      if (s.key === "status_other")  { STATE.mainTab = "status";  return renderOtherSlideCard(s.otherItem, slides); }
+      if (s.key === "improve_item")  { STATE.mainTab = "improve"; return renderImproveSlideCard(s.improveItem, slides); }
 
       STATE.mainTab = "status";
       STATE.statusSubTab = s.subTab || "model";
@@ -1042,6 +1082,7 @@
       return;
     }
 
+    removeSlideOverlayHeader();
     if (STATE.mainTab === "status") return renderStatusTab();
     if (STATE.mainTab === "improve") return renderImproveTab();
     return renderKpiTab(false);
@@ -1100,6 +1141,7 @@
       const prevSlideActive = STATE.slideActive;
       const prevSlideIndex = STATE.slideIndex;
       STATE.slideActive = false;
+      removeSlideOverlayHeader();
       document.body.classList.remove("presentation-active");
       STATE.inMeetingSession = true;
       STATE.returnContext = {
@@ -1110,12 +1152,13 @@
         slideIndex: prevSlideIndex
       };
       ensurePersistentMeetingHomeButton();
-      drillIntoKpiSaleDetail(kpiType);
+      drillIntoKpiSaleDetail(kpiType, false);
     },
     openFullKpiPage() {
       const prevSlideActive = STATE.slideActive;
       const prevSlideIndex = STATE.slideIndex;
       STATE.slideActive = false;
+      removeSlideOverlayHeader();
       document.body.classList.remove("presentation-active");
       STATE.inMeetingSession = true;
       STATE.returnContext = {
@@ -1163,6 +1206,7 @@
     exitToHub() {
       clearNavTimers();
       removeLegacyReturnBar();
+      removeSlideOverlayHeader();
       removePersistentMeetingHomeButton();
       STATE.slideActive = false;
       STATE.inMeetingSession = false;
