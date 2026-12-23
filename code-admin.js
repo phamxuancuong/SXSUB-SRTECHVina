@@ -225,6 +225,9 @@ function parseHieuSuatWorkbook(workbook) {
     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
     if (!rows || rows.length < 3) continue;
 
+    const sheetRowsMeta = Array.isArray(ws["!rows"]) ? ws["!rows"] : [];
+    const isRowHidden = (rIdx) => Boolean(sheetRowsMeta[rIdx] && sheetRowsMeta[rIdx].hidden);
+
     const weekMatch = sheetName.match(/(?:^|[\s(])(W\d+)(?:[\s)]|$)/i);
     const weekCode = weekMatch ? weekMatch[1].toUpperCase() : sheetName.trim();
 
@@ -245,10 +248,10 @@ function parseHieuSuatWorkbook(workbook) {
       const colType = 3;
       const colSt = 4;
 
-      const colFront2Group = findColByHeader(r5, /front\s*2/i, 20);
-      const colQcGroup = findColByHeader(r5, /\bqc\b/i, 24);
-      const colPerfGroup = findColByHeader(r5, /hiệu\s*suất/i, 28);
-      const colNote = findColByHeader(r5, /note/i, 32);
+      const colFront2Group = findColByHeader(r5, /front\s*2/i, 21);
+      const colQcGroup = findColByHeader(r5, /\bqc\b/i, 25);
+      const colPerfGroup = findColByHeader(r5, /hiệu\s*suất/i, 29);
+      const colNote = findColByHeader(r5, /note/i, 33);
 
       const front1Stages = [];
       let curStageName = "";
@@ -293,21 +296,27 @@ function parseHieuSuatWorkbook(workbook) {
       }
 
       const perfCols = {};
-      for (let c = colPerfGroup; c < colNote; c++) {
+      for (let c = colPerfGroup; c < Math.max(colNote, r6.length); c++) {
         const h = String(r6[c] ?? "").trim().toLowerCase().replace(/\s+/g, " ");
-        if (h.includes("total op")) perfCols.totalOP = c;
-        else if (h.includes("uph st")) perfCols.uphST = c;
-        else if (h.includes("uph ok")) perfCols.uphOK = c;
-        else if (h.includes("hiệu suất")) perfCols.efficiency = c;
+        if (h === "total op") perfCols.totalOP = c;
+        else if (h === "uph st") perfCols.uphST = c;
+        else if (h === "uph ok") perfCols.uphOK = c;
+        else if (h === "hiệu suất") perfCols.efficiency = c;
       }
+
+      const totalOpIdx = perfCols.totalOP ?? 29;
+      const uphStIdx = perfCols.uphST ?? 30;
+      const uphOkIdx = perfCols.uphOK ?? 31;
+      const effIdx = perfCols.efficiency ?? 32;
 
       const r8 = rows[7] || [];
       const summaryRow = {
         label: String(r8[colStt] ?? `Hiệu suất SUB ${weekCode}`).trim(),
-        efficiency: toNumOrNull(r8[perfCols.efficiency ?? 31]),
-        totalOP: toNumOrNull(r8[perfCols.totalOP ?? 28]),
-        uphST: toNumOrNull(r8[perfCols.uphST ?? 29]),
-        uphOK: toNumOrNull(r8[perfCols.uphOK ?? 30])
+        hidden: isRowHidden(7),
+        totalOP: toNumOrNull(r8[totalOpIdx]),
+        uphST: toNumOrNull(r8[uphStIdx]),
+        uphOK: toNumOrNull(r8[uphOkIdx]),
+        efficiency: toNumOrNull(r8[effIdx])
       };
 
       const items = [];
@@ -315,15 +324,17 @@ function parseHieuSuatWorkbook(workbook) {
       let lastStt = "";
 
       for (let r = 8; r < rows.length; r++) {
+        if (isRowHidden(r)) continue;
+
         const row = rows[r] || [];
         const rawStt = row[colStt];
         const rawModel = String(row[colModel] ?? "").trim();
         const rawType = String(row[colType] ?? "").trim();
         const stVal = toNumOrNull(row[colSt]);
-        const effVal = toNumOrNull(row[perfCols.efficiency ?? 31]);
-        const totalOpVal = toNumOrNull(row[perfCols.totalOP ?? 28]);
-        const uphStVal = toNumOrNull(row[perfCols.uphST ?? 29]);
-        const uphOkVal = toNumOrNull(row[perfCols.uphOK ?? 30]);
+        const totalOpVal = toNumOrNull(row[totalOpIdx]);
+        const uphStVal = toNumOrNull(row[uphStIdx]);
+        const uphOkVal = toNumOrNull(row[uphOkIdx]);
+        const effVal = toNumOrNull(row[effIdx]);
 
         if (rawStt !== null && rawStt !== "" && !/hiệu suất sub/i.test(String(rawStt))) {
           lastStt = String(rawStt).trim();
@@ -359,6 +370,7 @@ function parseHieuSuatWorkbook(workbook) {
         };
 
         items.push({
+          hidden: false,
           stt: rawStt !== null && rawStt !== "" ? String(rawStt).trim() : lastStt,
           model: modelName,
           type: rawType || "-",
@@ -376,7 +388,7 @@ function parseHieuSuatWorkbook(workbook) {
       weeks[weekCode] = {
         sheetName,
         updatedAt: new Date().toISOString(),
-        summaryRow,
+        summaryRow: summaryRow.hidden ? null : summaryRow,
         items
       };
       continue;
@@ -411,6 +423,7 @@ function parseHieuSuatWorkbook(workbook) {
     }
     const items = [];
     for (let r = metricRowIdx + 1; r < rows.length; r++) {
+      if (isRowHidden(r)) continue;
       const row = rows[r] || [];
       const model = String(row[2] ?? row[1] ?? "").trim();
       if (!model) continue;
@@ -420,6 +433,7 @@ function parseHieuSuatWorkbook(workbook) {
         stagesObj[st.stage][st.metric] = row[st.col] ?? "-";
       }
       items.push({
+        hidden: false,
         stt: String(row[1] ?? ""),
         model,
         type: String(row[3] ?? "-"),
@@ -443,6 +457,7 @@ function parseHieuSuatWorkbook(workbook) {
 
   return weeks;
 }
+
 
 function handleHieuSuatExcelUpload(event) {
   const file = event.target.files[0];
