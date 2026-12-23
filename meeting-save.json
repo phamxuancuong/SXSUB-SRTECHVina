@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "updatedAt": null,
+  "latestWeek": "",
+  "sessions": [],
+  "simulation": {
+    "simEffDelta": 3,
+    "simHeadcountDelta": 0,
+    "simLossRecovery": 50,
+    "note": ""
+  }
+}
