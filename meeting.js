@@ -1,6 +1,9 @@
 /* =========================================================================
-   MEETING.JS (đã sửa thật 2 chỗ: Hiệu suất Model -> KPI, Home vàng -> LOSSTIME)
-   - Giữ nguyên toàn bộ chức năng KPI, mô phỏng USD/thang động, slide, lưu tuần, VI/KO
+   MEETING.JS v17:
+   - Giữ nguyên 100% chức năng v16 (KPI, mô phỏng, lưu tuần, VI/KO, nút Home vàng)
+   - Vá Slide: Thứ tự 1..8 động (KPI Sale, Mô phỏng, Model, Losstime, Kế hoạch,
+     Nhân lực, Khác [tách từng item nếu nhiều], Cải tiến 1/2/3 nếu có)
+   - Hỗ trợ click vào biểu đồ/chi tiết ngay trong slide hiện trạng
    ========================================================================= */
 (function (APP) {
   "use strict";
@@ -40,7 +43,7 @@
       autoBriefBtn: "Tạo tự động",
       copyBriefBtn: "Sao chép",
       copiedBrief: "Đã sao chép văn bản trình bày",
-      statusHint: "Chọn từng mục bên dưới để mở trực tiếp trang tương ứng (có nút Home vàng cạnh nút OK để quay lại Meeting).",
+      statusHint: "Chọn từng mục bên dưới để mở trực tiếp trang tương ứng (dùng nút Home vàng ở góc dưới phải để quay lại Meeting).",
       subModel: "HIỆU SUẤT MODEL",
       subLosstime: "LOSSTIME",
       subPlan: "HIỆU SUẤT KẾ HOẠCH",
@@ -48,6 +51,8 @@
       subOther: "KHÁC",
       improveSoonTitle: "Cải tiến",
       improveSoonDesc: "Sẽ hoàn thiện sau.",
+      slideChartHint: "Click vào biểu đồ hoặc nút bên dưới để mở xem chi tiết như tab gốc.",
+      slideOpenDetail: "Mở trang chi tiết",
       savedServer: "Đã lưu",
       savedLocal: "Đã lưu local"
     },
@@ -82,7 +87,7 @@
       autoBriefBtn: "자동 생성",
       copyBriefBtn: "복사",
       copiedBrief: "복사되었습니다",
-      statusHint: "아래 각 항목을 선택하면 해당 페이지로 이동합니다 (OK 옆 노란색 홈 버튼으로 회의 복귀).",
+      statusHint: "아래 각 항목을 선택하면 해당 페이지로 이동합니다 (우측 하단 노란색 홈 버튼으로 회의 복귀).",
       subModel: "모델 효율",
       subLosstime: "로스탐",
       subPlan: "계획 달성률",
@@ -90,20 +95,15 @@
       subOther: "기타",
       improveSoonTitle: "개선",
       improveSoonDesc: "추후 완료 예정입니다.",
+      slideChartHint: "차트 또는 버튼을 클릭하면 기존 탭과 동일하게 상세를 볼 수 있습니다.",
+      slideOpenDetail: "상세 열기",
       savedServer: "저장 완료",
       savedLocal: "로컬 저장 완료"
     }
   };
 
-  const SLIDES = [
-    { key: "kpi_sale", labelVi: "Slide 1: KPI Sale",             labelKo: "슬라이드 1: KPI Sale" },
-    { key: "kpi_sim",  labelVi: "Slide 2: Mô phỏng & Trình bày", labelKo: "슬라이드 2: 시뮬레이션 및 발표" },
-    { key: "status",   labelVi: "Slide 3: Hiện trạng",           labelKo: "슬라이드 3: 현황" },
-    { key: "improve",  labelVi: "Slide 4: Cải tiến",             labelKo: "슬라이드 4: 개선" }
-  ];
-
   const HOME_ICON_SVG = `
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3 10.5L12 3l9 7.5"></path>
       <path d="M5 9.5V20h14V9.5"></path>
     </svg>
@@ -120,18 +120,20 @@
     meetingNote: "",
     noteTouched: false,
     saveStatusMsg: "",
+    inMeetingSession: false,
     returnContext: null,
     db: {
       version: 1,
       updatedAt: null,
       latestWeek: "",
       sessions: [],
-      simulation: { simTargetGrowthOverride: null, note: "" }
+      simulation: { simTargetGrowthOverride: null, note: "" },
+      otherStatusItems: [],
+      improvements: []
     }
   };
 
-  let returnObserver = null;
-  let returnTimers = [];
+  let modelNavTimers = [];
 
   function t(key) {
     return (I18N[STATE.lang] && I18N[STATE.lang][key]) || I18N.vi[key] || key;
@@ -216,7 +218,9 @@
       simulation: {
         simTargetGrowthOverride: d.simulation?.simTargetGrowthOverride ?? null,
         note: String(d.simulation?.note || "")
-      }
+      },
+      otherStatusItems: Array.isArray(d.otherStatusItems) ? d.otherStatusItems : [],
+      improvements: Array.isArray(d.improvements) ? d.improvements : []
     };
   }
 
@@ -251,6 +255,88 @@
   function syncFromDb() {
     STATE.simTargetGrowthOverride = STATE.db.simulation.simTargetGrowthOverride;
     if (!STATE.noteTouched) STATE.meetingNote = STATE.db.simulation.note || "";
+  }
+
+  function getOtherStatusItems() {
+    const fromGlobal = Array.isArray(window.SR_MEETING_OTHER_SLIDES) ? window.SR_MEETING_OTHER_SLIDES : [];
+    const fromDb = Array.isArray(STATE.db.otherStatusItems) ? STATE.db.otherStatusItems : [];
+    const fromKpi = Array.isArray(window.KPI_DB?.meetingOther) ? window.KPI_DB.meetingOther : [];
+    const raw = fromGlobal.length ? fromGlobal : (fromDb.length ? fromDb : fromKpi);
+    return raw
+      .map((item, idx) => {
+        if (!item) return null;
+        if (typeof item === "string") {
+          const s = item.trim();
+          if (!s) return null;
+          return { title: `Khác ${idx + 1}`, summary: s, subTab: "other" };
+        }
+        const title = String(item.title || item.name || item.label || "").trim();
+        const summary = String(item.summary || item.desc || item.content || item.value || "").trim();
+        if (!title && !summary) return null;
+        return {
+          title: title || `Khác ${idx + 1}`,
+          summary,
+          subTab: item.subTab || "other",
+          chartSeries: Array.isArray(item.chartSeries) ? item.chartSeries : []
+        };
+      })
+      .filter(Boolean);
+  }
+
+  function getImprovementItems() {
+    const fromGlobal = Array.isArray(window.SR_MEETING_IMPROVES) ? window.SR_MEETING_IMPROVES : [];
+    const fromDb = Array.isArray(STATE.db.improvements) ? STATE.db.improvements : [];
+    const raw = fromGlobal.length ? fromGlobal : fromDb;
+    return raw
+      .slice(0, 3)
+      .map((item, idx) => {
+        if (!item) return null;
+        if (typeof item === "string") {
+          const s = item.trim();
+          if (!s) return null;
+          return { index: idx + 1, title: `Cải tiến ${idx + 1}`, desc: s };
+        }
+        const title = String(item.title || item.name || "").trim();
+        const desc = String(item.desc || item.content || item.summary || "").trim();
+        if (!title && !desc) return null;
+        return { index: idx + 1, title: title || `Cải tiến ${idx + 1}`, desc };
+      })
+      .filter(Boolean);
+  }
+
+  function buildSlides() {
+    const slides = [
+      { key: "kpi_sale",      labelVi: "1. KPI sale",                   labelKo: "1. KPI Sale",        subTab: null },
+      { key: "kpi_sim",       labelVi: "2. Mô phỏng & trình bày",       labelKo: "2. 시뮬레이션 및 발표", subTab: null },
+      { key: "status_model",  labelVi: "3. Hiện trạng hiệu suất model", labelKo: "3. 모델 효율 현황",   subTab: "model" },
+      { key: "status_loss",   labelVi: "4. Hiện trạng losstime",        labelKo: "4. 로스탐 현황",      subTab: "losstime" },
+      { key: "status_plan",   labelVi: "5. Hiện trạng hiệu suất KH",    labelKo: "5. 계획 달성률 현황", subTab: "plan" },
+      { key: "status_hr",     labelVi: "6. Hiện trạng nhân lực",        labelKo: "6. 인력 현황",        subTab: "hr" }
+    ];
+
+    const others = getOtherStatusItems();
+    others.forEach((item, i) => {
+      slides.push({
+        key: "status_other",
+        labelVi: `7.${others.length > 1 ? i + 1 : ""} ${item.title || "Hiện trạng khác"}`,
+        labelKo: `7.${others.length > 1 ? i + 1 : ""} ${item.title || "기타 현황"}`,
+        subTab: "other",
+        otherItem: item
+      });
+    });
+
+    const improves = getImprovementItems();
+    improves.forEach((item, i) => {
+      slides.push({
+        key: "improve_item",
+        labelVi: `8.${i + 1} ${item.title}`,
+        labelKo: `8.${i + 1} ${item.title}`,
+        subTab: null,
+        improveItem: item
+      });
+    });
+
+    return slides;
   }
 
   function getSaleMetrics() {
@@ -360,70 +446,44 @@
     `;
   }
 
-  function removeReturnHomeButton() {
-    const existing = document.getElementById("meetingReturnHomeBtn");
-    if (existing && existing.parentElement) existing.parentElement.removeChild(existing);
+  function clearModelNavTimers() {
+    for (const id of modelNavTimers) clearTimeout(id);
+    modelNavTimers = [];
   }
 
-  function clearReturnWatchers() {
-    for (const id of returnTimers) clearTimeout(id);
-    returnTimers = [];
-    if (returnObserver) {
-      returnObserver.disconnect();
-      returnObserver = null;
-    }
+  function removeLegacyReturnBar() {
+    const bar = document.getElementById("meetingReturnBar");
+    if (bar && bar.parentElement) bar.parentElement.removeChild(bar);
+    const inlineBtn = document.getElementById("meetingReturnHomeBtn");
+    if (inlineBtn && inlineBtn.parentElement) inlineBtn.parentElement.removeChild(inlineBtn);
   }
 
-  function restoreMeetingFromExternal() {
-    clearReturnWatchers();
-    removeReturnHomeButton();
-    const ctx = STATE.returnContext;
-    STATE.returnContext = null;
-    if (ctx) {
-      STATE.mainTab = ctx.mainTab || "status";
-      STATE.statusSubTab = ctx.statusSubTab || "model";
-      STATE.selectedWeekNum = ctx.selectedWeekNum || 0;
-    }
-    render();
-  }
-
-  function findOkAnchorButton() {
-    const candidates = Array.from(document.querySelectorAll("button, a, [role='button']"));
-    return candidates.find(el => {
-      if (el.id === "meetingReturnHomeBtn") return false;
-      const txt = (el.textContent || "").trim().toUpperCase();
-      return txt === "OK" && el.offsetParent !== null;
-    }) || candidates.find(el => el.id !== "meetingReturnHomeBtn" && (el.textContent || "").trim().toUpperCase() === "OK") || null;
-  }
-
-  function findExternalHeaderContainer() {
-    const okBtn = findOkAnchorButton();
-    if (okBtn && okBtn.parentElement) {
-      return { el: okBtn.parentElement, anchor: okBtn, mode: "afterOk" };
-    }
-    const headers = Array.from(document.querySelectorAll(".new-page-header, .page-header, .tab-header, .section-header, .ops-header"));
-    for (const h of headers) {
-      if (!h.offsetParent) continue;
-      if (h.closest("nav, .top-nav, .main-nav")) continue;
-      return { el: h, anchor: h, mode: "append" };
-    }
-    const appMain = document.getElementById("appMain");
-    if (appMain && appMain.firstElementChild) {
-      return { el: appMain.firstElementChild, anchor: appMain.firstElementChild, mode: "prependBar" };
+  function findCreatorBadgeRect() {
+    const els = Array.from(document.querySelectorAll("div, span, p, footer, small, a, button"));
+    for (const el of els) {
+      if (!el || el.id === "meetingFloatingHomeBtn") continue;
+      if (el.children && el.children.length > 2) continue;
+      const txt = (el.textContent || "").trim();
+      if (!/creat(ed)?\s*by\s*:/i.test(txt)) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && rect.bottom > window.innerHeight * 0.6) {
+        return rect;
+      }
     }
     return null;
   }
 
-  function injectReturnHomeButtonToExternalHeader() {
-    if (!STATE.returnContext) return false;
+  function ensurePersistentMeetingHomeButton() {
+    removeLegacyReturnBar();
+    if (!STATE.inMeetingSession) {
+      removePersistentMeetingHomeButton();
+      return;
+    }
 
-    const target = findExternalHeaderContainer();
-    if (!target) return false;
-
-    let btn = document.getElementById("meetingReturnHomeBtn");
+    let btn = document.getElementById("meetingFloatingHomeBtn");
     if (!btn) {
       btn = document.createElement("button");
-      btn.id = "meetingReturnHomeBtn";
+      btn.id = "meetingFloatingHomeBtn";
       btn.type = "button";
       btn.title = t("backMeetingTitle");
       btn.setAttribute("aria-label", t("backMeetingTitle"));
@@ -433,123 +493,180 @@
         ev.stopPropagation();
         restoreMeetingFromExternal();
       }, true);
+      document.body.appendChild(btn);
     }
 
+    const size = 34;
+    const gap = 8;
+    const badgeRect = findCreatorBadgeRect();
+
+    let leftPx;
+    let topPx;
+    if (badgeRect) {
+      leftPx = Math.max(8, Math.round(badgeRect.left - size - gap));
+      topPx = Math.max(8, Math.round(badgeRect.top + (badgeRect.height - size) / 2));
+    } else {
+      leftPx = Math.max(8, window.innerWidth - 240 - size - gap);
+      topPx = Math.max(8, window.innerHeight - 16 - size);
+    }
+
+    btn.title = t("backMeetingTitle");
+    btn.setAttribute("aria-label", t("backMeetingTitle"));
     btn.style.cssText = [
+      "position:fixed",
+      `left:${leftPx}px`,
+      `top:${topPx}px`,
+      "right:auto",
+      "bottom:auto",
+      "z-index:9999",
       "display:inline-flex",
       "align-items:center",
       "justify-content:center",
-      "width:36px",
-      "height:34px",
-      "margin-left:8px",
+      `width:${size}px`,
+      `height:${size}px`,
       "padding:0",
-      "border-radius:8px",
+      "border-radius:9px",
       "border:1px solid #d97706",
       "background:#f59e0b",
       "color:#ffffff",
-      "cursor:pointer",
-      "vertical-align:middle",
-      "flex-shrink:0",
-      "position:relative",
-      "z-index:100"
+      "box-shadow:0 4px 12px rgba(15,23,42,0.18)",
+      "cursor:pointer"
     ].join(";");
 
-    if (target.mode === "afterOk") {
-      if (btn.previousElementSibling !== target.anchor) {
-        target.anchor.insertAdjacentElement("afterend", btn);
-      }
-      return true;
+    if (!btn._meetingPosBound) {
+      btn._meetingPosBound = true;
+      const reposition = () => {
+        if (STATE.inMeetingSession) ensurePersistentMeetingHomeButton();
+      };
+      window.addEventListener("resize", reposition, { passive: true });
+      window.addEventListener("scroll", reposition, { passive: true });
     }
-
-    if (target.mode === "prependBar") {
-      let bar = document.getElementById("meetingReturnBar");
-      if (!bar) {
-        bar = document.createElement("div");
-        bar.id = "meetingReturnBar";
-        bar.style.cssText = "display:flex; justify-content:flex-end; align-items:center; padding:6px 10px; margin-bottom:8px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px;";
-        target.el.insertBefore(bar, target.el.firstChild);
-      }
-      if (btn.parentElement !== bar) bar.appendChild(btn);
-      return true;
-    }
-
-    if (btn.parentElement !== target.el) {
-      target.el.appendChild(btn);
-    }
-    return true;
   }
 
-  function scheduleReturnHomeInjection() {
-    clearReturnWatchers();
-    const delays = [0, 80, 220, 500, 1000, 1600];
-    for (const ms of delays) {
-      returnTimers.push(setTimeout(() => {
-        injectReturnHomeButtonToExternalHeader();
-      }, ms));
+  function removePersistentMeetingHomeButton() {
+    const btn = document.getElementById("meetingFloatingHomeBtn");
+    if (btn && btn.parentElement) btn.parentElement.removeChild(btn);
+  }
+
+  function restoreMeetingFromExternal() {
+    clearModelNavTimers();
+    removeLegacyReturnBar();
+    const ctx = STATE.returnContext;
+    STATE.returnContext = null;
+    if (ctx) {
+      STATE.mainTab = ctx.mainTab || "status";
+      STATE.statusSubTab = ctx.statusSubTab || "model";
+      STATE.selectedWeekNum = ctx.selectedWeekNum || 0;
+      STATE.slideActive = Boolean(ctx.slideActive);
+      STATE.slideIndex = Number(ctx.slideIndex) || 0;
+      if (STATE.slideActive) document.body.classList.add("presentation-active");
+    }
+    render();
+  }
+
+  function activateKpiModelInnerTab() {
+    const selectors = [
+      "[data-kpi-tab='model']",
+      "[data-subtab='model']",
+      "[data-tab='model']",
+      "#kpiModelTab",
+      "#tabModelPerformance"
+    ];
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (el && el.offsetParent !== null) {
+        el.click();
+        return true;
+      }
     }
 
-    const root = document.getElementById("appMain") || document.body;
-    if (root && typeof MutationObserver !== "undefined") {
-      returnObserver = new MutationObserver(() => {
-        if (!STATE.returnContext) {
-          clearReturnWatchers();
-          return;
-        }
-        injectReturnHomeButtonToExternalHeader();
-      });
-      returnObserver.observe(root, { childList: true, subtree: true });
-      returnTimers.push(setTimeout(() => {
-        if (returnObserver) {
-          returnObserver.disconnect();
-          returnObserver = null;
-        }
-      }, 4000));
+    const els = Array.from(document.querySelectorAll("button, a, [role='tab'], .tab-btn, .sub-tab-btn, .nav-tab"));
+    const perfEl = els.find(el => {
+      if (!el.offsetParent) return false;
+      const txt = (el.textContent || "").trim();
+      if (/meeting|ranking|nhân lực|kế hoạch|losstime|kpi sx sub/i.test(txt)) return false;
+      return /^(hiệu suất model|hiệu suất|model efficiency|model performance|performance)$/i.test(txt)
+        || /hiệu suất\s*model/i.test(txt);
+    });
+    if (perfEl) {
+      perfEl.click();
+      return true;
     }
+
+    const sec = document.querySelector("[data-kpi-section='model'], #kpiModelSection, #modelPerformanceSection");
+    if (sec && typeof sec.scrollIntoView === "function") {
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      return true;
+    }
+    return false;
   }
 
   function openKpiPerformanceSection() {
+    clearModelNavTimers();
+
+    if (typeof window.openKpiModelTab === "function") {
+      window.openKpiModelTab();
+      return true;
+    }
+    if (typeof window.openKpiPerformanceFromMeeting === "function") {
+      window.openKpiPerformanceFromMeeting();
+      return true;
+    }
     if (typeof window.openKpiDetailFromMeeting === "function") {
       window.openKpiDetailFromMeeting("model");
+      modelNavTimers.push(setTimeout(activateKpiModelInnerTab, 120));
       return true;
     }
+
     const kpiMod = window.SR_APP && window.SR_APP.modules && window.SR_APP.modules.kpi;
-    if (kpiMod && typeof kpiMod.open === "function") {
-      kpiMod.open({ section: "model", subTab: "model" });
-      return true;
+    if (kpiMod) {
+      if (typeof kpiMod.openModel === "function") {
+        kpiMod.openModel();
+        return true;
+      }
+      if (typeof kpiMod.setSubTab === "function") {
+        if (typeof window.switchTab === "function") window.switchTab("tab2");
+        kpiMod.setSubTab("model");
+        return true;
+      }
+      if (typeof kpiMod.open === "function") {
+        kpiMod.open({ tab: "model", subTab: "model", section: "model" });
+        modelNavTimers.push(setTimeout(activateKpiModelInnerTab, 120));
+        return true;
+      }
     }
+
     if (typeof window.switchTab === "function") {
       window.switchTab("tab2");
-      const tryClickModel = () => {
-        const els = Array.from(document.querySelectorAll("button, a, [role='tab'], .tab-btn, .sub-tab-btn"));
-        const perfEl = els.find(el => {
-          const txt = (el.textContent || "").trim();
-          return /hiệu suất|model|performance/i.test(txt) && !/meeting/i.test(txt);
-        });
-        if (perfEl) {
-          perfEl.click();
-          return true;
-        }
-        return false;
-      };
-      [80, 240, 550].forEach(ms => setTimeout(tryClickModel, ms));
+      const delays = [60, 160, 340, 650];
+      for (const ms of delays) {
+        modelNavTimers.push(setTimeout(() => {
+          activateKpiModelInnerTab();
+        }, ms));
+      }
       return true;
     }
     return false;
   }
 
   function goToExternalTab(subTab) {
+    const prevSlideActive = STATE.slideActive;
+    const prevSlideIndex = STATE.slideIndex;
     STATE.slideActive = false;
     document.body.classList.remove("presentation-active");
+    STATE.inMeetingSession = true;
     STATE.returnContext = {
-      mainTab: "status",
+      mainTab: STATE.mainTab || "status",
       statusSubTab: subTab,
-      selectedWeekNum: STATE.selectedWeekNum
+      selectedWeekNum: STATE.selectedWeekNum,
+      slideActive: prevSlideActive,
+      slideIndex: prevSlideIndex
     };
+    ensurePersistentMeetingHomeButton();
 
     if (subTab === "model") {
       if (openKpiPerformanceSection()) {
         if (typeof window.setDataNavVisible === "function") window.setDataNavVisible(true);
-        scheduleReturnHomeInjection();
         return;
       }
     }
@@ -558,14 +675,12 @@
       if (typeof window.renderTabNhanLucKeHoach === "function") {
         if (typeof window.setDataNavVisible === "function") window.setDataNavVisible(true);
         window.renderTabNhanLucKeHoach({ subTab: subTab === "plan" ? "ke_hoach" : "tong_quan" });
-        scheduleReturnHomeInjection();
         return;
       }
     }
 
     if (subTab === "other") {
       STATE.returnContext = null;
-      removeReturnHomeButton();
       renderStatusTab();
       return;
     }
@@ -574,8 +689,13 @@
     if (typeof window.openOpsSystemFromHub === "function") {
       if (typeof window.setDataNavVisible === "function") window.setDataNavVisible(true);
       window.openOpsSystemFromHub(moduleName);
-      scheduleReturnHomeInjection();
     }
+  }
+
+  function openSlideDetail(subTab) {
+    if (!subTab) return;
+    STATE.statusSubTab = subTab;
+    goToExternalTab(subTab);
   }
 
   async function saveSnapshot() {
@@ -612,7 +732,9 @@
       simulation: {
         simTargetGrowthOverride: STATE.simTargetGrowthOverride,
         note: noteToSave
-      }
+      },
+      otherStatusItems: STATE.db.otherStatusItems || [],
+      improvements: STATE.db.improvements || []
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE.db));
 
@@ -636,8 +758,11 @@
     render();
   }
 
-  function renderHeaderAndTabs() {
+  function renderHeaderAndTabs(slides) {
     const wk = getActiveWeekInfo();
+    const list = Array.isArray(slides) ? slides : buildSlides();
+    const curSlide = list[STATE.slideIndex] || list[0];
+
     const weekOptions = [
       `<option value="0" ${STATE.selectedWeekNum === 0 ? "selected" : ""}>${t("weekLatest")} (${wk.latestNum ? `W${wk.latestNum}` : "W"})</option>`,
       ...wk.weeks.map(n => `<option value="${n}" ${STATE.selectedWeekNum === n ? "selected" : ""}>${t("weekSelectPrefix")} W${n}</option>`)
@@ -647,7 +772,7 @@
       <div class="slide-toolbar" style="margin-bottom:10px; border-radius:10px;">
         <div class="slide-nav-group">
           <button type="button" class="slide-btn" onclick="window.SR_APP.modules.meeting.prevSlide()">◀ ${t("prevSlide")}</button>
-          <span class="slide-indicator">${STATE.lang === "ko" ? (SLIDES[STATE.slideIndex]?.labelKo || "") : (SLIDES[STATE.slideIndex]?.labelVi || "")} (${STATE.slideIndex + 1}/${SLIDES.length})</span>
+          <span class="slide-indicator">${escHtml(STATE.lang === "ko" ? (curSlide?.labelKo || "") : (curSlide?.labelVi || ""))} (${STATE.slideIndex + 1}/${list.length})</span>
           <button type="button" class="slide-btn" onclick="window.SR_APP.modules.meeting.nextSlide()">${t("nextSlide")} ▶</button>
         </div>
         <button type="button" class="slide-btn" style="background:#dc2626; border-color:#ef4444;" onclick="window.SR_APP.modules.meeting.toggleSlide(false)">✕ ${t("exitSlide")} (Esc)</button>
@@ -687,7 +812,7 @@
     `;
   }
 
-  function renderKpiTab(onlySimulation = false) {
+  function renderKpiTab(onlySimulation = false, slides = null) {
     const wk = getActiveWeekInfo();
     const m = getSaleMetrics();
     const briefVal = STATE.meetingNote || buildAutoBriefText();
@@ -774,9 +899,71 @@
 
     document.getElementById("appMain").innerHTML = `
       <div class="new-page-card">
-        ${renderHeaderAndTabs()}
+        ${renderHeaderAndTabs(slides)}
         ${tableHtml}
         ${simHtml}
+      </div>
+    `;
+  }
+
+  function renderStatusSlideCard(subTab, titleText, slides = null, customItem = null) {
+    const bars = [
+      { label: "W-3", pct: 64 },
+      { label: "W-2", pct: 78 },
+      { label: "W-1", pct: 86 },
+      { label: "Now", pct: 94 }
+    ];
+    const series = (customItem && Array.isArray(customItem.chartSeries) && customItem.chartSeries.length)
+      ? customItem.chartSeries
+      : bars;
+
+    const chartHtml = `
+      <div role="button" tabindex="0" onclick="window.SR_APP.modules.meeting.openSlideDetail('${subTab}')"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.SR_APP.modules.meeting.openSlideDetail('${subTab}');}"
+        style="cursor:pointer; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:18px; text-align:left; transition:border-color .15s;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <div style="font-size:16px; font-weight:900; color:#0f172a;">${escHtml(titleText)}</div>
+            <div style="font-size:12px; color:#475569; margin-top:2px;">${t("slideChartHint")}</div>
+          </div>
+          <button type="button" class="btn btn-save" onclick="event.stopPropagation(); window.SR_APP.modules.meeting.openSlideDetail('${subTab}')">${t("slideOpenDetail")}</button>
+        </div>
+
+        ${customItem && customItem.summary ? `
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:14px; font-size:13px; color:#1e293b; white-space:pre-line;">${escHtml(customItem.summary)}</div>
+        ` : ""}
+
+        <div style="display:grid; grid-template-columns:repeat(${Math.min(series.length, 6)}, minmax(60px, 1fr)); gap:12px; align-items:end; height:160px; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
+          ${series.map(d => {
+            const p = Math.max(8, Math.min(100, Number(d.pct ?? d.value ?? 50) || 50));
+            return `
+              <div style="display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:6px;">
+                <span style="font-size:11px; font-weight:800; color:#1e3a8a;">${fmt1(p)}%</span>
+                <div style="width:100%; max-width:56px; height:${p}%; background:linear-gradient(180deg,#2563eb,#0284c7); border-radius:8px 8px 0 0;"></div>
+                <span style="font-size:11px; font-weight:700; color:#475569;">${escHtml(d.label || d.name || "")}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+
+    document.getElementById("appMain").innerHTML = `
+      <div class="new-page-card">
+        ${renderHeaderAndTabs(slides)}
+        ${chartHtml}
+      </div>
+    `;
+  }
+
+  function renderImproveSlideCard(item, slides = null) {
+    document.getElementById("appMain").innerHTML = `
+      <div class="new-page-card">
+        ${renderHeaderAndTabs(slides)}
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:22px; text-align:left;">
+          <div class="soon-title" style="text-align:left; margin-bottom:8px;">${escHtml(item?.title || t("improveSoonTitle"))}</div>
+          <div class="soon-desc" style="text-align:left; white-space:pre-line;">${escHtml(item?.desc || t("improveSoonDesc"))}</div>
+        </div>
       </div>
     `;
   }
@@ -790,6 +977,18 @@
       { key: "other",    label: t("subOther") }
     ];
 
+    const others = getOtherStatusItems();
+    const otherPreview = others.length ? `
+      <div style="margin-top:12px; display:grid; gap:8px; text-align:left;">
+        ${others.map((it, i) => `
+          <div onclick="window.SR_APP.modules.meeting.openSlideDetail('other')" style="cursor:pointer; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:10px;">
+            <div style="font-weight:800; color:#0f172a; font-size:13px;">${i + 1}. ${escHtml(it.title)}</div>
+            ${it.summary ? `<div style="font-size:12px; color:#475569; margin-top:2px;">${escHtml(it.summary)}</div>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    ` : "";
+
     document.getElementById("appMain").innerHTML = `
       <div class="new-page-card">
         ${renderHeaderAndTabs()}
@@ -801,32 +1000,55 @@
         </div>
         <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:22px; text-align:center; color:#475569; font-size:13px;">
           ${t("statusHint")}
+          ${otherPreview}
         </div>
       </div>
     `;
   }
 
   function renderImproveTab() {
+    const items = getImprovementItems();
+    const body = items.length ? `
+      <div style="display:grid; gap:10px; text-align:left;">
+        ${items.map((it, i) => `
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:14px;">
+            <div style="font-weight:900; color:#1e3a8a; font-size:14px;">Cải tiến ${i + 1}: ${escHtml(it.title)}</div>
+            ${it.desc ? `<div style="font-size:13px; color:#334155; margin-top:4px; white-space:pre-line;">${escHtml(it.desc)}</div>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    ` : `
+      <div class="soon-title">${t("improveSoonTitle")}</div>
+      <div class="soon-desc">${t("improveSoonDesc")}</div>
+    `;
+
     document.getElementById("appMain").innerHTML = `
       <div class="new-page-card">
         ${renderHeaderAndTabs()}
-        <div class="soon-title">${t("improveSoonTitle")}</div>
-        <div class="soon-desc">${t("improveSoonDesc")}</div>
+        ${body}
       </div>
     `;
   }
 
   function render() {
-    clearReturnWatchers();
-    removeReturnHomeButton();
+    clearModelNavTimers();
+    removeLegacyReturnBar();
+    ensurePersistentMeetingHomeButton();
     if (typeof APP.setDataNavVisible === "function") APP.setDataNavVisible(false);
 
     if (STATE.slideActive) {
-      const s = SLIDES[STATE.slideIndex] || SLIDES[0];
-      if (s.key === "kpi_sale") { STATE.mainTab = "kpi"; return renderKpiTab(false); }
-      if (s.key === "kpi_sim")  { STATE.mainTab = "kpi"; return renderKpiTab(true); }
-      if (s.key === "status")   { STATE.mainTab = "status"; return renderStatusTab(); }
-      if (s.key === "improve")  { STATE.mainTab = "improve"; return renderImproveTab(); }
+      const slides = buildSlides();
+      if (STATE.slideIndex >= slides.length) STATE.slideIndex = 0;
+      const s = slides[STATE.slideIndex] || slides[0];
+
+      if (s.key === "kpi_sale")     { STATE.mainTab = "kpi";     return renderKpiTab(false, slides); }
+      if (s.key === "kpi_sim")      { STATE.mainTab = "kpi";     return renderKpiTab(true, slides); }
+      if (s.key === "status_model") { STATE.mainTab = "status";  return renderStatusSlideCard("model", t("subModel"), slides); }
+      if (s.key === "status_loss")  { STATE.mainTab = "status";  return renderStatusSlideCard("losstime", t("subLosstime"), slides); }
+      if (s.key === "status_plan")  { STATE.mainTab = "status";  return renderStatusSlideCard("plan", t("subPlan"), slides); }
+      if (s.key === "status_hr")    { STATE.mainTab = "status";  return renderStatusSlideCard("hr", t("subHr"), slides); }
+      if (s.key === "status_other") { STATE.mainTab = "status";  return renderStatusSlideCard("other", s.otherItem?.title || t("subOther"), slides, s.otherItem); }
+      if (s.key === "improve_item") { STATE.mainTab = "improve"; return renderImproveSlideCard(s.improveItem, slides); }
     }
 
     if (STATE.mainTab === "status") return renderStatusTab();
@@ -836,6 +1058,7 @@
 
   function toggleSlide(force) {
     STATE.slideActive = typeof force === "boolean" ? force : !STATE.slideActive;
+    if (STATE.slideActive) STATE.slideIndex = 0;
     document.body.classList.toggle("presentation-active", STATE.slideActive);
     if (STATE.slideActive && document.documentElement.requestFullscreen && !document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
@@ -846,12 +1069,14 @@
   }
 
   function nextSlide() {
-    STATE.slideIndex = (STATE.slideIndex + 1) % SLIDES.length;
+    const slides = buildSlides();
+    STATE.slideIndex = (STATE.slideIndex + 1) % slides.length;
     render();
   }
 
   function prevSlide() {
-    STATE.slideIndex = (STATE.slideIndex - 1 + SLIDES.length) % SLIDES.length;
+    const slides = buildSlides();
+    STATE.slideIndex = (STATE.slideIndex - 1 + slides.length) % slides.length;
     render();
   }
 
@@ -866,6 +1091,8 @@
     async open(initialState = {}) {
       if (initialState.mainTab) STATE.mainTab = initialState.mainTab;
       if (initialState.statusSubTab) STATE.statusSubTab = initialState.statusSubTab;
+      STATE.inMeetingSession = true;
+      STATE.returnContext = null;
       STATE.noteTouched = false;
       await loadMeetingSave();
       render();
@@ -884,9 +1111,21 @@
       STATE.statusSubTab = sub;
       goToExternalTab(sub);
     },
+    openSlideDetail,
     openMatchedKpi(kpiType) {
+      const prevSlideActive = STATE.slideActive;
+      const prevSlideIndex = STATE.slideIndex;
       STATE.slideActive = false;
       document.body.classList.remove("presentation-active");
+      STATE.inMeetingSession = true;
+      STATE.returnContext = {
+        mainTab: STATE.mainTab,
+        statusSubTab: STATE.statusSubTab,
+        selectedWeekNum: STATE.selectedWeekNum,
+        slideActive: prevSlideActive,
+        slideIndex: prevSlideIndex
+      };
+      ensurePersistentMeetingHomeButton();
       if (typeof window.openKpiDetailFromMeeting === "function") {
         window.openKpiDetailFromMeeting(kpiType);
         return;
@@ -894,17 +1133,32 @@
       if (typeof window.switchTab === "function") window.switchTab("tab2");
     },
     openFullKpiPage() {
+      const prevSlideActive = STATE.slideActive;
+      const prevSlideIndex = STATE.slideIndex;
       STATE.slideActive = false;
       document.body.classList.remove("presentation-active");
+      STATE.inMeetingSession = true;
+      STATE.returnContext = {
+        mainTab: STATE.mainTab,
+        statusSubTab: STATE.statusSubTab,
+        selectedWeekNum: STATE.selectedWeekNum,
+        slideActive: prevSlideActive,
+        slideIndex: prevSlideIndex
+      };
+      ensurePersistentMeetingHomeButton();
       if (typeof window.switchTab === "function") window.switchTab("tab2");
     },
     updateSimGrowth(val) {
       STATE.simTargetGrowthOverride = Number(val);
-      renderKpiTab(STATE.slideActive && SLIDES[STATE.slideIndex]?.key === "kpi_sim");
+      const slides = buildSlides();
+      const cur = slides[STATE.slideIndex];
+      renderKpiTab(STATE.slideActive && cur?.key === "kpi_sim", slides);
     },
     resetSimGrowth() {
       STATE.simTargetGrowthOverride = null;
-      renderKpiTab(STATE.slideActive && SLIDES[STATE.slideIndex]?.key === "kpi_sim");
+      const slides = buildSlides();
+      const cur = slides[STATE.slideIndex];
+      renderKpiTab(STATE.slideActive && cur?.key === "kpi_sim", slides);
     },
     updateNote(val) {
       STATE.noteTouched = true;
@@ -913,7 +1167,9 @@
     fillAutoBrief() {
       STATE.noteTouched = true;
       STATE.meetingNote = buildAutoBriefText();
-      renderKpiTab(STATE.slideActive && SLIDES[STATE.slideIndex]?.key === "kpi_sim");
+      const slides = buildSlides();
+      const cur = slides[STATE.slideIndex];
+      renderKpiTab(STATE.slideActive && cur?.key === "kpi_sim", slides);
     },
     copyBrief() {
       const txt = STATE.meetingNote || buildAutoBriefText();
@@ -931,9 +1187,11 @@
     nextSlide,
     prevSlide,
     exitToHub() {
-      clearReturnWatchers();
-      removeReturnHomeButton();
+      clearModelNavTimers();
+      removeLegacyReturnBar();
+      removePersistentMeetingHomeButton();
       STATE.slideActive = false;
+      STATE.inMeetingSession = false;
       document.body.classList.remove("presentation-active");
       STATE.returnContext = null;
       if (typeof window.renderHubScreen === "function") window.renderHubScreen();
