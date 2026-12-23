@@ -3539,6 +3539,18 @@
       "ng": null,
       "rate": 1,
       "status": "OFF"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": 52,
+      "date": "2026-12-23",
+      "dow": "Wed",
+      "plan": null,
+      "ok": null,
+      "ng": null,
+      "rate": 1,
+      "status": "OFF"
     }
   ],
   "ckd_pcell": [
@@ -7081,6 +7093,18 @@
       "ng": null,
       "rate": 1,
       "status": "OFF"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": 52,
+      "date": "2026-12-23",
+      "dow": "Wed",
+      "plan": null,
+      "ok": null,
+      "ng": null,
+      "rate": 1,
+      "status": "OFF"
     }
   ],
   "ml_svc": [
@@ -10618,6 +10642,18 @@
       "week": 52,
       "date": "2026-12-22",
       "dow": "Tue",
+      "plan": null,
+      "ok": null,
+      "ng": null,
+      "rate": 1,
+      "status": "OFF"
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "week": 52,
+      "date": "2026-12-23",
+      "dow": "Wed",
       "plan": null,
       "ok": null,
       "ng": null,
