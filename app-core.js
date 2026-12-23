@@ -596,8 +596,13 @@ function openDataSystemFromHub() {
   switchTab("tab1");
 }
 
-function openMeetingPage() {
+function openMeetingPage(initialState = {}) {
   setDataNavVisible(false);
+  const mod = window.SR_APP && window.SR_APP.modules && window.SR_APP.modules.meeting;
+  if (mod && typeof mod.open === "function") {
+    mod.open(initialState);
+    return;
+  }
   document.getElementById("appMain").innerHTML = `
     <div class="new-page-card">
       <div class="new-page-header">
@@ -605,7 +610,7 @@ function openMeetingPage() {
         <button type="button" class="btn btn-cancel" onclick="renderHubScreen()">← Quay lại</button>
       </div>
       <div class="soon-title">Sắp ra mắt</div>
-      <div class="soon-desc">Khu vực Meeting đang được hoàn thiện.</div>
+      <div class="soon-desc">Chưa nạp file meeting.js.</div>
     </div>
   `;
 }
