@@ -1,10 +1,10 @@
 /* =========================================================================
-   MEETING.JS v18:
-   - Giữ nguyên KPI, mô phỏng, lưu tuần, VI/KO, nút Home vàng 34x34px
-   - Vá 1: Slide Hiện trạng gọi thẳng view/biểu đồ thật (bỏ biểu đồ giả 64/78/86/94%)
-   - Vá 2: Luôn có slide Hiện trạng khác & Cải tiến 1/2/3 (mặc định "Update sau")
-   - Vá 3: Ưu tiên tuần thực tế từ KPI_DB (tránh bị session cũ kéo lên W53)
-   - Vá 4: Click sale đi sâu hơn vào biểu đồ/chi tiết KPI
+   MEETING.JS v19:
+   - Giữ nguyên KPI, mô phỏng, lưu tuần, VI/KO, nút Home vàng 34x34px,
+     slide 1..8 động & "Update sau"
+   - Vá 1: drillIntoKpiSaleDetail() đi sâu mở thẳng biểu đồ trong KPI SX SUB
+   - Vá 2: openRealStatusView("model") ưu tiên khớp tab Hiệu suất trong
+     hệ thống vận hành trước khi fallback về KPI
    ========================================================================= */
 (function (APP) {
   "use strict";
@@ -133,6 +133,7 @@
   };
 
   let navTimers = [];
+  let navObserver = null;
 
   function t(key) {
     return (I18N[STATE.lang] && I18N[STATE.lang][key]) || I18N.vi[key] || key;
@@ -449,6 +450,10 @@
   function clearNavTimers() {
     for (const id of navTimers) clearTimeout(id);
     navTimers = [];
+    if (navObserver) {
+      navObserver.disconnect();
+      navObserver = null;
+    }
   }
 
   function removeLegacyReturnBar() {
@@ -542,53 +547,42 @@
     render();
   }
 
-  function activateKpiModelInnerTab() {
-    const selectors = [
-      "[data-kpi-tab='model']", "[data-subtab='model']", "[data-tab='model']",
-      "#kpiModelTab", "#tabModelPerformance"
-    ];
-    for (const sel of selectors) {
-      const el = document.querySelector(sel);
-      if (el && el.offsetParent !== null) { el.click(); return true; }
+  function openOpsEfficiencyModule() {
+    const kpiMod = window.SR_APP && window.SR_APP.modules && window.SR_APP.modules.kpi;
+    if (typeof window.openOpsEfficiencyFromMeeting === "function") {
+      window.openOpsEfficiencyFromMeeting();
+      return true;
     }
-    const els = Array.from(document.querySelectorAll("button, a, [role='tab'], .tab-btn, .sub-tab-btn, .nav-tab"));
-    const perfEl = els.find(el => {
+    if (kpiMod && typeof kpiMod.openEfficiency === "function") {
+      kpiMod.openEfficiency();
+      return true;
+    }
+
+    if (typeof window.openOpsSystemFromHub === "function") {
+      const candidates = [
+        "HIỆU SUẤT",
+        "Hiệu suất",
+        "HIỆU SUẤT MODEL",
+        "MODEL_EFFICIENCY",
+        "EFFICIENCY"
+      ];
+      for (const name of candidates) {
+        try {
+          const res = window.openOpsSystemFromHub(name);
+          if (res !== false) return true;
+        } catch (_) {}
+      }
+    }
+
+    const els = Array.from(document.querySelectorAll("button, a, [role='tab'], .tab-btn, .sub-tab-btn, .nav-tab, .ops-tab"));
+    const target = els.find(el => {
       if (!el.offsetParent) return false;
       const txt = (el.textContent || "").trim();
       if (/meeting|ranking|nhân lực|kế hoạch|losstime|kpi sx sub/i.test(txt)) return false;
-      return /^(hiệu suất model|hiệu suất|model efficiency|model performance|performance)$/i.test(txt)
-        || /hiệu suất\s*model/i.test(txt);
+      return /^(hiệu suất|efficiency|performance)$/i.test(txt);
     });
-    if (perfEl) { perfEl.click(); return true; }
-    return false;
-  }
-
-  function openKpiPerformanceSection() {
-    clearNavTimers();
-    if (typeof window.openKpiModelTab === "function") { window.openKpiModelTab(); return true; }
-    if (typeof window.openKpiPerformanceFromMeeting === "function") { window.openKpiPerformanceFromMeeting(); return true; }
-    if (typeof window.openKpiDetailFromMeeting === "function") {
-      window.openKpiDetailFromMeeting("model");
-      navTimers.push(setTimeout(activateKpiModelInnerTab, 120));
-      return true;
-    }
-    const kpiMod = window.SR_APP && window.SR_APP.modules && window.SR_APP.modules.kpi;
-    if (kpiMod) {
-      if (typeof kpiMod.openModel === "function") { kpiMod.openModel(); return true; }
-      if (typeof kpiMod.setSubTab === "function") {
-        if (typeof window.switchTab === "function") window.switchTab("tab2");
-        kpiMod.setSubTab("model");
-        return true;
-      }
-      if (typeof kpiMod.open === "function") {
-        kpiMod.open({ tab: "model", subTab: "model", section: "model" });
-        navTimers.push(setTimeout(activateKpiModelInnerTab, 120));
-        return true;
-      }
-    }
-    if (typeof window.switchTab === "function") {
-      window.switchTab("tab2");
-      [60, 160, 340, 650].forEach(ms => navTimers.push(setTimeout(activateKpiModelInnerTab, ms)));
+    if (target) {
+      target.click();
       return true;
     }
     return false;
@@ -596,13 +590,24 @@
 
   function openRealStatusView(subTab) {
     if (typeof window.setDataNavVisible === "function") window.setDataNavVisible(true);
-    if (subTab === "model") return openKpiPerformanceSection();
+
+    if (subTab === "model") {
+      if (openOpsEfficiencyModule()) return true;
+      if (typeof window.switchTab === "function") {
+        window.switchTab("tab2");
+        [80, 220, 480].forEach(ms => navTimers.push(setTimeout(openOpsEfficiencyModule, ms)));
+        return true;
+      }
+      return false;
+    }
+
     if (subTab === "hr" || subTab === "plan") {
       if (typeof window.renderTabNhanLucKeHoach === "function") {
         window.renderTabNhanLucKeHoach({ subTab: subTab === "plan" ? "ke_hoach" : "tong_quan" });
         return true;
       }
     }
+
     if (subTab === "losstime" && typeof window.openOpsSystemFromHub === "function") {
       window.openOpsSystemFromHub("LOSSTIME");
       return true;
@@ -633,42 +638,102 @@
     openRealStatusView(subTab);
   }
 
+  function tryClickSaleChartInDom(kpiType) {
+    const isTotal = kpiType === "sub_total";
+    const attrSelectors = isTotal
+      ? [
+          "[data-kpi='sub_total']", "[data-kpi-type='sub_total']", "[data-metric='sub_total']",
+          "[data-series='G_TOTAL']", "[data-section='G_TOTAL']", "#kpiSubTotalRow", "#saleTotalRow"
+        ]
+      : [
+          "[data-kpi='sub_person']", "[data-kpi-type='sub_person']", "[data-metric='sub_person']",
+          "[data-series='SUB']", "[data-section='SUB']", "#kpiSubPersonRow", "#saleSubRow"
+        ];
+
+    for (const sel of attrSelectors) {
+      const el = document.querySelector(sel);
+      if (el && el.offsetParent !== null) {
+        el.click();
+        return true;
+      }
+    }
+
+    const clickable = Array.from(document.querySelectorAll("tr, td, button, a, [onclick], .cell-link, .kpi-clickable"));
+    for (const el of clickable) {
+      if (!el.offsetParent) continue;
+      const oc = String(el.getAttribute("onclick") || "");
+      if (isTotal && /total|g_total/i.test(oc) && /chart|modal|detail|sale/i.test(oc)) {
+        el.click();
+        return true;
+      }
+      if (!isTotal && /\bsub\b|person/i.test(oc) && !/total/i.test(oc) && /chart|modal|detail|sale/i.test(oc)) {
+        el.click();
+        return true;
+      }
+    }
+
+    const rows = Array.from(document.querySelectorAll("table tbody tr"));
+    for (const tr of rows) {
+      const txt = (tr.textContent || "").toLowerCase();
+      const hit = isTotal
+        ? (txt.includes("sub total") || txt.includes("g_total"))
+        : ((txt.includes("per son sub") || txt.includes("sub")) && !txt.includes("total"));
+      if (!hit) continue;
+      const linkCell = tr.querySelector(".cell-link, [data-chart], button, a, td:nth-child(2), td:nth-child(3), td:first-child");
+      if (linkCell) {
+        linkCell.click();
+        return true;
+      }
+      tr.click();
+      return true;
+    }
+
+    return false;
+  }
+
   function drillIntoKpiSaleDetail(kpiType) {
     clearNavTimers();
-    const tryDeepClick = () => {
-      const target = document.querySelector(
-        kpiType === "sub_total"
-          ? "[data-kpi='sub_total'], [data-kpi-type='sub_total'], #kpiSubTotalRow"
-          : "[data-kpi='sub_person'], [data-kpi-type='sub_person'], #kpiSubPersonRow"
-      );
-      if (target) { target.click(); return true; }
-      const rows = Array.from(document.querySelectorAll("tr, .kpi-card, [data-chart]"));
-      const match = rows.find(el => {
-        const txt = (el.textContent || "").toLowerCase();
-        return kpiType === "sub_total" ? txt.includes("sub total") : (txt.includes("per son sub") && !txt.includes("total"));
-      });
-      if (match) { match.click(); return true; }
-      return false;
-    };
 
     if (typeof window.openKpiSaleChartFromMeeting === "function") {
       window.openKpiSaleChartFromMeeting(kpiType);
       return;
     }
-    if (typeof window.openKpiDetailFromMeeting === "function") {
-      window.openKpiDetailFromMeeting(kpiType);
-      [120, 320].forEach(ms => navTimers.push(setTimeout(tryDeepClick, ms)));
+    if (typeof window.openSaleChart === "function") {
+      window.openSaleChart(kpiType);
       return;
     }
     const kpiMod = window.SR_APP && window.SR_APP.modules && window.SR_APP.modules.kpi;
-    if (kpiMod && typeof kpiMod.openDetail === "function") {
-      kpiMod.openDetail(kpiType);
-      return;
+    if (kpiMod) {
+      if (typeof kpiMod.openSaleChart === "function") { kpiMod.openSaleChart(kpiType); return; }
+      if (typeof kpiMod.openChart === "function") { kpiMod.openChart(kpiType); return; }
     }
-    if (typeof window.switchTab === "function") {
+
+    if (typeof window.openKpiDetailFromMeeting === "function") {
+      window.openKpiDetailFromMeeting(kpiType);
+    } else if (typeof window.switchTab === "function") {
       window.switchTab("tab2");
-      [120, 320, 650].forEach(ms => navTimers.push(setTimeout(tryDeepClick, ms)));
     }
+
+    let clicked = false;
+    const host = document.getElementById("appMain") || document.body;
+    navObserver = new MutationObserver(() => {
+      if (clicked) return;
+      if (tryClickSaleChartInDom(kpiType)) {
+        clicked = true;
+        clearNavTimers();
+      }
+    });
+    navObserver.observe(host, { childList: true, subtree: true });
+
+    [90, 220, 420, 750, 1200].forEach(ms => {
+      navTimers.push(setTimeout(() => {
+        if (clicked) return;
+        if (tryClickSaleChartInDom(kpiType)) {
+          clicked = true;
+          clearNavTimers();
+        }
+      }, ms));
+    });
   }
 
   async function saveSnapshot() {
