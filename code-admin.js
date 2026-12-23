@@ -238,20 +238,19 @@ function parseHieuSuatWorkbook(workbook) {
       /stt/i.test(String(r5[1] ?? "")) && /model/i.test(String(r5[2] ?? ""));
 
     if (hasSubEfficiencyLayout) {
-      const findColByHeader = (rowArr, regex, fallbackIdx) => {
-        const idx = rowArr.findIndex(v => regex.test(String(v ?? "").trim()));
-        return idx >= 0 ? idx : fallbackIdx;
-      };
+      const colStt = 1;       // 1: STT (B)
+      const colModel = 2;     // 2: Model (C)
+      const colType = 3;      // 3: Type (D)
+      const colSt = 4;        // ST (E) - dùng cho modal chi tiết
+      const totalOpIdx = 29;  // 4: Total OP (AD)
+      const uphStIdx = 30;    // 5: UPH ST (AE)
+      const uphOkIdx = 31;    // 6: UPH OK (AF)
+      const effIdx = 32;      // 7: Hiệu suất (AG)
+      const colNote = 33;     // Note (AH) - dùng cho modal chi tiết
 
-      const colStt = 1;
-      const colModel = 2;
-      const colType = 3;
-      const colSt = 4;
-
-      const colFront2Group = findColByHeader(r5, /front\s*2/i, 21);
-      const colQcGroup = findColByHeader(r5, /\bqc\b/i, 25);
-      const colPerfGroup = findColByHeader(r5, /hiệu\s*suất/i, 29);
-      const colNote = findColByHeader(r5, /note/i, 33);
+      const colFront2Group = 21;
+      const colQcGroup = 25;
+      const colPerfGroup = 29;
 
       const front1Stages = [];
       let curStageName = "";
@@ -295,24 +294,11 @@ function parseHieuSuatWorkbook(workbook) {
         else if (m.includes("output")) qcCols.OUTPUT = c;
       }
 
-      const perfCols = {};
-      for (let c = colPerfGroup; c < Math.max(colNote, r6.length); c++) {
-        const h = String(r6[c] ?? "").trim().toLowerCase().replace(/\s+/g, " ");
-        if (h === "total op") perfCols.totalOP = c;
-        else if (h === "uph st") perfCols.uphST = c;
-        else if (h === "uph ok") perfCols.uphOK = c;
-        else if (h === "hiệu suất") perfCols.efficiency = c;
-      }
-
-      const totalOpIdx = perfCols.totalOP ?? 29;
-      const uphStIdx = perfCols.uphST ?? 30;
-      const uphOkIdx = perfCols.uphOK ?? 31;
-      const effIdx = perfCols.efficiency ?? 32;
-
       const r8 = rows[7] || [];
-      const summaryRow = {
+      const summaryRow = isRowHidden(7) ? null : {
         label: String(r8[colStt] ?? `Hiệu suất SUB ${weekCode}`).trim(),
-        hidden: isRowHidden(7),
+        hidden: false,
+        st: toNumOrNull(r8[colSt]),
         totalOP: toNumOrNull(r8[totalOpIdx]),
         uphST: toNumOrNull(r8[uphStIdx]),
         uphOK: toNumOrNull(r8[uphOkIdx]),
@@ -343,7 +329,7 @@ function parseHieuSuatWorkbook(workbook) {
 
         const modelName = rawModel || (rawType && lastModel ? lastModel : "");
         if (!modelName || /^(total|tổng|sum|grand total|model)$/i.test(modelName)) continue;
-        if (stVal === null && effVal === null && totalOpVal === null && !rawType) continue;
+        if (effVal === null && totalOpVal === null && uphStVal === null && uphOkVal === null) continue;
 
         const stagesObj = {};
         const front1Detail = front1Stages.map(st => {
@@ -388,7 +374,7 @@ function parseHieuSuatWorkbook(workbook) {
       weeks[weekCode] = {
         sheetName,
         updatedAt: new Date().toISOString(),
-        summaryRow: summaryRow.hidden ? null : summaryRow,
+        summaryRow,
         items
       };
       continue;
