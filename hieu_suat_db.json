@@ -4,10 +4,11 @@
   "weeks": {
     "W32": {
       "sheetName": "Hiệu suất Model W32",
-      "updatedAt": "2026-12-23T02:28:48.426Z",
+      "updatedAt": "2026-12-23T02:48:43.958Z",
       "summaryRow": null,
       "items": [
         {
+          "hidden": false,
           "stt": "Pre B6",
           "model": "F741",
           "type": "32",
@@ -25,6 +26,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Pre B6 5G",
           "model": "F741",
           "type": "32",
@@ -42,6 +44,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "UB B6",
           "model": "F741",
           "type": "18",
@@ -59,6 +62,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding",
           "model": "S926",
           "type": "14",
@@ -76,6 +80,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding",
           "model": "S928",
           "type": "15",
@@ -93,6 +98,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BGL",
           "model": "S918",
           "type": "16.5",
@@ -110,6 +116,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "REAR",
           "model": "A155",
           "type": "11",
@@ -127,6 +134,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN",
           "model": "S926",
           "type": "3",
@@ -144,6 +152,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Pcell",
           "model": "Deco F741",
           "type": "3",
@@ -161,6 +170,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "5G",
           "model": "S926",
           "type": "11.5",
@@ -181,10 +191,11 @@
     },
     "W47": {
       "sheetName": "Hiệu suất Model (W47)",
-      "updatedAt": "2026-12-23T02:28:48.432Z",
+      "updatedAt": "2026-12-23T02:48:43.964Z",
       "summaryRow": null,
       "items": [
         {
+          "hidden": false,
           "stt": "Front A576",
           "model": "Manual",
           "type": "4.25066463723998",
@@ -228,6 +239,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A276",
           "model": "Flatform",
           "type": "3.08",
@@ -271,6 +283,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A165",
           "model": "Flatform",
           "type": "-",
@@ -314,6 +327,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "-",
@@ -357,6 +371,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A166",
           "model": "Flatform",
           "type": "2.87738639705107",
@@ -400,6 +415,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "3.76400304414003",
@@ -443,6 +459,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A175",
           "model": "Flatform",
           "type": "2.7025",
@@ -486,6 +503,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "-",
@@ -529,6 +547,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A176",
           "model": "Flatform",
           "type": "2.67900304414003",
@@ -572,6 +591,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "-",
@@ -615,6 +635,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A185",
           "model": "Flatform",
           "type": "2.555",
@@ -658,6 +679,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Camera S948",
           "model": "All",
           "type": "0.389009624490018",
@@ -701,6 +723,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Camera S937",
           "model": "All",
           "type": "0.19400304414003",
@@ -744,6 +767,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Deco F741",
           "model": "All",
           "type": "0.47900304414003",
@@ -787,6 +811,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Deco F766",
           "model": "All",
           "type": "0.47900304414003",
@@ -830,6 +855,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A165",
           "model": "All",
           "type": "0.542062591502485",
@@ -873,6 +899,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A175",
           "model": "All",
           "type": "0.597998477929985",
@@ -916,6 +943,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A185",
           "model": "All",
           "type": "0.607001522070016",
@@ -959,6 +987,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S721",
           "model": "All",
           "type": "0.32",
@@ -1002,6 +1031,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S937",
           "model": "All",
           "type": "0.19099695585997",
@@ -1045,6 +1075,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S938",
           "model": "All",
           "type": "0.191420085788465",
@@ -1088,6 +1119,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear  S948",
           "model": "All",
           "type": "0.193055447027088",
@@ -1131,6 +1163,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear M366",
           "model": "All",
           "type": "0.489015824526573",
@@ -1174,6 +1207,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S926",
           "model": "All",
           "type": "0.25400304414003",
@@ -1217,6 +1251,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S938",
           "model": "All",
           "type": "-",
@@ -1260,6 +1295,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S947",
           "model": "All",
           "type": "0.253928786179773",
@@ -1303,6 +1339,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "SPK S937",
           "model": "All",
           "type": "0.524006163969324",
@@ -1346,6 +1383,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT A166",
           "model": "SRVC",
           "type": "0.91099695585997",
@@ -1389,6 +1427,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S901",
           "model": "SRVC",
           "type": "0.727001522070015",
@@ -1432,6 +1471,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT G991",
           "model": "SRVC",
           "type": "0.997001522070015",
@@ -1475,6 +1515,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S918",
           "model": "SRVC",
           "type": "0.822001522070015",
@@ -1518,6 +1559,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S741",
           "model": "Pcell",
           "type": "0.33099695585997",
@@ -1561,6 +1603,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATTS928",
           "model": "Pcell",
           "type": "-",
@@ -1604,6 +1647,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATTS936",
           "model": "Pcell",
           "type": "0.295",
@@ -1647,6 +1691,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S937",
           "model": "Pcell",
           "type": "0.38",
@@ -1690,6 +1735,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S938",
           "model": "Pcell",
           "type": "0.295",
@@ -1733,6 +1779,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S947",
           "model": "Pcell",
           "type": "0.33099695585997",
@@ -1776,6 +1823,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BattS948",
           "model": "Pcell",
           "type": "0.295",
@@ -1819,6 +1867,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BattS956",
           "model": "Pcell",
           "type": "0.295",
@@ -1862,6 +1911,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding S936",
           "model": "Auto",
           "type": "1.29509075836873",
@@ -1905,6 +1955,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding S936",
           "model": "Manual",
           "type": "1.91799844840962",
@@ -1948,6 +1999,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding S938",
           "model": "Auto",
           "type": "1.25299844840962",
@@ -1991,6 +2043,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding S938",
           "model": "Manual",
           "type": "1.97899922420481",
@@ -2034,6 +2087,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding S948",
           "model": "Auto",
           "type": "1.28200155159038",
@@ -2077,6 +2131,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding S948",
           "model": "Manual",
           "type": "2.42301374336702",
@@ -2120,6 +2175,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding S958",
           "model": "Auto",
           "type": "1.75799844840962",
@@ -2163,6 +2219,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding UB F776",
           "model": "Auto",
           "type": "1.2089871650094",
@@ -2206,6 +2263,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "B6-F741 Pre Front",
           "model": "Manual",
           "type": "6.61",
@@ -2249,6 +2307,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "B8-F776 Pre front",
           "model": "Manual",
           "type": "7.38399919775371",
@@ -2292,6 +2351,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "B8-F776- UB",
           "model": "Manual",
           "type": "2.31599695585997",
@@ -2338,10 +2398,11 @@
     },
     "W48": {
       "sheetName": "Hiệu suất Model (W48)",
-      "updatedAt": "2026-12-23T02:28:48.434Z",
+      "updatedAt": "2026-12-23T02:48:43.967Z",
       "summaryRow": null,
       "items": [
         {
+          "hidden": false,
           "stt": "Front A576",
           "model": "Manual",
           "type": "4.22099695585997",
@@ -2385,6 +2446,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A276",
           "model": "Flatform",
           "type": "3.08",
@@ -2428,6 +2490,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A166",
           "model": "Flatform",
           "type": "2.87738639705107",
@@ -2471,6 +2534,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "3.76400304414003",
@@ -2514,6 +2578,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A175",
           "model": "Flatform",
           "type": "2.71400304414003",
@@ -2557,6 +2622,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A176",
           "model": "Flatform",
           "type": "2.67900304414003",
@@ -2600,6 +2666,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A185",
           "model": "Flatform",
           "type": "2.57400304414003",
@@ -2643,6 +2710,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Camera S948",
           "model": "All",
           "type": "0.389009624490018",
@@ -2686,6 +2754,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Camera S937",
           "model": "All",
           "type": "0.19400304414003",
@@ -2729,6 +2798,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Deco F741",
           "model": "All",
           "type": "0.47900304414003",
@@ -2772,6 +2842,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Deco F766",
           "model": "All",
           "type": "0.47900304414003",
@@ -2815,6 +2886,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A165",
           "model": "All",
           "type": "0.542062591502485",
@@ -2858,6 +2930,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A175",
           "model": "All",
           "type": "0.597998477929985",
@@ -2901,6 +2974,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A185",
           "model": "All",
           "type": "0.602998477929985",
@@ -2944,6 +3018,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S721",
           "model": "All",
           "type": "0.32",
@@ -2987,6 +3062,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S937",
           "model": "All",
           "type": "0.19099695585997",
@@ -3030,6 +3106,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S938",
           "model": "All",
           "type": "0.191420085788465",
@@ -3073,6 +3150,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear  S948",
           "model": "All",
           "type": "0.193055447027088",
@@ -3116,6 +3194,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S926",
           "model": "All",
           "type": "0.25400304414003",
@@ -3159,6 +3238,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S938",
           "model": "All",
           "type": "0.253928786179773",
@@ -3202,6 +3282,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S947",
           "model": "All",
           "type": "0.253928786179773",
@@ -3245,6 +3326,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "SPK S937",
           "model": "All",
           "type": "0.524006163969324",
@@ -3288,6 +3370,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT A166",
           "model": "SRVC",
           "type": "0.91099695585997",
@@ -3331,6 +3414,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S901",
           "model": "SRVC",
           "type": "0.727001522070015",
@@ -3374,6 +3458,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT G991",
           "model": "SRVC",
           "type": "0.997001522070015",
@@ -3417,6 +3502,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S918",
           "model": "SRVC",
           "type": "0.822001522070015",
@@ -3460,6 +3546,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S741",
           "model": "Pcell",
           "type": "0.33099695585997",
@@ -3503,6 +3590,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATTS936",
           "model": "Pcell",
           "type": "0.295",
@@ -3546,6 +3634,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S937",
           "model": "Pcell",
           "type": "0.38",
@@ -3589,6 +3678,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S938",
           "model": "Pcell",
           "type": "0.295",
@@ -3632,6 +3722,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S947",
           "model": "Pcell",
           "type": "0.33099695585997",
@@ -3675,6 +3766,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BattS948",
           "model": "Pcell",
           "type": "0.295",
@@ -3718,6 +3810,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BattS956",
           "model": "Pcell",
           "type": "0.295",
@@ -3761,6 +3854,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding PA2-S936",
           "model": "Auto",
           "type": "1.29509075836873",
@@ -3804,6 +3898,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "1.91799844840962",
@@ -3847,6 +3942,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding PA3-S938",
           "model": "Auto",
           "type": "1.25299844840962",
@@ -3890,6 +3986,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "1.97899922420481",
@@ -3933,6 +4030,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding M3-S948",
           "model": "Auto",
           "type": "1.28200155159038",
@@ -3976,6 +4074,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "2.42301374336702",
@@ -4019,6 +4118,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding ON2-S956",
           "model": "Auto",
           "type": "1.6270002585984",
@@ -4062,6 +4162,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding ON4-S958",
           "model": "Auto",
           "type": "1.75799844840962",
@@ -4105,6 +4206,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "B6-F741 Pre Front",
           "model": "Manual",
           "type": "7.43800240673887",
@@ -4148,6 +4250,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "B8-F776 Pre front",
           "model": "Manual",
           "type": "7.38399919775371",
@@ -4194,10 +4297,11 @@
     },
     "W49": {
       "sheetName": "Hiệu suất Model (W49)",
-      "updatedAt": "2026-12-23T02:28:48.437Z",
+      "updatedAt": "2026-12-23T02:48:43.969Z",
       "summaryRow": null,
       "items": [
         {
+          "hidden": false,
           "stt": "Front A576",
           "model": "Manual",
           "type": "4.22099695585997",
@@ -4241,6 +4345,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A276",
           "model": "Flatform",
           "type": "3.08",
@@ -4284,6 +4389,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A166",
           "model": "Flatform",
           "type": "2.87738639705107",
@@ -4327,6 +4433,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "3.76400304414003",
@@ -4370,6 +4477,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A175",
           "model": "Flatform",
           "type": "2.71400304414003",
@@ -4413,6 +4521,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A176",
           "model": "Flatform",
           "type": "2.67900304414003",
@@ -4456,6 +4565,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A185",
           "model": "Flatform",
           "type": "2.57400304414003",
@@ -4499,6 +4609,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Camera S948",
           "model": "All",
           "type": "0.389009624490018",
@@ -4542,6 +4653,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Camera S937",
           "model": "All",
           "type": "0.19400304414003",
@@ -4585,6 +4697,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Deco F741",
           "model": "All",
           "type": "0.47900304414003",
@@ -4628,6 +4741,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Deco F766",
           "model": "All",
           "type": "0.47900304414003",
@@ -4671,6 +4785,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A165",
           "model": "All",
           "type": "0.542062591502485",
@@ -4714,6 +4829,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A175",
           "model": "All",
           "type": "0.597998477929985",
@@ -4757,6 +4873,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A185",
           "model": "All",
           "type": "0.602998477929985",
@@ -4800,6 +4917,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S721",
           "model": "All",
           "type": "0.32",
@@ -4843,6 +4961,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S937",
           "model": "All",
           "type": "0.19099695585997",
@@ -4886,6 +5005,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S938",
           "model": "All",
           "type": "0.191420085788465",
@@ -4929,6 +5049,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear  S948",
           "model": "All",
           "type": "0.193055447027088",
@@ -4972,6 +5093,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S926",
           "model": "All",
           "type": "0.25400304414003",
@@ -5015,6 +5137,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S938",
           "model": "All",
           "type": "0.253928786179773",
@@ -5058,6 +5181,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S947",
           "model": "All",
           "type": "0.253928786179773",
@@ -5101,6 +5225,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "SPK S937",
           "model": "All",
           "type": "0.524006163969324",
@@ -5144,6 +5269,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT A166",
           "model": "SRVC",
           "type": "0.91099695585997",
@@ -5187,6 +5313,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S901",
           "model": "SRVC",
           "type": "0.727001522070015",
@@ -5230,6 +5357,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT G991",
           "model": "SRVC",
           "type": "0.997001522070015",
@@ -5273,6 +5401,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S918",
           "model": "SRVC",
           "type": "0.822001522070015",
@@ -5316,6 +5445,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S741",
           "model": "Pcell",
           "type": "0.33099695585997",
@@ -5359,6 +5489,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATTS936",
           "model": "Pcell",
           "type": "0.295",
@@ -5402,6 +5533,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S937",
           "model": "Pcell",
           "type": "0.38",
@@ -5445,6 +5577,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S938",
           "model": "Pcell",
           "type": "0.295",
@@ -5488,6 +5621,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S947",
           "model": "Pcell",
           "type": "0.33099695585997",
@@ -5531,6 +5665,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BattS948",
           "model": "Pcell",
           "type": "0.295",
@@ -5574,6 +5709,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BattS956",
           "model": "Pcell",
           "type": "0.295",
@@ -5617,6 +5753,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding PA2-S936",
           "model": "Auto",
           "type": "1.29509075836873",
@@ -5660,6 +5797,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "1.91799844840962",
@@ -5703,6 +5841,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding PA3-S938",
           "model": "Auto",
           "type": "1.25299844840962",
@@ -5746,6 +5885,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "1.97899922420481",
@@ -5789,6 +5929,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding M3-S948",
           "model": "Auto",
           "type": "1.28200155159038",
@@ -5832,6 +5973,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "2.42301374336702",
@@ -5875,6 +6017,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding ON2-S956",
           "model": "Auto",
           "type": "1.6270002585984",
@@ -5918,6 +6061,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding ON4-S958",
           "model": "Auto",
           "type": "1.75799844840962",
@@ -5961,6 +6105,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "B6-F741 Pre Front",
           "model": "Manual",
           "type": "7.43800240673887",
@@ -6004,6 +6149,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "B8-F776 Pre front",
           "model": "Manual",
           "type": "7.38399919775371",
@@ -6050,10 +6196,11 @@
     },
     "W50": {
       "sheetName": "Hiệu suất Model (W50)",
-      "updatedAt": "2026-12-23T02:28:48.439Z",
+      "updatedAt": "2026-12-23T02:48:43.972Z",
       "summaryRow": null,
       "items": [
         {
+          "hidden": false,
           "stt": "Front A576",
           "model": "Manual",
           "type": "4.269199391172",
@@ -6097,6 +6244,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A276",
           "model": "Flatform",
           "type": "3.08",
@@ -6140,6 +6288,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A166",
           "model": "Flatform",
           "type": "2.88700152207002",
@@ -6183,6 +6332,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "3.76400304414003",
@@ -6226,6 +6376,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A175",
           "model": "Flatform",
           "type": "2.71400304414003",
@@ -6269,6 +6420,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A176",
           "model": "Flatform",
           "type": "2.70200152207002",
@@ -6312,6 +6464,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A185",
           "model": "Flatform",
           "type": "2.57400304414003",
@@ -6355,6 +6508,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A186",
           "model": "Flatform",
           "type": "2.52099695585997",
@@ -6398,6 +6552,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Camera S948",
           "model": "All",
           "type": "0.389009624490018",
@@ -6441,6 +6596,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Camera S937",
           "model": "All",
           "type": "0.19400304414003",
@@ -6484,6 +6640,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Deco F741",
           "model": "All",
           "type": "0.47900304414003",
@@ -6527,6 +6684,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Deco F766",
           "model": "All",
           "type": "0.47900304414003",
@@ -6570,6 +6728,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A165",
           "model": "All",
           "type": "0.542062591502485",
@@ -6613,6 +6772,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A175",
           "model": "All",
           "type": "0.597998477929985",
@@ -6656,6 +6816,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A185",
           "model": "All",
           "type": "0.606000761035008",
@@ -6699,6 +6860,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S721",
           "model": "All",
           "type": "0.32",
@@ -6742,6 +6904,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S937",
           "model": "All",
           "type": "0.19099695585997",
@@ -6785,6 +6948,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S938",
           "model": "All",
           "type": "0.191420085788465",
@@ -6828,6 +6992,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear  S948",
           "model": "All",
           "type": "0.193055447027088",
@@ -6871,6 +7036,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S956-5G",
           "model": "All",
           "type": "0.250832064941654",
@@ -6914,6 +7080,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S926",
           "model": "All",
           "type": "0.25400304414003",
@@ -6957,6 +7124,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S938",
           "model": "All",
           "type": "0.253928786179773",
@@ -7000,6 +7168,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S947",
           "model": "All",
           "type": "0.253928786179773",
@@ -7043,6 +7212,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "SPK S937",
           "model": "All",
           "type": "0.524006163969324",
@@ -7086,6 +7256,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT A166",
           "model": "SRVC",
           "type": "0.91099695585997",
@@ -7129,6 +7300,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S901",
           "model": "SRVC",
           "type": "0.727001522070015",
@@ -7172,6 +7344,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT G991",
           "model": "SRVC",
           "type": "0.997001522070015",
@@ -7215,6 +7388,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S918",
           "model": "SRVC",
           "type": "0.822001522070015",
@@ -7258,6 +7432,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S741",
           "model": "Pcell",
           "type": "0.33099695585997",
@@ -7301,6 +7476,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATTS936",
           "model": "Pcell",
           "type": "0.295",
@@ -7344,6 +7520,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S937",
           "model": "Pcell",
           "type": "0.38",
@@ -7387,6 +7564,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S938",
           "model": "Pcell",
           "type": "0.295",
@@ -7430,6 +7608,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S947",
           "model": "Pcell",
           "type": "0.33099695585997",
@@ -7473,6 +7652,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BattS948",
           "model": "Pcell",
           "type": "0.295",
@@ -7516,6 +7696,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BattS956",
           "model": "Pcell",
           "type": "0.295",
@@ -7559,6 +7740,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding PA2-S936",
           "model": "Auto",
           "type": "1.29509075836873",
@@ -7602,6 +7784,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "1.91799844840962",
@@ -7645,6 +7828,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding PA3-S938",
           "model": "Auto",
           "type": "1.25299844840962",
@@ -7688,6 +7872,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "1.97899922420481",
@@ -7731,6 +7916,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding M3-S948",
           "model": "Auto",
           "type": "1.28200155159038",
@@ -7774,6 +7960,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "2.42301374336702",
@@ -7817,6 +8004,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding ON2-S956",
           "model": "Auto",
           "type": "1.65700155159038",
@@ -7860,6 +8048,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding ON4-S958",
           "model": "Auto",
           "type": "1.46999870700802",
@@ -7903,6 +8092,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "B6-F741 Pre Front",
           "model": "Manual",
           "type": "7.43800240673887",
@@ -7946,6 +8136,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "B8-F776 Pre front",
           "model": "Manual",
           "type": "7.35879903730446",
@@ -7992,10 +8183,11 @@
     },
     "W51": {
       "sheetName": "Hiệu suất Model (W51)",
-      "updatedAt": "2026-12-23T02:28:48.442Z",
+      "updatedAt": "2026-12-23T02:48:43.975Z",
       "summaryRow": null,
       "items": [
         {
+          "hidden": false,
           "stt": "Front A576",
           "model": "Manual",
           "type": "4.29700152207002",
@@ -8039,6 +8231,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A276",
           "model": "Flatform",
           "type": "3.08",
@@ -8082,6 +8275,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A166",
           "model": "Flatform",
           "type": "2.88700152207002",
@@ -8125,6 +8319,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "3.76400304414003",
@@ -8168,6 +8363,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A175",
           "model": "Flatform",
           "type": "2.71400304414003",
@@ -8211,6 +8407,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A176",
           "model": "Flatform",
           "type": "2.70200152207002",
@@ -8254,6 +8451,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A185",
           "model": "Flatform",
           "type": "2.57400304414003",
@@ -8297,6 +8495,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Front A186",
           "model": "Flatform",
           "type": "2.52099695585997",
@@ -8340,6 +8539,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Camera S948",
           "model": "All",
           "type": "0.389009624490018",
@@ -8383,6 +8583,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Camera S937",
           "model": "All",
           "type": "0.19400304414003",
@@ -8426,6 +8627,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Deco F741",
           "model": "All",
           "type": "0.47900304414003",
@@ -8469,6 +8671,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Deco F766",
           "model": "All",
           "type": "0.47900304414003",
@@ -8512,6 +8715,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A165",
           "model": "All",
           "type": "0.542062591502485",
@@ -8555,6 +8759,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A175",
           "model": "All",
           "type": "0.597998477929985",
@@ -8598,6 +8803,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear A185",
           "model": "All",
           "type": "0.606000761035008",
@@ -8641,6 +8847,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S721",
           "model": "All",
           "type": "0.32",
@@ -8684,6 +8891,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S937",
           "model": "All",
           "type": "0.19099695585997",
@@ -8727,6 +8935,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear S938",
           "model": "All",
           "type": "0.191420085788465",
@@ -8770,6 +8979,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Rear  S948",
           "model": "All",
           "type": "0.193055447027088",
@@ -8813,6 +9023,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S956-5G",
           "model": "All",
           "type": "0.315",
@@ -8856,6 +9067,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S926",
           "model": "All",
           "type": "0.25400304414003",
@@ -8899,6 +9111,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S938",
           "model": "All",
           "type": "0.253928786179773",
@@ -8942,6 +9155,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "ATN S947",
           "model": "All",
           "type": "0.253928786179773",
@@ -8985,6 +9199,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "SPK S937",
           "model": "All",
           "type": "0.524006163969324",
@@ -9028,6 +9243,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT A166",
           "model": "SRVC",
           "type": "0.91099695585997",
@@ -9071,6 +9287,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S901",
           "model": "SRVC",
           "type": "0.727001522070015",
@@ -9114,6 +9331,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT G991",
           "model": "SRVC",
           "type": "0.997001522070015",
@@ -9157,6 +9375,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S918",
           "model": "SRVC",
           "type": "0.822001522070015",
@@ -9200,6 +9419,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATT S741",
           "model": "Pcell",
           "type": "0.33099695585997",
@@ -9243,6 +9463,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BATTS936",
           "model": "Pcell",
           "type": "0.295",
@@ -9286,6 +9507,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S937",
           "model": "Pcell",
           "type": "0.38",
@@ -9329,6 +9551,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S938",
           "model": "Pcell",
           "type": "0.295",
@@ -9372,6 +9595,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Batt S947",
           "model": "Pcell",
           "type": "0.33099695585997",
@@ -9415,6 +9639,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BattS948",
           "model": "Pcell",
           "type": "0.295",
@@ -9458,6 +9683,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "BattS956",
           "model": "Pcell",
           "type": "0.295",
@@ -9501,6 +9727,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding PA2-S936",
           "model": "Auto",
           "type": "1.29509075836873",
@@ -9544,6 +9771,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "1.91799844840962",
@@ -9587,6 +9815,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding PA3-S938",
           "model": "Auto",
           "type": "1.25299844840962",
@@ -9630,6 +9859,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "1.97899922420481",
@@ -9673,6 +9903,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding M3-S948",
           "model": "Auto",
           "type": "1.28200155159038",
@@ -9716,6 +9947,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "",
           "model": "Manual",
           "type": "2.42301374336702",
@@ -9759,6 +9991,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding ON2-S956",
           "model": "Auto",
           "type": "1.65700155159038",
@@ -9802,6 +10035,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding ON4-S958",
           "model": "Manual",
           "type": "1.98899922420481",
@@ -9845,6 +10079,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "Molding ON4-S958",
           "model": "Auto",
           "type": "1.40133178174295",
@@ -9888,6 +10123,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "B6-F741 Pre Front",
           "model": "Manual",
           "type": "7.43800240673887",
@@ -9931,6 +10167,7 @@
           }
         },
         {
+          "hidden": false,
           "stt": "B8-F776 Pre front",
           "model": "Manual",
           "type": "7.35879903730446",
