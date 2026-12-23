@@ -966,11 +966,10 @@ function renderHieuSuatModelView(state = {}) {
         <td>-</td>
         <td class="fw-bold text-left">${summaryRow.label || `Hiệu suất SUB ${activeWeek}`}</td>
         <td>-</td>
-        <td>${fmtHsVal(summaryRow.st, 2)}</td>
         <td>${fmtHsVal(summaryRow.totalOP, 2)}</td>
         <td>${fmtHsVal(summaryRow.uphST, 1)}</td>
         <td>${fmtHsVal(summaryRow.uphOK, 1)}</td>
-        <td class="hs-eff-cell" onclick="openHieuSuatDetailModal('${activeWeek}', null, true)" title="Click xem chi tiết">
+        <td class="hs-eff-cell" onclick="openHieuSuatDetailModal('${activeWeek}', null, true)" title="Click xem chi tiết nhân lực">
           ${fmtHsPct(summaryRow.efficiency)}
         </td>
       </tr>
@@ -985,17 +984,16 @@ function renderHieuSuatModelView(state = {}) {
             <td>${it.stt || idx + 1}</td>
             <td class="fw-bold text-left">${it.model || ""}</td>
             <td>${it.type || "-"}</td>
-            <td>${fmtHsVal(it.st, 2)}</td>
             <td>${fmtHsVal(it.totalOP, 2)}</td>
             <td>${fmtHsVal(it.uphST, 1)}</td>
             <td>${fmtHsVal(it.uphOK, 1)}</td>
-            <td class="hs-eff-cell" onclick="openHieuSuatDetailModal('${activeWeek}', ${idx}, false)" title="Click xem chi tiết Excel">
+            <td class="hs-eff-cell" onclick="openHieuSuatDetailModal('${activeWeek}', ${idx}, false)" title="Click xem chi tiết nhân lực">
               ${fmtHsPct(it.efficiency)}
             </td>
           </tr>
         `;
       }).join("")
-    : `<tr><td colspan="8" style="padding:16px; color:#64748b;">Chưa có dữ liệu Hiệu suất Model. Hãy import file Excel ở tab Nhập dữ liệu.</td></tr>`;
+    : `<tr><td colspan="7" style="padding:16px; color:#64748b;">Chưa có dữ liệu Hiệu suất Model. Hãy import file Excel ở tab Nhập dữ liệu.</td></tr>`;
 
   const selectedItem = typeof state.selectedIdx === "number" ? items[state.selectedIdx] : null;
   const modalHtml = (state.showSummaryModal || selectedItem)
@@ -1066,7 +1064,6 @@ function renderHieuSuatModelView(state = {}) {
               <th>STT</th>
               <th>Model</th>
               <th>Type</th>
-              <th>ST</th>
               <th>Total OP</th>
               <th>UPH ST</th>
               <th>UPH OK</th>
