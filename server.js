@@ -22,6 +22,7 @@ const DEXUAT_FILE = path.join(DATA_DIR, "dexuat.json");
 const HIEU_SUAT_FILE = path.join(DATA_DIR, "hieu_suat_db.json");
 const LICHLAMVIEC_FILE = path.join(DATA_DIR, "lichlamviecsave.json");
 const LOSSTIME_FILE = path.join(DATA_DIR, "losstime-save.json");
+const MEETING_FILE = path.join(DATA_DIR, "meeting-save.json");
 
 // Cấu hình đồng bộ GitHub (đọc từ Render Environment Variables)
 const GITHUB_TOKEN = String(process.env.GITHUB_TOKEN || "").trim();
@@ -332,6 +333,13 @@ ensureJsonFile(DEXUAT_FILE, { version: 1, items: [] });
 ensureJsonFile(HIEU_SUAT_FILE, { version: 1, latestWeek: "", weeks: {} });
 ensureJsonFile(LICHLAMVIEC_FILE, { version: 1, updatedAt: null, records: [], notes: {} });
 ensureJsonFile(LOSSTIME_FILE, { version: 1, updatedAt: null, records: [] });
+ensureJsonFile(MEETING_FILE, {
+  version: 1,
+  updatedAt: null,
+  latestWeek: "",
+  sessions: [],
+  simulation: { simEffDelta: 3, simHeadcountDelta: 0, simLossRecovery: 50, note: "" }
+});
 
 app.get("/api/losstime", (req, res) => {
   try {
@@ -374,6 +382,57 @@ app.post("/api/losstime", async (req, res) => {
     return res.json({ ok: true, data: normalized });
   } catch (err) {
     return res.status(500).json({ error: "Lỗi lưu losstime-save.json: " + err.message });
+  }
+});
+
+app.get("/api/meeting", (req, res) => {
+  try {
+    const data = fs.existsSync(MEETING_FILE)
+      ? readJson(MEETING_FILE)
+      : { version: 1, updatedAt: null, latestWeek: "", sessions: [], simulation: { simEffDelta: 3, simHeadcountDelta: 0, simLossRecovery: 50, note: "" } };
+    return res.json({ data });
+  } catch (err) {
+    return res.status(500).json({ error: "Không đọc được meeting-save.json: " + err.message });
+  }
+});
+
+app.post("/api/meeting", async (req, res) => {
+  try {
+    const user = getAuthenticatedUser(req);
+    if (!user) return res.status(401).json({ error: "Vui lòng đăng nhập tài khoản User." });
+    const payload = req.body && (req.body.data || req.body.meeting);
+    if (!payload || typeof payload !== "object") {
+      return res.status(400).json({ error: "Dữ liệu Meeting không hợp lệ." });
+    }
+    const normalized = {
+      version: Number(payload.version) || 1,
+      updatedAt: new Date().toISOString(),
+      latestWeek: String(payload.latestWeek || ""),
+      sessions: Array.isArray(payload.sessions) ? payload.sessions : [],
+      simulation: {
+        simEffDelta: Number(payload.simulation?.simEffDelta ?? 3) || 0,
+        simHeadcountDelta: Number(payload.simulation?.simHeadcountDelta ?? 0) || 0,
+        simLossRecovery: Number(payload.simulation?.simLossRecovery ?? 50) || 0,
+        note: String(payload.simulation?.note || "")
+      }
+    };
+    await enqueueFileWrite(async () => {
+      writeJsonAtomic(MEETING_FILE, normalized);
+      const auth = readAuthDb();
+      appendAuditLog(auth, user.username, "SAVE_MEETING", `Lưu meeting-save.json (${normalized.sessions.length} phiên)`);
+      writeJsonAtomic(AUTH_FILE, auth);
+    });
+    try {
+      await syncFilesToGithub(
+        [{ localPath: MEETING_FILE, fileName: "meeting-save.json", message: `Update meeting-save.json (${user.username})` }],
+        user.username
+      );
+    } catch (ghErr) {
+      console.error("[GitHub Sync Warning - /api/meeting]:", ghErr.message);
+    }
+    return res.json({ ok: true, data: normalized });
+  } catch (err) {
+    return res.status(500).json({ error: "Lỗi lưu meeting-save.json: " + err.message });
   }
 });
 
@@ -1399,7 +1458,7 @@ app.post("/api/hieu-suat", async (req, res) => {
 
 // Chỉ phục vụ logo công khai (nếu cần), KHÔNG mở static toàn bộ __dirname
 // Chặn truy cập trực tiếp các file JSON dữ liệu/tài khoản
-app.get(/^\/(users_auth|data|kpi_data|nhan_luc_db|data_history|intro_sub|ops_data|dexuat|hieu_suat_db|lichlamviecsave|losstime-save)\.json$/i, (req, res) => {
+app.get(/^\/(users_auth|data|kpi_data|nhan_luc_db|data_history|intro_sub|ops_data|dexuat|hieu_suat_db|lichlamviecsave|losstime-save|meeting-save)\.json$/i, (req, res) => {
   return res.status(403).json({ error: "Không cho phép truy cập trực tiếp file dữ liệu." });
 });
 
