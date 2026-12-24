@@ -331,13 +331,24 @@ function renderTab2KPI() {
     });
   });
 
-  let latestWeek = 47;
+  const subEffective = getEffectiveKpiRecords(KPI_DB.sections?.SUB || [])
+    .filter(r => safeNum(r.salesPerson) > 0);
+  const subWeeks = subEffective.filter(r => r.colType === "week");
+  const subDays = subEffective.filter(r => r.colType === "day" && r.week);
+
   let latestYear = 2026;
-  const subWeeks = (KPI_DB.sections?.SUB || []).filter(r => r.colType === "week" && safeNum(r.salesPerson) > 0);
-  if (subWeeks.length > 0) {
-    const lastW = subWeeks[subWeeks.length - 1];
-    latestYear = lastW.year || 2026;
-    latestWeek = lastW.week || 47;
+  let latestWeek = 47;
+
+  const candidates = [
+    ...subWeeks.map(r => ({ year: r.year || 2026, week: r.week || 0 })),
+    ...subDays.map(r => ({ year: r.year || 2026, week: r.week || 0 }))
+  ].filter(x => x.week > 0);
+
+  if (candidates.length > 0) {
+    candidates.sort((a, b) => (a.year - b.year) || (a.week - b.week));
+    const last = candidates[candidates.length - 1];
+    latestYear = last.year;
+    latestWeek = last.week;
   } else if (maxDateStr) {
     const mapped = resolveWeekFromCalendar(maxDateStr, 2026, 47);
     latestYear = mapped.year;
