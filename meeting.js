@@ -184,15 +184,6 @@
     return val !== null && val !== undefined && val !== "" && Number.isFinite(Number(val));
   }
 
-  function getRowWeekNum(row) {
-    if (!row || typeof row !== "object") return 0;
-    for (const c of [row.week, row.weekCode, row.label, row.date, row.period]) {
-      const n = extractWeekNum(c);
-      if (n > 0) return n;
-    }
-    return 0;
-  }
-
   function collectWeeksFromRows(rows) {
     const set = new Set();
     if (!Array.isArray(rows)) return set;
@@ -207,16 +198,19 @@
   function getSyncedLatestWeekNum() {
     const kpi = (typeof KPI_DB !== "undefined" && KPI_DB) || {};
     const secs = kpi.sections || {};
-    const subWeeks = collectWeeksFromRows(secs.SUB);
-    const totWeeks = collectWeeksFromRows(secs.G_TOTAL);
+    const subRows = Array.isArray(secs.SUB) ? secs.SUB : [];
+    const totRows = Array.isArray(secs.G_TOTAL) ? secs.G_TOTAL : [];
 
-    const common = (subWeeks.size && totWeeks.size)
-      ? [...subWeeks].filter(w => totWeeks.has(w)).sort((a, b) => b - a)
-      : [];
-    if (common.length) return { weeks: common, latest: common[0] };
+    const subWeeks = [...collectWeeksFromRows(subRows)].sort((a, b) => b - a);
+    const totWeeks = [...collectWeeksFromRows(totRows)].sort((a, b) => b - a);
+    const primaryWeeks = subWeeks.length ? subWeeks : totWeeks;
 
-    const fallback = Array.from(subWeeks.size ? subWeeks : totWeeks).sort((a, b) => b - a);
-    return { weeks: fallback, latest: fallback[0] || 0 };
+    const common = (subWeeks.length && totWeeks.length)
+      ? subWeeks.filter(w => totWeeks.includes(w))
+      : primaryWeeks;
+
+    const weeks = common.length ? common : primaryWeeks;
+    return { weeks, latest: weeks[0] || 0 };
   }
 
   function getKpiWeeks() {
@@ -235,12 +229,19 @@
   }
 
   function getActiveWeekInfo() {
-    const { latest } = getSyncedLatestWeekNum();
-    const weeks = getAvailableWeeks();
-    const latestNum = latest || (weeks[0] || 0);
+    const kpi = (typeof KPI_DB !== "undefined" && KPI_DB) || {};
+    const secs = kpi.sections || {};
+    const subWeeks = [...collectWeeksFromRows(secs.SUB)].sort((a, b) => b - a);
+    const totWeeks = [...collectWeeksFromRows(secs.G_TOTAL)].sort((a, b) => b - a);
+
+    const kpiWeeks = subWeeks.length ? subWeeks : totWeeks;
+    const weeks = kpiWeeks.length ? kpiWeeks : getAvailableWeeks();
+    const latestNum = weeks[0] || 0;
+
     const curNum = (STATE.selectedWeekNum > 0 && weeks.includes(STATE.selectedWeekNum))
       ? STATE.selectedWeekNum
       : latestNum;
+
     const nextNum = curNum ? curNum + 1 : 0;
     return {
       weeks,
@@ -261,7 +262,6 @@
     const exact = pool.filter(r => getRowWeekNum(r) === weekNum);
     if (exact.length) return exact[exact.length - 1];
 
-    // Không khớp chính xác thì lấy tuần <= weekNum gần nhất, tránh rơi nhầm sang tuần sau
     const prior = pool
       .filter(r => {
         const w = getRowWeekNum(r);
@@ -761,7 +761,6 @@
     if (subTab === "model") return openKpiSubEfficiencyTable(keepSlideOverlay);
 
     if (subTab === "plan") {
-      // 1. Ưu tiên gọi đúng hàm/hook mở Bảng tổng hợp hoàn thành kế hoạch (CA A / CA B / TOTAL) nếu file ngoài có expose
       for (const fnName of [
         "openPlanCompletionSummaryFromMeeting",
         "renderPlanCompletionTable",
@@ -774,7 +773,6 @@
         }
       }
 
-      // 2. Thử các tên sub-tab phổ biến cho bảng hoàn thành kế hoạch trước khi fallback
       if (typeof window.renderTabNhanLucKeHoach === "function") {
         window.renderTabNhanLucKeHoach({
           subTab: "hoan_thanh_ke_hoach",
@@ -1289,6 +1287,13 @@
       STATE.inMeetingSession = true;
       STATE.returnContext = null;
       STATE.noteTouched = false;
+      STATE.selectedWeekNum = 0;
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw && /"W53"/i.test(raw)) localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+
       await loadMeetingSave();
       render();
     },
