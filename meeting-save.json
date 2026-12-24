@@ -1,8 +1,29 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-24T07:58:08.591Z",
+  "updatedAt": "2026-12-24T07:58:10.203Z",
   "latestWeek": "W52",
   "sessions": [
+    {
+      "id": "mtg_1798099087758",
+      "weekNum": 52,
+      "weekCode": "W52",
+      "weekTitle": "MEETING WEEK 52",
+      "savedAt": "2026-12-24T07:58:07.758Z",
+      "note": "📊 MEETING WEEK 52  (W52 → W53)\n• ▼ SUB: 21.1/30.0 (70.3%)  |  W53: 30.0 (+42.2%)  |  2026: 28.9\n• ▼ SUB Total: 30.5/35.0 (87.0%)  |  W53: 35.0 (+14.9%)  |  2026: 31.6\n• 🎯 Mô phỏng W53 (+42.2%): SUB $30.0 (100.0%) → Total $43.3 (123.7%)",
+      "kpi": {
+        "subActual": 21.1,
+        "totActual": 30.5,
+        "subTarget": 30,
+        "totTarget": 35,
+        "subNextTarget": 30,
+        "totNextTarget": 35
+      },
+      "simulation": {
+        "simTargetGrowthOverride": null,
+        "simSubNextTarget": 30,
+        "simTotNextTarget": 43.3
+      }
+    },
     {
       "id": "mtg_1798099086158",
       "weekNum": 52,
