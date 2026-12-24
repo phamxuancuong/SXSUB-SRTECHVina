@@ -796,7 +796,7 @@
 
       if (typeof window.renderTabNhanLucKeHoach === "function") {
         window.renderTabNhanLucKeHoach({
-          subTab: "hoan_thanh_ke_hoach",
+          subTab: "ke_hoach",
           view: "plan_summary",
           keepSlideOverlay
         });
