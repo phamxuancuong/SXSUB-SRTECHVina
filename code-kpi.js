@@ -59,6 +59,23 @@ function resolveWeekFromCalendar(isoDate, fallbackYear, fallbackWeek) {
   return { year: iso.year || fallbackYear, week: iso.week || fallbackWeek };
 }
 
+function getEffectiveKpiRecords(records) {
+  const calMap = getWorkCalendarWeekMap();
+  const hasCal = calMap && Object.keys(calMap).length > 0;
+
+  return (records || []).map((r) => {
+    if (!r || typeof r !== "object") return r;
+    if (r.colType === "day" && r.date && hasCal) {
+      const iso = String(r.date).slice(0, 10);
+      const mapped = calMap[iso];
+      if (mapped) {
+        return { ...r, year: mapped.year, week: mapped.week };
+      }
+    }
+    return r;
+  });
+}
+
 /* --- 1. ĐẢM BẢO DỮ LIỆU CHẠY OFFLINE (KHÔNG CHẶN ĐĂNG NHẬP) --- */
 function ensureKpiOfflineReady() {
   if (typeof window !== "undefined") {
@@ -234,7 +251,7 @@ function parseKpiSheet(sheet) {
 }
 
 function getKpiPeriodStats(records, year, week) {
-  const valid = (records || []).filter(r => safeNum(r.salesPerson) > 0);
+  const valid = getEffectiveKpiRecords(records).filter(r => safeNum(r.salesPerson) > 0);
 
   const weekSummary = valid.filter(r => r.colType === "week" && r.year === year && r.week === week);
   let wVal = 0;
@@ -577,16 +594,57 @@ function openKpiLineChart(kpiType, kpiLabel, defaultMode = "overview") {
 }
 
 function getKpiSeriesByMode(records, mode, fromDate, toDate) {
-  const all = (records || []).filter(r => safeNum(r.salesPerson) > 0);
+  const normalized = getEffectiveKpiRecords(records);
+  const all = normalized.filter(r => safeNum(r.salesPerson) > 0);
 
   if (mode === "year") {
     return all.filter(r => r.colType === "year").slice(-7);
   }
   if (mode === "month") {
-    return all.filter(r => r.colType === "month").slice(-7);
+    const months = all.filter(r => r.colType === "month");
+    const days = all.filter(r => r.colType === "day" && r.date);
+    const lastMonthKey = months.length
+      ? `${months[months.length - 1].year}-${String(months[months.length - 1].month).padStart(2, "0")}`
+      : "";
+    const extraMonthsMap = new Map();
+    days.forEach((d) => {
+      const ym = d.date.slice(0, 7);
+      if (!lastMonthKey || ym > lastMonthKey) {
+        const cur = extraMonthsMap.get(ym) || { sum: 0, cnt: 0, y: d.year, m: d.month };
+        cur.sum += safeNum(d.salesPerson);
+        cur.cnt += 1;
+        extraMonthsMap.set(ym, cur);
+      }
+    });
+    const extraMonths = Array.from(extraMonthsMap.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([, v]) => ({
+        colType: "month",
+        year: v.y,
+        month: v.m,
+        label: `T${v.m}/${v.y}`,
+        salesPerson: v.cnt ? v.sum / v.cnt : 0
+      }));
+    return [...months, ...extraMonths].slice(-7);
   }
   if (mode === "week") {
-    return all.filter(r => r.colType === "week").slice(-7);
+    const weeks = all.filter(r => r.colType === "week");
+    const days = all.filter(r => r.colType === "day" && r.week);
+    const byWeek = new Map();
+    weeks.forEach(w => byWeek.set(`${w.year}-W${w.week}`, w));
+    days.forEach((d) => {
+      const key = `${d.year}-W${d.week}`;
+      if (!byWeek.has(key)) {
+        byWeek.set(key, {
+          colType: "week",
+          year: d.year,
+          week: d.week,
+          label: `W${d.week}`,
+          salesPerson: safeNum(d.salesPerson)
+        });
+      }
+    });
+    return Array.from(byWeek.values()).slice(-7);
   }
   let days = all.filter(r => r.colType === "day");
   if (fromDate) days = days.filter(r => r.date && r.date >= fromDate);
