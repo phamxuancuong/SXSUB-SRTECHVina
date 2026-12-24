@@ -489,7 +489,7 @@ function renderTab2KPI() {
 /* =========================================================================
    Ô PHÂN TÍCH NHANH DƯỚI BIỂU ĐỒ (INSIGHT BOX)
    ========================================================================= */
-function buildKpiInsightBoxHtml(linesData, labels, primaryKey, modeLabel) {
+function buildKpiInsightBoxHtml(linesData, labels, primaryKey, modeLabel, kpiType = "") {
   if (!labels || labels.length === 0 || !linesData || linesData.length === 0) {
     return `
       <div class="kpi-insight-box">
@@ -499,7 +499,21 @@ function buildKpiInsightBoxHtml(linesData, labels, primaryKey, modeLabel) {
     `;
   }
 
-  const mainLine = linesData.find(l => l.key === primaryKey) || linesData[linesData.length - 1];
+  const forcedKey =
+    kpiType === "sub_total" ? "G_TOTAL" :
+    kpiType === "sub_person" ? "SUB" :
+    primaryKey;
+
+  const mainLine = linesData.find(l => l.key === forcedKey);
+  if (!mainLine) {
+    return `
+      <div class="kpi-insight-box">
+        <div class="kpi-insight-head">📊 Phân tích nhanh</div>
+        <div class="kpi-insight-empty">Không tìm thấy chuỗi ${forcedKey} để tính tỷ lệ tăng/giảm.</div>
+      </div>
+    `;
+  }
+
   const validPts = (mainLine.points || []).filter(p => p.val > 0);
   if (validPts.length === 0) return "";
 
@@ -644,7 +658,9 @@ function getKpiSeriesByMode(records, mode, fromDate, toDate) {
         });
       }
     });
-    return Array.from(byWeek.values()).slice(-7);
+    return Array.from(byWeek.values())
+      .sort((a, b) => (a.year - b.year) || (a.week - b.week))
+      .slice(-7);
   }
   let days = all.filter(r => r.colType === "day");
   if (fromDate) days = days.filter(r => r.date && r.date >= fromDate);
@@ -656,13 +672,59 @@ function getKpiSeriesByMode(records, mode, fromDate, toDate) {
 }
 
 function buildKpiOverview(records) {
-  const all = (records || []).filter(r => safeNum(r.salesPerson) > 0);
+  const normalized = getEffectiveKpiRecords(records);
+  const all = normalized.filter(r => safeNum(r.salesPerson) > 0);
+
   const yrs = all.filter(r => r.colType === "year").slice(-1);
-  const mths = all.filter(r => r.colType === "month").slice(-3);
-  const wks = all.filter(r => r.colType === "week").slice(-3);
+
+  const months = all.filter(r => r.colType === "month");
+  const days = all.filter(r => r.colType === "day" && r.date);
+  const lastMonthKey = months.length
+    ? `${months[months.length - 1].year}-${String(months[months.length - 1].month).padStart(2, "0")}`
+    : "";
+  const extraMonthsMap = new Map();
+  days.forEach((d) => {
+    const ym = d.date.slice(0, 7);
+    if (!lastMonthKey || ym > lastMonthKey) {
+      const cur = extraMonthsMap.get(ym) || { sum: 0, cnt: 0, y: d.year, m: d.month };
+      cur.sum += safeNum(d.salesPerson);
+      cur.cnt += 1;
+      extraMonthsMap.set(ym, cur);
+    }
+  });
+  const extraMonths = Array.from(extraMonthsMap.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([, v]) => ({
+      colType: "month",
+      year: v.y,
+      month: v.m,
+      label: `T${v.m}/${v.y}`,
+      salesPerson: v.cnt ? v.sum / v.cnt : 0
+    }));
+  const mths = [...months, ...extraMonths].slice(-3);
+
+  const weeks = all.filter(r => r.colType === "week");
+  const byWeek = new Map();
+  weeks.forEach(w => byWeek.set(`${w.year}-W${w.week}`, w));
+  days.forEach((d) => {
+    if (!d.week) return;
+    const key = `${d.year}-W${d.week}`;
+    if (!byWeek.has(key)) {
+      byWeek.set(key, {
+        colType: "week",
+        year: d.year,
+        week: d.week,
+        label: `W${d.week}`,
+        salesPerson: safeNum(d.salesPerson)
+      });
+    }
+  });
+  const wks = Array.from(byWeek.values())
+    .sort((a, b) => (a.year - b.year) || (a.week - b.week))
+    .slice(-3);
+
   return [...yrs, ...mths, ...wks];
 }
-
 function renderKpiLineChart(state) {
   const { kpiType, kpiLabel, mode, fromDate, toDate } = state;
   const cfg = KPI_SERIES_CONFIG[kpiType] || KPI_SERIES_CONFIG.sub_person;
@@ -775,7 +837,13 @@ function renderKpiLineChart(state) {
     </span>
   `).join("");
 
-  const insightHtml = buildKpiInsightBoxHtml(linesData, labels, primarySecKey, modeTitleMap[mode]);
+  const insightHtml = buildKpiInsightBoxHtml(
+    linesData,
+    labels,
+    primarySecKey,
+    modeTitleMap[mode],
+    kpiType
+  );
 
   document.getElementById("appMain").innerHTML = `
     <style>
