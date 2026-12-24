@@ -168,6 +168,17 @@
     return m ? (parseInt(m[1], 10) || 0) : 0;
   }
 
+  function getRowYearNum(row) {
+    if (!row || typeof row !== "object") return 0;
+    const y = Number(row.year);
+    if (Number.isFinite(y) && y >= 2000 && y <= 2100) return y;
+    for (const c of [row.date, row.period, row.label]) {
+      const m = String(c || "").match(/\b(20\d{2})\b/);
+      if (m) return parseInt(m[1], 10);
+    }
+    return 0;
+  }
+
   function getRowWeekNum(row) {
     if (!row || typeof row !== "object") return 0;
     for (const c of [row.week, row.weekCode, row.label, row.date, row.period]) {
@@ -184,11 +195,25 @@
     return val !== null && val !== undefined && val !== "" && Number.isFinite(Number(val));
   }
 
-  function collectWeeksFromRows(rows) {
+  function getLatestKpiYear(rowsList = []) {
+    let maxYear = 0;
+    for (const rows of rowsList) {
+      if (!Array.isArray(rows)) continue;
+      for (const r of rows) {
+        if (!hasActualKpiData(r)) continue;
+        const y = getRowYearNum(r);
+        if (y > maxYear) maxYear = y;
+      }
+    }
+    return maxYear || new Date().getFullYear();
+  }
+
+  function collectWeeksFromRows(rows, targetYear = 0) {
     const set = new Set();
     if (!Array.isArray(rows)) return set;
     for (const it of rows) {
       if (!hasActualKpiData(it)) continue;
+      if (targetYear && getRowYearNum(it) !== targetYear) continue;
       const n = getRowWeekNum(it);
       if (n > 0) set.add(n);
     }
@@ -201,8 +226,9 @@
     const subRows = Array.isArray(secs.SUB) ? secs.SUB : [];
     const totRows = Array.isArray(secs.G_TOTAL) ? secs.G_TOTAL : [];
 
-    const subWeeks = [...collectWeeksFromRows(subRows)].sort((a, b) => b - a);
-    const totWeeks = [...collectWeeksFromRows(totRows)].sort((a, b) => b - a);
+    const year = getLatestKpiYear([subRows, totRows]);
+    const subWeeks = [...collectWeeksFromRows(subRows, year)].sort((a, b) => b - a);
+    const totWeeks = [...collectWeeksFromRows(totRows, year)].sort((a, b) => b - a);
     const primaryWeeks = subWeeks.length ? subWeeks : totWeeks;
 
     const common = (subWeeks.length && totWeeks.length)
@@ -210,31 +236,12 @@
       : primaryWeeks;
 
     const weeks = common.length ? common : primaryWeeks;
-    return { weeks, latest: weeks[0] || 0 };
-  }
-
-  function getKpiWeeks() {
-    return getSyncedLatestWeekNum().weeks;
-  }
-
-  function getAvailableWeeks() {
-    const kpiWeeks = getKpiWeeks();
-    if (kpiWeeks.length) return kpiWeeks;
-    const set = new Set();
-    for (const s of (STATE.db.sessions || [])) {
-      const n = Number(s.weekNum) || extractWeekNum(s.weekCode || s.weekTitle);
-      if (n > 0) set.add(n);
-    }
-    return Array.from(set).sort((a, b) => b - a);
+    return { year, weeks, latest: weeks[0] || 0 };
   }
 
   function getActiveWeekInfo() {
-    const kpi = (typeof KPI_DB !== "undefined" && KPI_DB) || {};
-    const secs = kpi.sections || {};
-    const subWeeks = [...collectWeeksFromRows(secs.SUB)].sort((a, b) => b - a);
-    const totWeeks = [...collectWeeksFromRows(secs.G_TOTAL)].sort((a, b) => b - a);
-
-    const kpiWeeks = subWeeks.length ? subWeeks : totWeeks;
+    const synced = getSyncedLatestWeekNum();
+    const kpiWeeks = synced.weeks;
     const weeks = kpiWeeks.length ? kpiWeeks : getAvailableWeeks();
     const latestNum = weeks[0] || 0;
 
@@ -244,6 +251,7 @@
 
     const nextNum = curNum ? curNum + 1 : 0;
     return {
+      year: synced.year,
       weeks,
       latestNum,
       weekNum: curNum,
@@ -253,10 +261,13 @@
     };
   }
 
-  function findRowByWeek(rows, weekNum) {
+  function findRowByWeek(rows, weekNum, targetYear = 0) {
     if (!Array.isArray(rows) || !rows.length) return null;
     const validRows = rows.filter(hasActualKpiData);
-    const pool = validRows.length ? validRows : rows;
+    const yearPool = targetYear
+      ? validRows.filter(r => getRowYearNum(r) === targetYear)
+      : validRows;
+    const pool = yearPool.length ? yearPool : (validRows.length ? validRows : rows);
     if (!weekNum) return pool[pool.length - 1];
 
     const exact = pool.filter(r => getRowWeekNum(r) === weekNum);
@@ -399,6 +410,14 @@
     return slides;
   }
 
+  function findYearRow(rows, targetYear) {
+    if (!Array.isArray(rows) || !rows.length) return null;
+    const yearRows = rows.filter(
+      (r) => hasActualKpiData(r) && r.colType === "year" && getRowYearNum(r) === targetYear
+    );
+    return yearRows.length ? yearRows[yearRows.length - 1] : null;
+  }
+
   function getSaleMetrics() {
     const wk = getActiveWeekInfo();
     const kpi = (typeof KPI_DB !== "undefined" && KPI_DB) || {};
@@ -407,8 +426,8 @@
 
     const subRows = Array.isArray(secs.SUB) ? secs.SUB : [];
     const totalRows = Array.isArray(secs.G_TOTAL) ? secs.G_TOTAL : [];
-    const rowSub = findRowByWeek(subRows, wk.weekNum);
-    const rowTot = findRowByWeek(totalRows, wk.weekNum);
+    const rowSub = findRowByWeek(subRows, wk.weekNum, wk.year);
+    const rowTot = findRowByWeek(totalRows, wk.weekNum, wk.year);
 
     const subActual = Number(rowSub?.salesPerson ?? rowSub?.value ?? 0) || 0;
     const totActual = Number(rowTot?.salesPerson ?? rowTot?.value ?? 0) || 0;
@@ -425,8 +444,10 @@
     const subTargetGrowth = subActual > 0 ? ((subNextTarget - subActual) / subActual) * 100 : 0;
     const totTargetGrowth = totActual > 0 ? ((totNextTarget - totActual) / totActual) * 100 : 0;
 
-    const subYear = Number(kpi.yearSale?.SUB ?? targets.sub_year ?? subActual) || 0;
-    const totYear = Number(kpi.yearSale?.G_TOTAL ?? targets.total_year ?? totActual) || 0;
+    const yearRowSub = findYearRow(subRows, wk.year);
+    const yearRowTot = findYearRow(totalRows, wk.year);
+    const subYear = Number(kpi.yearSale?.SUB ?? targets.sub_year ?? yearRowSub?.salesPerson ?? subActual) || 0;
+    const totYear = Number(kpi.yearSale?.G_TOTAL ?? targets.total_year ?? yearRowTot?.salesPerson ?? totActual) || 0;
 
     const defaultGrowthPct = +subTargetGrowth.toFixed(1);
     const activeGrowthPct = STATE.simTargetGrowthOverride === null
