@@ -168,28 +168,59 @@
     return m ? (parseInt(m[1], 10) || 0) : 0;
   }
 
+  function getRowWeekNum(row) {
+    if (!row || typeof row !== "object") return 0;
+    for (const c of [row.week, row.weekCode, row.label, row.date, row.period]) {
+      const n = extractWeekNum(c);
+      if (n > 0) return n;
+    }
+    return 0;
+  }
+
   function hasActualKpiData(row) {
     if (!row || typeof row !== "object") return false;
-    const val = row.salesPerson ?? row.value;
+    if (row.isPlaceholder || row.isDraft || row.isForecast) return false;
+    const val = row.salesPerson ?? row.value ?? row.sale ?? row.actual;
     return val !== null && val !== undefined && val !== "" && Number.isFinite(Number(val));
   }
 
-  function getKpiWeeks() {
+  function getRowWeekNum(row) {
+    if (!row || typeof row !== "object") return 0;
+    for (const c of [row.week, row.weekCode, row.label, row.date, row.period]) {
+      const n = extractWeekNum(c);
+      if (n > 0) return n;
+    }
+    return 0;
+  }
+
+  function collectWeeksFromRows(rows) {
+    const set = new Set();
+    if (!Array.isArray(rows)) return set;
+    for (const it of rows) {
+      if (!hasActualKpiData(it)) continue;
+      const n = getRowWeekNum(it);
+      if (n > 0) set.add(n);
+    }
+    return set;
+  }
+
+  function getSyncedLatestWeekNum() {
     const kpi = (typeof KPI_DB !== "undefined" && KPI_DB) || {};
     const secs = kpi.sections || {};
-    const pools = [
-      ...(Array.isArray(secs.SUB) ? secs.SUB : []),
-      ...(Array.isArray(secs.G_TOTAL) ? secs.G_TOTAL : [])
-    ];
-    const set = new Set();
-    for (const it of pools) {
-      if (!it || !hasActualKpiData(it)) continue;
-      for (const c of [it.week, it.label, it.date]) {
-        const n = extractWeekNum(c);
-        if (n > 0) set.add(n);
-      }
-    }
-    return Array.from(set).sort((a, b) => b - a);
+    const subWeeks = collectWeeksFromRows(secs.SUB);
+    const totWeeks = collectWeeksFromRows(secs.G_TOTAL);
+
+    const common = (subWeeks.size && totWeeks.size)
+      ? [...subWeeks].filter(w => totWeeks.has(w)).sort((a, b) => b - a)
+      : [];
+    if (common.length) return { weeks: common, latest: common[0] };
+
+    const fallback = Array.from(subWeeks.size ? subWeeks : totWeeks).sort((a, b) => b - a);
+    return { weeks: fallback, latest: fallback[0] || 0 };
+  }
+
+  function getKpiWeeks() {
+    return getSyncedLatestWeekNum().weeks;
   }
 
   function getAvailableWeeks() {
@@ -204,10 +235,10 @@
   }
 
   function getActiveWeekInfo() {
-    const kpiWeeks = getKpiWeeks();
+    const { latest } = getSyncedLatestWeekNum();
     const weeks = getAvailableWeeks();
-    const latestNum = kpiWeeks.length ? kpiWeeks[0] : (weeks.length ? weeks[0] : 0);
-    const curNum = (STATE.selectedWeekNum > 0 && (!kpiWeeks.length || kpiWeeks.includes(STATE.selectedWeekNum)))
+    const latestNum = latest || (weeks[0] || 0);
+    const curNum = (STATE.selectedWeekNum > 0 && weeks.includes(STATE.selectedWeekNum))
       ? STATE.selectedWeekNum
       : latestNum;
     const nextNum = curNum ? curNum + 1 : 0;
@@ -223,9 +254,21 @@
 
   function findRowByWeek(rows, weekNum) {
     if (!Array.isArray(rows) || !rows.length) return null;
-    if (!weekNum) return rows[rows.length - 1];
-    const matched = rows.filter(r => extractWeekNum(r?.week || r?.label || r?.date) === weekNum);
-    return matched.length ? matched[matched.length - 1] : rows[rows.length - 1];
+    const validRows = rows.filter(hasActualKpiData);
+    const pool = validRows.length ? validRows : rows;
+    if (!weekNum) return pool[pool.length - 1];
+
+    const exact = pool.filter(r => getRowWeekNum(r) === weekNum);
+    if (exact.length) return exact[exact.length - 1];
+
+    // Không khớp chính xác thì lấy tuần <= weekNum gần nhất, tránh rơi nhầm sang tuần sau
+    const prior = pool
+      .filter(r => {
+        const w = getRowWeekNum(r);
+        return w > 0 && w <= weekNum;
+      })
+      .sort((a, b) => getRowWeekNum(a) - getRowWeekNum(b));
+    return prior.length ? prior[prior.length - 1] : null;
   }
 
   function normalizeDb(raw) {
