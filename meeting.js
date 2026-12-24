@@ -478,13 +478,22 @@
     const wk = getActiveWeekInfo();
     const m = getSaleMetrics();
     const yr = typeof getKpiYear === "function" ? getKpiYear() : String(new Date().getFullYear());
-    const subArrow = m.subAchRate >= 100 ? "▲" : "▼";
-    const totArrow = m.totAchRate >= 100 ? "▲" : "▼";
+    const subGap = +(m.subActual - m.subTarget).toFixed(1);
+    const totGap = +(m.totActual - m.totTarget).toFixed(1);
+    const subSimDelta = +(m.simSubNextTarget - m.subActual).toFixed(1);
+    const totSimDelta = +(m.simTotNextTarget - m.totActual).toFixed(1);
+    const subIcon = m.subAchRate >= 100 ? "🟢" : "🔴";
+    const totIcon = m.totAchRate >= 100 ? "🟢" : "🔴";
+    const verdict = (m.subAchRate >= 100 && m.totAchRate >= 100)
+      ? "🚀 Đạt cả 2 chỉ tiêu — giữ nhịp tăng trưởng tuần tới."
+      : "⚠️ Chưa đạt 100% — cần siết hiệu suất & giảm losstime.";
     return [
-      `📊 ${wk.title}  (${wk.curCode} → ${wk.nextCode})`,
-      `• ${subArrow} SUB: ${fmt1(m.subActual)}/${fmt1(m.subTarget)} (${fmt1(m.subAchRate)}%)  |  ${wk.nextCode}: ${fmt1(m.subNextTarget)} (${fmtSignedPct(m.subTargetGrowth)})  |  ${yr}: ${fmt1(m.subYear)}`,
-      `• ${totArrow} SUB Total: ${fmt1(m.totActual)}/${fmt1(m.totTarget)} (${fmt1(m.totAchRate)}%)  |  ${wk.nextCode}: ${fmt1(m.totNextTarget)} (${fmtSignedPct(m.totTargetGrowth)})  |  ${yr}: ${fmt1(m.totYear)}`,
-      `• 🎯 Mô phỏng ${wk.nextCode} (${fmtSignedPct(m.activeGrowthPct)}): SUB $${fmt1(m.simSubNextTarget)} (${fmt1(m.simSubNextRate)}%) → Total $${fmt1(m.simTotNextTarget)} (${fmt1(m.simTotNextRate)}%)`
+      `📌 ${wk.title}  (${wk.curCode} → ${wk.nextCode} | ${yr})`,
+      `${subIcon} SUB: $${fmt1(m.subActual)} / $${fmt1(m.subTarget)} (${fmt1(m.subAchRate)}%, ${subGap >= 0 ? "+" : ""}$${fmt1(subGap)})`,
+      `${totIcon} Total: $${fmt1(m.totActual)} / $${fmt1(m.totTarget)} (${fmt1(m.totAchRate)}%, ${totGap >= 0 ? "+" : ""}$${fmt1(totGap)})`,
+      `📈 Kỳ vọng ${wk.nextCode} (${fmtSignedPct(m.activeGrowthPct)}): SUB $${fmt1(m.simSubNextTarget)} (${subSimDelta >= 0 ? "+" : ""}$${fmt1(subSimDelta)}) · Total $${fmt1(m.simTotNextTarget)} (${totSimDelta >= 0 ? "+" : ""}$${fmt1(totSimDelta)})`,
+      `🗓️ Lũy kế ${yr}: SUB $${fmt1(m.subYear)} · Total $${fmt1(m.totYear)}`,
+      verdict
     ].join("\n");
   }
 
@@ -562,7 +571,25 @@
     }
     styleEl.textContent = `
       body.presentation-active #appMain {
-        padding-top: 64px !important;
+        padding: 64px 16px 16px !important;
+        width: 100% !important;
+        max-width: none !important;
+        box-sizing: border-box;
+      }
+      body.presentation-active .new-page-card {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: calc(100vh - 80px);
+        display: flex !important;
+        flex-direction: column !important;
+        box-sizing: border-box;
+      }
+      body.presentation-active #meetingSimBox {
+        width: 100% !important;
+        max-width: none !important;
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
         box-sizing: border-box;
       }
       body.presentation-active .new-page-card .slide-toolbar {
@@ -1072,6 +1099,65 @@
     const simSubDelta = +(m.simSubNextTarget - m.subActual).toFixed(1);
     const simTotDelta = +(m.simTotNextTarget - m.totActual).toFixed(1);
 
+    const briefRows = onlySimulation ? 7 : 6;
+    const kpiCardsHtml = onlySimulation ? `
+      <div style="display:grid; grid-template-columns:repeat(4, minmax(160px, 1fr)); gap:12px; margin-bottom:14px; width:100%;">
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
+          <div style="font-size:12px; color:#64748b; font-weight:700;">${t("saleSub")} (${wk.curCode})</div>
+          <div style="font-size:20px; font-weight:900; color:${m.subAchRate < 100 ? "#dc2626" : "#16a34a"};">$${fmt1(m.subActual)} <span style="font-size:13px;">(${fmt1(m.subAchRate)}%)</span></div>
+        </div>
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
+          <div style="font-size:12px; color:#64748b; font-weight:700;">${t("saleTotal")} (${wk.curCode})</div>
+          <div style="font-size:20px; font-weight:900; color:${m.totAchRate < 100 ? "#dc2626" : "#16a34a"};">$${fmt1(m.totActual)} <span style="font-size:13px;">(${fmt1(m.totAchRate)}%)</span></div>
+        </div>
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
+          <div style="font-size:12px; color:#64748b; font-weight:700;">Mô phỏng SUB (${wk.nextCode})</div>
+          <div style="font-size:20px; font-weight:900; color:#b45309;">$${fmt1(m.simSubNextTarget)} <span style="font-size:13px;">(${fmt1(m.simSubNextRate)}%)</span></div>
+        </div>
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
+          <div style="font-size:12px; color:#64748b; font-weight:700;">Mô phỏng Total (${wk.nextCode})</div>
+          <div style="font-size:20px; font-weight:900; color:#1d4ed8;">$${fmt1(m.simTotNextTarget)} <span style="font-size:13px;">(${fmt1(m.simTotNextRate)}%)</span></div>
+        </div>
+      </div>
+    ` : "";
+
+    const briefBoxHtml = `
+      <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid #2563eb; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; flex:1 1 auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+          <div style="font-size:13px; font-weight:900; color:#0f172a;">📝 ${t("briefTitle")}</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.fillAutoBrief()">✨ ${t("autoBriefBtn")}</button>
+            <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.copyBrief()">📋 ${t("copyBriefBtn")}</button>
+          </div>
+        </div>
+        <textarea rows="${briefRows}" oninput="window.SR_APP.modules.meeting.updateNote(this.value)"
+          style="flex:1 1 auto; min-height:${onlySimulation ? 220 : 190}px; width:100%; padding:12px 14px; border:1px solid #cbd5e1; border-radius:9px; background:#f8fafc; color:#0f172a; font-family:ui-sans-serif,system-ui,-apple-system,sans-serif; font-size:15px; font-weight:600; line-height:1.7; box-sizing:border-box; resize:vertical;">${escHtml(briefVal)}</textarea>
+      </div>
+    `;
+
+    const simBodyHtml = `
+      ${kpiCardsHtml}
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px; margin-bottom:14px; width:100%;">
+        ${renderPercentBar100(t("saleSub"), m.subActual, m.subTarget, m.subAchRate, m.simSubNextTarget, m.simSubNextRate, "#2563eb", "#f59e0b")}
+        ${renderPercentBar100(t("saleTotal"), m.totActual, m.totTarget, m.totAchRate, m.simTotNextTarget, m.simTotNextRate, "#0284c7", "#f59e0b")}
+      </div>
+      <div style="margin-bottom:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; width:100%; box-sizing:border-box;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+          <span style="font-size:13px; font-weight:800; color:#0f172a;">
+            🎛️ ${t("simNextTargetAdj")}: <span style="padding:2px 8px; border-radius:6px; background:#fffbeb; color:#b45309; border:1px solid #fde68a;">${fmtSignedPct(m.activeGrowthPct)}</span>
+          </span>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.updateSimGrowth(${(m.defaultGrowthPct - 5).toFixed(1)})">-5%</button>
+            <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.resetSimGrowth()">↺ ${t("simDefaultBtn")} (${fmtSignedPct(m.defaultGrowthPct)})</button>
+            <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.updateSimGrowth(${(m.defaultGrowthPct + 5).toFixed(1)})">+5%</button>
+          </div>
+        </div>
+        <input type="range" min="${sliderMin}" max="${sliderMax}" step="0.5" value="${m.activeGrowthPct}" style="width:100%; accent-color:#0f172a;"
+          oninput="window.SR_APP.modules.meeting.updateSimGrowth(this.value)" />
+      </div>
+      ${briefBoxHtml}
+    `;
+
     const simHtml = `
       <div id="meetingSimBox" style="background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%); border:1px solid #cbd5e1; border-top:4px solid #0f172a; border-radius:14px; padding:16px; text-align:left; box-shadow:0 6px 18px rgba(15,23,42,0.06);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
@@ -1087,40 +1173,10 @@
             <span style="padding:4px 10px; border-radius:999px; background:#fef3c7; color:#92400e; font-size:11px; font-weight:800;">Total ${simTotDelta >= 0 ? "↗ +" : "↘ "}$${fmt1(Math.abs(simTotDelta))}</span>
           </div>
         </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:14px;">
-          ${renderPercentBar100(t("saleSub"), m.subActual, m.subTarget, m.subAchRate, m.simSubNextTarget, m.simSubNextRate, "#2563eb", "#f59e0b")}
-          ${renderPercentBar100(t("saleTotal"), m.totActual, m.totTarget, m.totAchRate, m.simTotNextTarget, m.simTotNextRate, "#0284c7", "#f59e0b")}
-        </div>
-
-        <div style="margin-bottom:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-            <span style="font-size:12px; font-weight:800; color:#0f172a;">
-              🎛️ ${t("simNextTargetAdj")}: <span style="padding:2px 8px; border-radius:6px; background:#fffbeb; color:#b45309; border:1px solid #fde68a;">${fmtSignedPct(m.activeGrowthPct)}</span>
-            </span>
-            <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.updateSimGrowth(${(m.defaultGrowthPct - 5).toFixed(1)})">-5%</button>
-              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.resetSimGrowth()">↺ ${t("simDefaultBtn")} (${fmtSignedPct(m.defaultGrowthPct)})</button>
-              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.updateSimGrowth(${(m.defaultGrowthPct + 5).toFixed(1)})">+5%</button>
-            </div>
-          </div>
-          <input type="range" min="${sliderMin}" max="${sliderMax}" step="0.5" value="${m.activeGrowthPct}" style="width:100%; accent-color:#0f172a;"
-            oninput="window.SR_APP.modules.meeting.updateSimGrowth(this.value)" />
-        </div>
-
-        <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid #2563eb; border-radius:12px; padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-            <div style="font-size:13px; font-weight:900; color:#0f172a;">📝 ${t("briefTitle")}</div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.fillAutoBrief()">✨ ${t("autoBriefBtn")}</button>
-              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.copyBrief()">📋 ${t("copyBriefBtn")}</button>
-            </div>
-          </div>
-          <textarea rows="4" oninput="window.SR_APP.modules.meeting.updateNote(this.value)"
-            style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:9px; background:#f8fafc; color:#0f172a; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; line-height:1.55; box-sizing:border-box;">${escHtml(briefVal)}</textarea>
-        </div>
+        ${simBodyHtml}
       </div>
     `;
+     
 
     const host = document.getElementById("appMain");
     if (!host) return;
