@@ -1,6 +1,80 @@
 /* =========================================================================
    DATA-KPI.JS: TRUNG TÂM DỮ LIỆU - TAB 2 (KPI SX SUB & SALE PERSON)
+   - Đã đồng bộ Week theo tab LỊCH LÀM VIỆC (SR_SUB_LICHLAMVIEC_SAVE)
+   - Đã thêm ô nhận xét thông minh (tăng/giảm, cao nhất/thấp nhất, TB) dưới biểu đồ
+   - Đã hỗ trợ chạy/xem/sửa offline không chặn đăng nhập
    ========================================================================= */
+
+/* --- 0. ÁNH XẠ TUẦN TỪ TAB LỊCH LÀM VIỆC --- */
+function getWorkCalendarWeekMap() {
+  const map = {};
+  try {
+    const raw =
+      (typeof SR_SUB_LICHLAMVIEC_SAVE !== "undefined" && SR_SUB_LICHLAMVIEC_SAVE) ||
+      (typeof localStorage !== "undefined" && localStorage.getItem("SR_SUB_LICHLAMVIEC_SAVE"));
+    const cal = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!cal) return map;
+
+    const visit = (node) => {
+      if (!node || typeof node !== "object") return;
+      if (Array.isArray(node)) {
+        node.forEach(visit);
+        return;
+      }
+      const dateStr = node.date || node.isoDate || node.ngay;
+      const wkRaw = node.week || node.w || node.tuan || node.weekCode;
+      if (typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}/.test(dateStr.trim()) && wkRaw !== undefined && wkRaw !== null && wkRaw !== "") {
+        const iso = dateStr.trim().slice(0, 10);
+        const wNum = parseInt(String(wkRaw).replace(/\D+/g, ""), 10);
+        const yNum = node.year ? parseInt(node.year, 10) : parseInt(iso.slice(0, 4), 10);
+        if (wNum >= 1 && wNum <= 53) {
+          map[iso] = { week: wNum, year: yNum };
+        }
+      }
+      Object.values(node).forEach(visit);
+    };
+    visit(cal);
+  } catch (e) {
+    console.warn("Không đọc được LỊCH LÀM VIỆC:", e);
+  }
+  return map;
+}
+
+function getIsoWeekFallback(isoDate) {
+  const parts = String(isoDate || "").split("-").map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return { week: 47, year: 2026 };
+  const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return { week: weekNo, year: d.getUTCFullYear() };
+}
+
+function resolveWeekFromCalendar(isoDate, fallbackYear, fallbackWeek) {
+  if (!isoDate) return { year: fallbackYear, week: fallbackWeek };
+  const calMap = getWorkCalendarWeekMap();
+  if (calMap[isoDate]) return calMap[isoDate];
+  const iso = getIsoWeekFallback(isoDate);
+  return { year: iso.year || fallbackYear, week: iso.week || fallbackWeek };
+}
+
+/* --- 1. ĐẢM BẢO DỮ LIỆU CHẠY OFFLINE (KHÔNG CHẶN ĐĂNG NHẬP) --- */
+function ensureKpiOfflineReady() {
+  if (typeof window !== "undefined") {
+    window.__ALLOW_OFFLINE_VIEW__ = true;
+  }
+  if (typeof KPI_DB === "undefined" || !KPI_DB) {
+    if (typeof loadKpiFromStorageOrFallback === "function") {
+      KPI_DB = loadKpiFromStorageOrFallback();
+    } else {
+      KPI_DB = { sections: {}, targets: {} };
+    }
+  }
+  return KPI_DB;
+}
+
+/* --- 2. PARSE FILE EXCEL KPI --- */
 function parseKpiSheet(sheet) {
   const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null });
   const sections = {
@@ -69,9 +143,12 @@ function parseKpiSheet(sheet) {
     let colType = "";
     let isoDate = "";
     let colLabel = "";
+    let resolvedYear = curYear;
+    let resolvedWeek = curWeek;
 
     if (typeof v5 === "number" && v5 >= 2020 && v5 <= 2035) {
       curYear = v5;
+      resolvedYear = curYear;
       colType = "year";
       colLabel = `Năm ${curYear}`;
     } else if (typeof v5 === "string" && /tháng\s*\d+/i.test(v5)) {
@@ -80,6 +157,7 @@ function parseKpiSheet(sheet) {
         curMonth = parseInt(mMatch[1], 10);
         curYear = parseInt(mMatch[2], 10);
       }
+      resolvedYear = curYear;
       colType = "month";
       colLabel = `T${curMonth}/${curYear}`;
     } else if (typeof v6 === "string" && /^w\d+/i.test(v6.trim())) {
@@ -88,6 +166,8 @@ function parseKpiSheet(sheet) {
         curWeek = parseInt(wMatch[1], 10);
         if (wMatch[2]) curYear = parseInt(wMatch[2], 10);
       }
+      resolvedYear = curYear;
+      resolvedWeek = curWeek;
       colType = "week";
       colLabel = `W${curWeek}`;
     } else {
@@ -117,6 +197,12 @@ function parseKpiSheet(sheet) {
       } else {
         continue;
       }
+
+      // Lấy Week & Year tương ứng ngày từ tab LỊCH LÀM VIỆC
+      const mapped = resolveWeekFromCalendar(isoDate, curYear, curWeek);
+      resolvedYear = mapped.year;
+      resolvedWeek = mapped.week;
+      curWeek = resolvedWeek;
     }
 
     Object.keys(sections).forEach(secKey => {
@@ -129,9 +215,9 @@ function parseKpiSheet(sheet) {
       if (spVal > 0 || qtyVal > 0) {
         sections[secKey].push({
           colType,
-          year: curYear,
+          year: resolvedYear,
           month: curMonth,
-          week: curWeek,
+          week: resolvedWeek,
           date: isoDate,
           label: colLabel,
           salesPerson: spVal,
@@ -219,9 +305,7 @@ function getKpiWeeklyTarget(sectionKey, weekCode, fallbackValue) {
 }
 
 function renderTab2KPI() {
-  if (!KPI_DB) {
-    KPI_DB = loadKpiFromStorageOrFallback();
-  }
+  ensureKpiOfflineReady();
 
   let maxDateStr = "";
   ["ontime", "ckd_pcell", "ml_svc"].forEach(k => {
@@ -238,9 +322,9 @@ function renderTab2KPI() {
     latestYear = lastW.year || 2026;
     latestWeek = lastW.week || 47;
   } else if (maxDateStr) {
-    const dt = new Date(maxDateStr);
-    latestYear = dt.getFullYear();
-    latestWeek = Math.ceil((((dt - new Date(dt.getFullYear(), 0, 1)) / 86400000) + new Date(dt.getFullYear(), 0, 1).getDay() + 1) / 7);
+    const mapped = resolveWeekFromCalendar(maxDateStr, 2026, 47);
+    latestYear = mapped.year;
+    latestWeek = mapped.week;
   }
 
   const nextWeek = latestWeek + 1;
@@ -350,7 +434,7 @@ function renderTab2KPI() {
     <tr>
       <td class="fw-bold text-left">Hiệu suất Model</td>
       <td colspan="6" class="cell-link val-blue" onclick="openHieuSuatModelView()">
-        ${(HIEU_SUAT_DB && HIEU_SUAT_DB.latestWeek)
+        ${(typeof HIEU_SUAT_DB !== "undefined" && HIEU_SUAT_DB && HIEU_SUAT_DB.latestWeek)
           ? `Xem bảng hiệu suất (${HIEU_SUAT_DB.latestWeek})`
           : "Chưa có dữ liệu Excel - Nhấn để xem / nạp"}
       </td>
@@ -380,6 +464,79 @@ function renderTab2KPI() {
             ${kpiRowsHtml}
           </tbody>
         </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================================
+   Ô PHÂN TÍCH NHANH DƯỚI BIỂU ĐỒ (INSIGHT BOX)
+   ========================================================================= */
+function buildKpiInsightBoxHtml(linesData, labels, primaryKey, modeLabel) {
+  if (!labels || labels.length === 0 || !linesData || linesData.length === 0) {
+    return `
+      <div class="kpi-insight-box">
+        <div class="kpi-insight-head">📊 Phân tích nhanh</div>
+        <div class="kpi-insight-empty">Chưa có dữ liệu để phân tích ở chế độ hiện tại.</div>
+      </div>
+    `;
+  }
+
+  const mainLine = linesData.find(l => l.key === primaryKey) || linesData[linesData.length - 1];
+  const validPts = (mainLine.points || []).filter(p => p.val > 0);
+  if (validPts.length === 0) return "";
+
+  const last = validPts[validPts.length - 1];
+  const prev = validPts.length >= 2 ? validPts[validPts.length - 2] : null;
+  const diff = prev ? last.val - prev.val : 0;
+  const diffPct = prev && prev.val > 0 ? (diff / prev.val) * 100 : 0;
+
+  const avg = validPts.reduce((s, p) => s + p.val, 0) / validPts.length;
+  const maxPt = validPts.reduce((a, b) => (b.val > a.val ? b : a), validPts[0]);
+  const minPt = validPts.reduce((a, b) => (b.val < a.val ? b : a), validPts[0]);
+
+  const trendIcon = !prev ? "●" : diff > 0 ? "▲" : diff < 0 ? "▼" : "▬";
+  const trendColor = !prev ? "#475569" : diff > 0 ? "#16a34a" : diff < 0 ? "#dc2626" : "#0284c7";
+  const trendText = !prev
+    ? `Chưa có kỳ trước để so sánh`
+    : `${diff > 0 ? "+" : ""}${diff.toFixed(2)} (${diffPct > 0 ? "+" : ""}${diffPct.toFixed(1)}%) so với ${prev.label}`;
+
+  const lastIdx = labels.length - 1;
+  const leader = linesData
+    .map(l => ({ label: l.label, color: l.color, val: l.points[lastIdx]?.val || 0 }))
+    .filter(x => x.val > 0)
+    .sort((a, b) => b.val - a.val)[0];
+
+  return `
+    <div class="kpi-insight-box">
+      <div class="kpi-insight-head">
+        <span>✨ Phân tích nhanh <b>${mainLine.label}</b> (${modeLabel})</span>
+        <span class="kpi-insight-badge" style="color:${trendColor}; border-color:${trendColor}33; background:${trendColor}12;">
+          ${trendIcon} ${trendText}
+        </span>
+      </div>
+      <div class="kpi-insight-grid">
+        <div class="kpi-insight-item">
+          <span class="ki-lbl">📍 Kỳ gần nhất (${last.label})</span>
+          <strong class="ki-val" style="color:#0f172a;">${last.val.toFixed(2)}</strong>
+        </div>
+        <div class="kpi-insight-item">
+          <span class="ki-lbl">⚖️ Trung bình chuỗi</span>
+          <strong class="ki-val" style="color:#0284c7;">${avg.toFixed(2)}</strong>
+        </div>
+        <div class="kpi-insight-item">
+          <span class="ki-lbl">🏆 Cao nhất (${maxPt.label})</span>
+          <strong class="ki-val" style="color:#16a34a;">${maxPt.val.toFixed(2)}</strong>
+        </div>
+        <div class="kpi-insight-item">
+          <span class="ki-lbl">⚠️ Thấp nhất (${minPt.label})</span>
+          <strong class="ki-val" style="color:#ea580c;">${minPt.val.toFixed(2)}</strong>
+        </div>
+        ${leader ? `
+        <div class="kpi-insight-item">
+          <span class="ki-lbl">🔥 Dẫn đầu (${labels[lastIdx]})</span>
+          <strong class="ki-val" style="color:${leader.color};">${leader.label}: ${leader.val.toFixed(2)}</strong>
+        </div>` : ""}
       </div>
     </div>
   `;
@@ -504,11 +661,11 @@ function renderKpiLineChart(state) {
   const minVal = 0;
 
   const svgW = 900;
-  const svgH = 380;
+  const svgH = 340;
   const padL = 55;
   const padR = 30;
-  const padT = 25;
-  const padB = 45;
+  const padT = 22;
+  const padB = 38;
   const plotW = svgW - padL - padR;
   const plotH = svgH - padT - padB;
 
@@ -550,7 +707,7 @@ function renderKpiLineChart(state) {
 
   const xAxisSvg = labels.map((lbl, i) => {
     const xPos = getX(i);
-    return `<text x="${xPos}" y="${svgH - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155" style="cursor:pointer;" onclick="event.stopPropagation(); openKpiStatsTable(${i})">${lbl}</text>`;
+    return `<text x="${xPos}" y="${svgH - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155" style="cursor:pointer;" onclick="event.stopPropagation(); openKpiStatsTable(${i})">${lbl}</text>`;
   }).join("");
 
   const legendHtml = linesData.map(l => `
@@ -560,7 +717,62 @@ function renderKpiLineChart(state) {
     </span>
   `).join("");
 
+  const insightHtml = buildKpiInsightBoxHtml(linesData, labels, primarySecKey, modeTitleMap[mode]);
+
   document.getElementById("appMain").innerHTML = `
+    <style>
+      .kpi-insight-box {
+        margin-top: 8px;
+        background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .kpi-insight-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-size: 13px;
+        color: #1e293b;
+      }
+      .kpi-insight-badge {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+      }
+      .kpi-insight-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      .kpi-insight-item {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 6px 10px;
+      }
+      .kpi-insight-item .ki-lbl {
+        display: block;
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .kpi-insight-item .ki-val {
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .kpi-insight-empty {
+        font-size: 12px;
+        color: #64748b;
+      }
+    </style>
+
     <div class="view-container">
       <div class="view-header">
         <div class="view-title">BIỂU ĐỒ ĐƯỜNG ${kpiLabel.toUpperCase()} - ${modeTitleMap[mode]}</div>
@@ -580,15 +792,16 @@ function renderKpiLineChart(state) {
         <input type="date" id="kpiToDate" class="date-input" value="${toDate}" onchange="applyKpiCustomDateRange()" />
       </div>
 
-      <div class="chart-canvas-box" style="justify-content:flex-start;">
+      <div class="chart-canvas-box" style="justify-content:flex-start; padding-bottom:10px;">
         <div class="line-legend">${legendHtml} <span style="margin-left:auto;color:#64748b;font-weight:600;">(Click vào biểu đồ để xem bảng thống kê chi tiết)</span></div>
-        <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:420px; cursor:pointer;" onclick="openKpiStatsTable(0)">
+        <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:360px; cursor:pointer;" onclick="openKpiStatsTable(0)">
           ${gridSvg}
           <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
           <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="2" />
           ${pathsSvg}
           ${xAxisSvg}
         </svg>
+        ${insightHtml}
       </div>
     </div>
   `;
@@ -719,7 +932,7 @@ function renderKpiStatsTable(state) {
         ${switcherHtml}
       </div>
 
-      <div class="table-wrap" style="margin-bottom:16px;">
+      <div class="table-wrap" style="margin-bottom:12px;">
         <table class="po-detail-table">
           <thead>
             <tr>
