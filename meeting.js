@@ -38,7 +38,7 @@
       colAchRate: "Tỷ lệ đạt",
       colTargetNext: "Mục tiêu",
       colTargetRate: "Tỷ lệ mục tiêu",
-      colYearSale: "Sale năm nay",
+      colYearSale: "Sale 2026",
       simTitle: "MÔ PHỎNG DOANH THU",
       simActualLabel: "Đạt được",
       simNextTargetRow: "Mục tiêu tuần sau (phần biến động màu cam)",
@@ -81,7 +81,7 @@
       colAchRate: "달성률",
       colTargetNext: "목표",
       colTargetRate: "목표 증가율",
-      colYearSale: "연간 Sale",
+      colYearSale: "2026 Sale",
       simTitle: "매출 시뮬레이션",
       simActualLabel: "실적",
       simNextTargetRow: "차주 목표 (주황색 변동분)",
@@ -407,11 +407,14 @@
   function buildAutoBriefText() {
     const wk = getActiveWeekInfo();
     const m = getSaleMetrics();
+    const yr = typeof getKpiYear === "function" ? getKpiYear() : String(new Date().getFullYear());
+    const subArrow = m.subAchRate >= 100 ? "▲" : "▼";
+    const totArrow = m.totAchRate >= 100 ? "▲" : "▼";
     return [
-      `${wk.title} (${wk.curCode} → ${wk.nextCode})`,
-      `• SUB: ${fmt1(m.subActual)}/${fmt1(m.subTarget)} (${fmt1(m.subAchRate)}%) · ${wk.nextCode} ${fmt1(m.subNextTarget)} (${fmtSignedPct(m.subTargetGrowth)}) · Năm ${fmt1(m.subYear)}`,
-      `• SUB Total: ${fmt1(m.totActual)}/${fmt1(m.totTarget)} (${fmt1(m.totAchRate)}%) · ${wk.nextCode} ${fmt1(m.totNextTarget)} (${fmtSignedPct(m.totTargetGrowth)}) · Năm ${fmt1(m.totYear)}`,
-      `• Mô phỏng ${wk.nextCode} (${fmtSignedPct(m.activeGrowthPct)}): SUB $${fmt1(m.simSubNextTarget)} (${fmt1(m.simSubNextRate)}%), Total $${fmt1(m.simTotNextTarget)} (${fmt1(m.simTotNextRate)}%)`
+      `📊 ${wk.title}  (${wk.curCode} → ${wk.nextCode})`,
+      `• ${subArrow} SUB: ${fmt1(m.subActual)}/${fmt1(m.subTarget)} (${fmt1(m.subAchRate)}%)  |  ${wk.nextCode}: ${fmt1(m.subNextTarget)} (${fmtSignedPct(m.subTargetGrowth)})  |  ${yr}: ${fmt1(m.subYear)}`,
+      `• ${totArrow} SUB Total: ${fmt1(m.totActual)}/${fmt1(m.totTarget)} (${fmt1(m.totAchRate)}%)  |  ${wk.nextCode}: ${fmt1(m.totNextTarget)} (${fmtSignedPct(m.totTargetGrowth)})  |  ${yr}: ${fmt1(m.totYear)}`,
+      `• 🎯 Mô phỏng ${wk.nextCode} (${fmtSignedPct(m.activeGrowthPct)}): SUB $${fmt1(m.simSubNextTarget)} (${fmt1(m.simSubNextRate)}%) → Total $${fmt1(m.simTotNextTarget)} (${fmt1(m.simTotNextRate)}%)`
     ].join("\n");
   }
 
@@ -474,7 +477,32 @@
     if (topBar && topBar.parentElement) topBar.parentElement.removeChild(topBar);
   }
 
+  const OVERLAY_STYLE_ID = "meetingSlideUniformStyle";
+
+  function syncPresentationLayoutCss() {
+    let styleEl = document.getElementById(OVERLAY_STYLE_ID);
+    if (!STATE.slideActive) {
+      if (styleEl && styleEl.parentElement) styleEl.parentElement.removeChild(styleEl);
+      return;
+    }
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = OVERLAY_STYLE_ID;
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `
+      body.presentation-active #appMain {
+        padding-top: 64px !important;
+        box-sizing: border-box;
+      }
+      body.presentation-active .new-page-card .slide-toolbar {
+        display: none !important;
+      }
+    `;
+  }
+
   function ensureSlideOverlayHeader(slides) {
+    syncPresentationLayoutCss();
     if (!STATE.slideActive) {
       removeSlideOverlayHeader();
       return;
@@ -492,20 +520,22 @@
     }
 
     bar.style.cssText = [
-      "position:fixed", "top:8px", "left:50%", "transform:translateX(-50%)",
-      "z-index:9998", "display:flex", "align-items:center", "gap:10px",
-      "padding:6px 12px", "border-radius:10px",
-      "background:rgba(15,23,42,0.92)", "color:#ffffff",
-      "box-shadow:0 6px 18px rgba(15,23,42,0.28)", "font-size:12px", "font-weight:800"
+      "position:fixed", "top:8px", "left:12px", "right:auto", "transform:none",
+      "z-index:9998", "display:inline-flex", "align-items:center", "gap:10px",
+      "padding:8px 14px", "border-radius:11px",
+      "background:rgba(15,23,42,0.95)", "color:#ffffff",
+      "border:1px solid rgba(148,163,184,0.35)",
+      "box-shadow:0 8px 22px rgba(15,23,42,0.32)",
+      "font-size:13px", "font-weight:800", "white-space:nowrap", "max-width:calc(100vw - 24px)"
     ].join(";");
 
     bar.innerHTML = `
-      <span style="opacity:0.85;">${escHtml(wk.title)}</span>
-      <span style="opacity:0.4;">|</span>
-      <button type="button" onclick="window.SR_APP.modules.meeting.prevSlide()" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:700;">◀</button>
-      <span>${escHtml(title)} (${STATE.slideIndex + 1}/${list.length})</span>
-      <button type="button" onclick="window.SR_APP.modules.meeting.nextSlide()" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:700;">▶</button>
-      <button type="button" onclick="window.SR_APP.modules.meeting.toggleSlide(false)" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:700;">✕</button>
+      <span style="color:#93c5fd;">${escHtml(wk.title)}</span>
+      <span style="opacity:0.35;">|</span>
+      <button type="button" onclick="window.SR_APP.modules.meeting.prevSlide()" style="background:#334155;color:#fff;border:none;border-radius:7px;padding:5px 10px;cursor:pointer;font-weight:800;font-size:12px;">◀ ${t("prevSlide")}</button>
+      <span style="overflow:hidden;text-overflow:ellipsis;">${escHtml(title)} (${STATE.slideIndex + 1}/${list.length})</span>
+      <button type="button" onclick="window.SR_APP.modules.meeting.nextSlide()" style="background:#334155;color:#fff;border:none;border-radius:7px;padding:5px 10px;cursor:pointer;font-weight:800;font-size:12px;">${t("nextSlide")} ▶</button>
+      <button type="button" onclick="window.SR_APP.modules.meeting.toggleSlide(false)" style="background:#dc2626;color:#fff;border:none;border-radius:7px;padding:5px 10px;cursor:pointer;font-weight:800;font-size:12px;">✕ ${t("exitSlide")}</button>
     `;
   }
 
@@ -851,23 +881,15 @@
       ...wk.weeks.map(n => `<option value="${n}" ${STATE.selectedWeekNum === n ? "selected" : ""}>${t("weekSelectPrefix")} W${n}</option>`)
     ].join("");
 
-    const slideBar = STATE.slideActive ? `
-      <div class="slide-toolbar" style="margin-bottom:10px; border-radius:10px;">
-        <div class="slide-nav-group">
-          <button type="button" class="slide-btn" onclick="window.SR_APP.modules.meeting.prevSlide()">◀ ${t("prevSlide")}</button>
-          <span class="slide-indicator">${escHtml(STATE.lang === "ko" ? (curSlide?.labelKo || "") : (curSlide?.labelVi || ""))} (${STATE.slideIndex + 1}/${list.length})</span>
-          <button type="button" class="slide-btn" onclick="window.SR_APP.modules.meeting.nextSlide()">${t("nextSlide")} ▶</button>
-        </div>
-        <button type="button" class="slide-btn" style="background:#dc2626; border-color:#ef4444;" onclick="window.SR_APP.modules.meeting.toggleSlide(false)">✕ ${t("exitSlide")} (Esc)</button>
-      </div>
-    ` : "";
-
-    return `
-      ${slideBar}
+    const bannerHtml = STATE.slideActive ? "" : `
       <div style="background:linear-gradient(90deg,#0f172a,#1e3a8a); color:#fff; padding:12px 16px; border-radius:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div style="font-size:20px; font-weight:900; letter-spacing:0.6px;">${escHtml(wk.title)}</div>
         <div style="font-size:12px; opacity:0.9;">${wk.curCode} → ${wk.nextCode}</div>
       </div>
+    `;
+
+    return `
+      ${bannerHtml}
 
       <div class="new-page-header" style="flex-wrap:wrap; gap:8px; margin-bottom:14px;">
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -898,11 +920,19 @@
   function renderKpiTab(onlySimulation = false, slides = null) {
     const wk = getActiveWeekInfo();
     const m = getSaleMetrics();
+    const kpiYear = typeof getKpiYear === "function" ? getKpiYear() : String(new Date().getFullYear());
+    const yearSaleLabel = STATE.lang === "ko" ? `${kpiYear} Sale` : `Sale ${kpiYear}`;
     const briefVal = STATE.meetingNote || buildAutoBriefText();
+    const lastSaved = STATE.db?.updatedAt
+      ? new Date(STATE.db.updatedAt).toLocaleTimeString(STATE.lang === "ko" ? "ko-KR" : "vi-VN", { hour: "2-digit", minute: "2-digit" })
+      : null;
 
     const tableHtml = onlySimulation ? "" : `
-      <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
-        <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openFullKpiPage()">${t("openFullKpi")}</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <div style="font-size:12px; color:#64748b; font-weight:700;">
+          ${lastSaved ? `🕒 Lưu gần nhất: <b>${escHtml(lastSaved)}</b>` : "🕒 Chưa có bản lưu snapshot"}
+        </div>
+        <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.openFullKpiPage()">↗ ${t("openFullKpi")}</button>
       </div>
       <div class="table-wrap" style="margin-bottom:14px;">
         <table class="po-detail-table">
@@ -914,26 +944,26 @@
               <th>${t("colAchRate")}</th>
               <th>${t("colTargetNext")} (${wk.nextCode})</th>
               <th>${t("colTargetRate")}</th>
-              <th>${t("colYearSale")}</th>
+              <th>${yearSaleLabel}</th>
             </tr>
           </thead>
           <tbody>
             <tr style="cursor:pointer;" onclick="window.SR_APP.modules.meeting.openMatchedKpi('sub_person')">
-              <td class="text-left fw-bold cell-link val-blue">${t("saleSub")}</td>
+              <td class="text-left fw-bold cell-link val-blue">${m.subAchRate >= 100 ? "🟢" : "🟠"} ${t("saleSub")}</td>
               <td class="fw-bold">${fmt1(m.subTarget)}</td>
               <td class="fw-bold ${m.subAchRate < 100 ? "val-red" : "val-green"}">${fmt1(m.subActual)}</td>
               <td class="fw-bold ${m.subAchRate < 100 ? "val-red" : "val-green"}">${fmt1(m.subAchRate)}%</td>
               <td class="fw-bold">${fmt1(m.subNextTarget)}</td>
-              <td class="fw-bold val-blue">${fmtSignedPct(m.subTargetGrowth)}</td>
+              <td class="fw-bold val-blue">${m.subTargetGrowth >= 0 ? "↗" : "↘"} ${fmtSignedPct(m.subTargetGrowth)}</td>
               <td class="fw-bold">${fmt1(m.subYear)}</td>
             </tr>
             <tr style="cursor:pointer;" onclick="window.SR_APP.modules.meeting.openMatchedKpi('sub_total')">
-              <td class="text-left fw-bold cell-link val-blue">${t("saleTotal")}</td>
+              <td class="text-left fw-bold cell-link val-blue">${m.totAchRate >= 100 ? "🟢" : "🟠"} ${t("saleTotal")}</td>
               <td class="fw-bold">${fmt1(m.totTarget)}</td>
               <td class="fw-bold ${m.totAchRate < 100 ? "val-red" : "val-green"}">${fmt1(m.totActual)}</td>
               <td class="fw-bold ${m.totAchRate < 100 ? "val-red" : "val-green"}">${fmt1(m.totAchRate)}%</td>
               <td class="fw-bold">${fmt1(m.totNextTarget)}</td>
-              <td class="fw-bold val-blue">${fmtSignedPct(m.totTargetGrowth)}</td>
+              <td class="fw-bold val-blue">${m.totTargetGrowth >= 0 ? "↗" : "↘"} ${fmtSignedPct(m.totTargetGrowth)}</td>
               <td class="fw-bold">${fmt1(m.totYear)}</td>
             </tr>
           </tbody>
@@ -943,36 +973,55 @@
 
     const sliderMin = Math.min(-20, Math.floor(m.defaultGrowthPct) - 25);
     const sliderMax = Math.max(60, Math.ceil(m.defaultGrowthPct) + 35);
+    const simSubDelta = +(m.simSubNextTarget - m.subActual).toFixed(1);
+    const simTotDelta = +(m.simTotNextTarget - m.totActual).toFixed(1);
 
     const simHtml = `
-      <div id="meetingSimBox" style="background:#fff; border:1px solid #cbd5e1; border-top:4px solid #0284c7; border-radius:12px; padding:14px; text-align:left;">
-        <div style="font-size:15px; font-weight:900; color:#1e3a8a; margin-bottom:10px;">${t("simTitle")}</div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:12px;">
+      <div id="meetingSimBox" style="background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%); border:1px solid #cbd5e1; border-top:4px solid #0f172a; border-radius:14px; padding:16px; text-align:left; box-shadow:0 6px 18px rgba(15,23,42,0.06);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px; background:#eff6ff; color:#1d4ed8; font-weight:900;">📈</span>
+            <div>
+              <div style="font-size:15px; font-weight:900; color:#0f172a; letter-spacing:0.3px;">${t("simTitle")}</div>
+              <div style="font-size:11px; color:#64748b; font-weight:600;">Luồng kỳ vọng: <b>${wk.curCode}</b> → <b>${wk.nextCode}</b></div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span style="padding:4px 10px; border-radius:999px; background:#eef2ff; color:#3730a3; font-size:11px; font-weight:800;">SUB ${simSubDelta >= 0 ? "↗ +" : "↘ "}$${fmt1(Math.abs(simSubDelta))}</span>
+            <span style="padding:4px 10px; border-radius:999px; background:#fef3c7; color:#92400e; font-size:11px; font-weight:800;">Total ${simTotDelta >= 0 ? "↗ +" : "↘ "}$${fmt1(Math.abs(simTotDelta))}</span>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:14px;">
           ${renderPercentBar100(t("saleSub"), m.subActual, m.subTarget, m.subAchRate, m.simSubNextTarget, m.simSubNextRate, "#2563eb", "#f59e0b")}
           ${renderPercentBar100(t("saleTotal"), m.totActual, m.totTarget, m.totAchRate, m.simTotNextTarget, m.simTotNextRate, "#0284c7", "#f59e0b")}
         </div>
-        <div style="margin-bottom:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+
+        <div style="margin-bottom:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
             <span style="font-size:12px; font-weight:800; color:#0f172a;">
-              ${t("simNextTargetAdj")}: <span style="color:#d97706;">${fmtSignedPct(m.activeGrowthPct)}</span>
+              🎛️ ${t("simNextTargetAdj")}: <span style="padding:2px 8px; border-radius:6px; background:#fffbeb; color:#b45309; border:1px solid #fde68a;">${fmtSignedPct(m.activeGrowthPct)}</span>
             </span>
-            <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.resetSimGrowth()">
-              ${t("simDefaultBtn")} (${fmtSignedPct(m.defaultGrowthPct)})
-            </button>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.updateSimGrowth(${(m.defaultGrowthPct - 5).toFixed(1)})">-5%</button>
+              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.resetSimGrowth()">↺ ${t("simDefaultBtn")} (${fmtSignedPct(m.defaultGrowthPct)})</button>
+              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.updateSimGrowth(${(m.defaultGrowthPct + 5).toFixed(1)})">+5%</button>
+            </div>
           </div>
-          <input type="range" min="${sliderMin}" max="${sliderMax}" step="0.5" value="${m.activeGrowthPct}" style="width:100%;"
+          <input type="range" min="${sliderMin}" max="${sliderMax}" step="0.5" value="${m.activeGrowthPct}" style="width:100%; accent-color:#0f172a;"
             oninput="window.SR_APP.modules.meeting.updateSimGrowth(this.value)" />
         </div>
-        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-            <div style="font-size:13px; font-weight:900; color:#1e3a8a;">${t("briefTitle")}</div>
+
+        <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid #2563eb; border-radius:12px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📝 ${t("briefTitle")}</div>
             <div style="display:flex; gap:6px;">
-              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.fillAutoBrief()">${t("autoBriefBtn")}</button>
-              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.copyBrief()">${t("copyBriefBtn")}</button>
+              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.fillAutoBrief()">✨ ${t("autoBriefBtn")}</button>
+              <button type="button" class="mini-auth-btn" onclick="window.SR_APP.modules.meeting.copyBrief()">📋 ${t("copyBriefBtn")}</button>
             </div>
           </div>
           <textarea rows="4" oninput="window.SR_APP.modules.meeting.updateNote(this.value)"
-            style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; font-size:13px;">${escHtml(briefVal)}</textarea>
+            style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:9px; background:#f8fafc; color:#0f172a; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; line-height:1.55; box-sizing:border-box;">${escHtml(briefVal)}</textarea>
         </div>
       </div>
     `;
@@ -1119,6 +1168,7 @@
     }
 
     removeSlideOverlayHeader();
+    syncPresentationLayoutCss();
     if (STATE.mainTab === "status") return renderStatusTab();
     if (STATE.mainTab === "improve") return renderImproveTab();
     return renderKpiTab(false);
@@ -1243,6 +1293,7 @@
       clearNavTimers();
       removeLegacyReturnBar();
       removeSlideOverlayHeader();
+      syncPresentationLayoutCss();
       removePersistentMeetingHomeButton();
       STATE.slideActive = false;
       STATE.inMeetingSession = false;
