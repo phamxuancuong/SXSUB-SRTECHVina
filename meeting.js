@@ -710,12 +710,40 @@
   function openRealStatusView(subTab, keepSlideOverlay = false) {
     if (typeof window.setDataNavVisible === "function") window.setDataNavVisible(true);
     if (subTab === "model") return openKpiSubEfficiencyTable(keepSlideOverlay);
-    if (subTab === "hr" || subTab === "plan") {
+
+    if (subTab === "plan") {
+      // 1. Ưu tiên gọi đúng hàm/hook mở Bảng tổng hợp hoàn thành kế hoạch (CA A / CA B / TOTAL) nếu file ngoài có expose
+      for (const fnName of [
+        "openPlanCompletionSummaryFromMeeting",
+        "renderPlanCompletionTable",
+        "renderBangTongHopKeHoach"
+      ]) {
+        if (typeof window[fnName] === "function") {
+          window[fnName]({ keepSlideOverlay });
+          if (keepSlideOverlay) ensureSlideOverlayHeader();
+          return true;
+        }
+      }
+
+      // 2. Thử các tên sub-tab phổ biến cho bảng hoàn thành kế hoạch trước khi fallback
       if (typeof window.renderTabNhanLucKeHoach === "function") {
-        window.renderTabNhanLucKeHoach({ subTab: subTab === "plan" ? "ke_hoach" : "tong_quan" });
+        window.renderTabNhanLucKeHoach({
+          subTab: "hoan_thanh_ke_hoach",
+          view: "plan_summary",
+          keepSlideOverlay
+        });
+        if (keepSlideOverlay) ensureSlideOverlayHeader();
         return true;
       }
     }
+
+    if (subTab === "hr") {
+      if (typeof window.renderTabNhanLucKeHoach === "function") {
+        window.renderTabNhanLucKeHoach({ subTab: "tong_quan" });
+        return true;
+      }
+    }
+
     if (subTab === "losstime" && typeof window.openOpsSystemFromHub === "function") {
       window.openOpsSystemFromHub("LOSSTIME");
       return true;
