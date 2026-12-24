@@ -1315,6 +1315,12 @@
         if (raw && /"W53"/i.test(raw)) localStorage.removeItem(STORAGE_KEY);
       } catch (_) {}
 
+      for (const fnName of ["loadKpiDb", "fetchKpiData", "reloadKpi"]) {
+        if (typeof window[fnName] === "function") {
+          try { await window[fnName](); break; } catch (_) {}
+        }
+      }
+
       await loadMeetingSave();
       render();
     },
