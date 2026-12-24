@@ -168,6 +168,12 @@
     return m ? (parseInt(m[1], 10) || 0) : 0;
   }
 
+  function hasActualKpiData(row) {
+    if (!row || typeof row !== "object") return false;
+    const val = row.salesPerson ?? row.value;
+    return val !== null && val !== undefined && val !== "" && Number.isFinite(Number(val));
+  }
+
   function getKpiWeeks() {
     const kpi = (typeof KPI_DB !== "undefined" && KPI_DB) || {};
     const secs = kpi.sections || {};
@@ -177,7 +183,7 @@
     ];
     const set = new Set();
     for (const it of pools) {
-      if (!it) continue;
+      if (!it || !hasActualKpiData(it)) continue;
       for (const c of [it.week, it.label, it.date]) {
         const n = extractWeekNum(c);
         if (n > 0) set.add(n);
